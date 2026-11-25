@@ -24,6 +24,7 @@ import {
   Download,
   FileText,
   MessageCircle,
+  UtensilsCrossed,
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 
@@ -32,7 +33,7 @@ const SEVA_CAUSES = [
     id: "annadanam",
     title: "Maha Annadanam",
     subtitle: "Feed 51 Visiting Pilgrims",
-    icon: "🍲",
+    icon: UtensilsCrossed,
     defaultAmount: 1100,
     desc: "Offer hot Mahaprasad to devoted pilgrims and sadhus visiting Karveer Nivasini Ambabai.",
     tag: "Most Sacred Seva",
@@ -41,37 +42,10 @@ const SEVA_CAUSES = [
     id: "gouseva",
     title: "Gou Seva & Fodder",
     subtitle: "Caring for 150+ Gir Cows",
-    icon: "🐄",
+    icon: Heart,
     defaultAmount: 2100,
     desc: "Provides nourishing fresh green fodder, veterinary care, and shelter in the temple Gaushala.",
     tag: "High Merit",
-  },
-  {
-    id: "akhand_deepam",
-    title: "Akhand Deepam Jyot",
-    subtitle: "Eternal Sanctum Lamp",
-    icon: "🪔",
-    defaultAmount: 501,
-    desc: "Pure cow ghee and cotton wicks to keep the sacred eternal flame burning at the deity's feet.",
-    tag: "Daily Seva",
-  },
-  {
-    id: "jirnoddhar",
-    title: "Mandir Jirnoddhar",
-    subtitle: "Ancient Stone Conservation",
-    icon: "🏛️",
-    defaultAmount: 5100,
-    desc: "Restoration and structural conservation of the 9th-century basalt stone carvings and Gopuram.",
-    tag: "Heritage",
-  },
-  {
-    id: "general",
-    title: "Samarpan Mandir Dan",
-    subtitle: "Where Most Needed",
-    icon: "🙏",
-    defaultAmount: 1001,
-    desc: "Unrestricted contribution used for daily Vedic rituals, floral archana, and temple welfare.",
-    tag: "Universal Seva",
   },
 ];
 
@@ -340,11 +314,10 @@ export function DonationsSection({ isStandalonePage = false }: { isStandalonePag
   return (
     <section
       id="donate"
-      className={`relative ${
-        isStandalonePage
-          ? "pt-8 sm:pt-12 pb-16 sm:pb-24 bg-transparent"
-          : "py-20 md:py-28 bg-gradient-to-b from-stone-50 via-white to-amber-50/30"
-      } overflow-hidden text-stone-900 font-sans`}
+      className={`relative ${isStandalonePage
+        ? "pt-8 sm:pt-12 pb-16 sm:pb-24 bg-transparent"
+        : "py-20 md:py-28 bg-gradient-to-b from-stone-50 via-white to-amber-50/30"
+        } overflow-hidden text-stone-900 font-sans`}
     >
       {/* Ambient background ornamentation matching ContactSection */}
       <div className="absolute top-0 right-0 size-96 bg-amber-400/5 rounded-full blur-3xl pointer-events-none" />
@@ -370,8 +343,8 @@ export function DonationsSection({ isStandalonePage = false }: { isStandalonePag
           </div>
         )}
 
-        {/* TOP 4 IMPACT & STAT METRIC CARDS (Full Width Grid Across max-w-6xl Container) */}
-        <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-12 sm:mb-16">
+        {/* TOP 3 IMPACT & STAT METRIC CARDS */}
+        <section className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 mb-12 sm:mb-16">
           {/* Card 1: Total Danam */}
           <motion.div
             whileHover={{ y: -4, scale: 1.01 }}
@@ -442,27 +415,6 @@ export function DonationsSection({ isStandalonePage = false }: { isStandalonePag
               Free hot pilgrim meals/day
             </p>
           </motion.div>
-
-          {/* Card 4: 80G Benefit */}
-          <motion.div
-            whileHover={{ y: -4, scale: 1.01 }}
-            className="p-6 rounded-3xl border-2 border-amber-200/90 bg-gradient-to-br from-white via-amber-50/40 to-amber-100/30 shadow-md hover:border-amber-400 hover:shadow-xl transition-all duration-300 space-y-3"
-          >
-            <div className="size-12 rounded-2xl bg-[#3C0F1A] text-[var(--gold)] flex items-center justify-center font-bold shadow-md border border-[var(--gold)]/30">
-              <ShieldCheck className="size-6 text-emerald-300" />
-            </div>
-            <div>
-              <span className="text-[11px] uppercase tracking-wider font-bold text-stone-500 block mb-1">
-                80G Benefit
-              </span>
-              <span className="font-serif text-2xl lg:text-3xl font-bold text-emerald-800 block">
-                50% Exemption
-              </span>
-            </div>
-            <p className="text-xs text-stone-600 leading-relaxed font-normal">
-              Tax exempt seva receipt
-            </p>
-          </motion.div>
         </section>
 
         {/* Two-Column Grid: Form (Left) & Sacred Donors Wall (Right) */}
@@ -473,8 +425,8 @@ export function DonationsSection({ isStandalonePage = false }: { isStandalonePag
               {/* Card Title Header */}
               <div className="border-b border-stone-100 pb-4 mb-6 flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-3">
-                  <div className="size-11 rounded-2xl bg-amber-100 text-amber-900 flex items-center justify-center text-xl shadow-xs">
-                    {selectedCause.icon}
+                  <div className="size-11 rounded-2xl bg-[#3C0F1A] text-[var(--gold)] flex items-center justify-center shadow-xs border border-[var(--gold)]/30">
+                    <selectedCause.icon className="size-5" />
                   </div>
                   <div>
                     <h3 className="font-serif text-xl font-bold text-[#380D12]">
@@ -495,21 +447,23 @@ export function DonationsSection({ isStandalonePage = false }: { isStandalonePag
                   <label className="block text-[11px] uppercase tracking-wider font-bold text-stone-500 mb-2">
                     1. Choose Seva Cause <span className="text-rose-500">*</span>
                   </label>
-                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                  <div className="grid grid-cols-2 gap-3">
                     {SEVA_CAUSES.map((cause) => {
                       const isSelected = selectedCause.id === cause.id;
+                      const IconComponent = cause.icon;
                       return (
                         <button
                           key={cause.id}
                           type="button"
                           onClick={() => handleSelectCause(cause)}
-                          className={`text-left p-3 rounded-2xl border transition-all text-xs cursor-pointer ${
-                            isSelected
-                              ? "bg-[#380D12] text-white border-[#380D12] shadow-sm"
-                              : "bg-stone-50/80 border-stone-200 text-stone-700 hover:border-amber-400 hover:bg-amber-50/40"
-                          }`}
+                          className={`text-left p-3.5 rounded-2xl border transition-all text-xs cursor-pointer ${isSelected
+                            ? "bg-[#380D12] text-white border-[#380D12] shadow-sm"
+                            : "bg-stone-50/80 border-stone-200 text-stone-700 hover:border-amber-400 hover:bg-amber-50/40"
+                            }`}
                         >
-                          <div className="text-xl mb-1">{cause.icon}</div>
+                          <div className={`size-8 rounded-xl flex items-center justify-center mb-2 ${isSelected ? "bg-amber-400/20 text-[var(--gold)]" : "bg-amber-100 text-amber-900"}`}>
+                            <IconComponent className="size-4" />
+                          </div>
                           <div className={`font-bold truncate ${isSelected ? "text-amber-200" : "text-stone-900"}`}>
                             {cause.title}
                           </div>
@@ -539,11 +493,10 @@ export function DonationsSection({ isStandalonePage = false }: { isStandalonePag
                           key={val}
                           type="button"
                           onClick={() => handleSelectPreset(val)}
-                          className={`py-2 px-1 rounded-xl text-xs font-bold transition-all border cursor-pointer ${
-                            isSelected
-                              ? "bg-[#380D12] text-amber-200 border-[#380D12] shadow-xs scale-102"
-                              : "bg-stone-50/80 text-stone-700 border-stone-200 hover:border-amber-400 hover:bg-amber-50/50"
-                          }`}
+                          className={`py-2 px-1 rounded-xl text-xs font-bold transition-all border cursor-pointer ${isSelected
+                            ? "bg-[#380D12] text-amber-200 border-[#380D12] shadow-xs scale-102"
+                            : "bg-stone-50/80 text-stone-700 border-stone-200 hover:border-amber-400 hover:bg-amber-50/50"
+                            }`}
                         >
                           ₹{val.toLocaleString("en-IN")}
                         </button>
@@ -700,8 +653,8 @@ export function DonationsSection({ isStandalonePage = false }: { isStandalonePag
               <div className="space-y-4">
                 {/* Maha Annadanam */}
                 <div className="flex items-start gap-3.5">
-                  <div className="size-10 rounded-2xl bg-amber-100 text-amber-900 flex items-center justify-center shrink-0 shadow-xs text-lg">
-                    🍲
+                  <div className="size-10 rounded-2xl bg-[#3C0F1A] text-[var(--gold)] flex items-center justify-center shrink-0 shadow-xs border border-[var(--gold)]/30">
+                    <UtensilsCrossed className="size-5 text-[var(--gold)]" />
                   </div>
                   <div>
                     <span className="text-[11px] uppercase tracking-wider text-stone-400 font-bold block">
@@ -718,8 +671,8 @@ export function DonationsSection({ isStandalonePage = false }: { isStandalonePag
 
                 {/* Gou Seva */}
                 <div className="flex items-start gap-3.5">
-                  <div className="size-10 rounded-2xl bg-amber-100 text-amber-900 flex items-center justify-center shrink-0 shadow-xs text-lg">
-                    🐄
+                  <div className="size-10 rounded-2xl bg-[#3C0F1A] text-[var(--gold)] flex items-center justify-center shrink-0 shadow-xs border border-[var(--gold)]/30">
+                    <Heart className="size-5 text-[var(--gold)]" />
                   </div>
                   <div>
                     <span className="text-[11px] uppercase tracking-wider text-stone-400 font-bold block">
@@ -736,8 +689,8 @@ export function DonationsSection({ isStandalonePage = false }: { isStandalonePag
 
                 {/* Akhand Deepam */}
                 <div className="flex items-start gap-3.5">
-                  <div className="size-10 rounded-2xl bg-amber-100 text-amber-900 flex items-center justify-center shrink-0 shadow-xs text-lg">
-                    🪔
+                  <div className="size-10 rounded-2xl bg-[#3C0F1A] text-[var(--gold)] flex items-center justify-center shrink-0 shadow-xs border border-[var(--gold)]/30">
+                    <Flame className="size-5 text-[var(--gold)]" />
                   </div>
                   <div>
                     <span className="text-[11px] uppercase tracking-wider text-stone-400 font-bold block">
@@ -752,58 +705,14 @@ export function DonationsSection({ isStandalonePage = false }: { isStandalonePag
                   </div>
                 </div>
 
-                {/* Heritage Restoration */}
-                <div className="flex items-start gap-3.5">
-                  <div className="size-10 rounded-2xl bg-amber-100 text-amber-900 flex items-center justify-center shrink-0 shadow-xs text-lg">
-                    🏛️
-                  </div>
-                  <div>
-                    <span className="text-[11px] uppercase tracking-wider text-stone-400 font-bold block">
-                      Mandir Jirnoddhar
-                    </span>
-                    <strong className="text-xs font-bold text-stone-800 block">
-                      900-Year Heritage Preservation
-                    </strong>
-                    <p className="text-[11px] text-stone-500 leading-relaxed mt-0.5">
-                      Expert archaeological conservation of ancient basalt stone sculptures, pillars, and holy Sanctum architecture.
-                    </p>
-                  </div>
-                </div>
+
               </div>
 
-              {/* Direct UPI / Bank Details Box */}
-              <div className="mt-6 pt-5 border-t border-stone-100 space-y-2.5">
-                <div className="flex items-center justify-between text-xs">
-                  <span className="text-stone-500 font-medium">Direct UPI Donation ID:</span>
-                  <span className="font-mono font-bold text-[#380D12] bg-amber-50 px-2 py-0.5 rounded border border-amber-200">
-                    ambabaimahalaxmi@sbi
-                  </span>
-                </div>
-                <div className="flex items-center justify-between text-xs">
-                  <span className="text-stone-500 font-medium">Donation Helpline:</span>
-                  <a href="tel:+914412345678" className="font-bold text-stone-800 hover:text-amber-800">
-                    +91 44 1234 5678
-                  </a>
-                </div>
-              </div>
+
             </div>
 
 
-            {/* 80G Tax Exemption Card matching Contact details card */}
-            <div className="p-6 rounded-3xl border-2 border-amber-200/90 bg-gradient-to-br from-white via-amber-50/40 to-amber-100/30 shadow-md hover:border-amber-400 hover:shadow-xl transition-all duration-300 flex items-start gap-4">
-              <div className="size-12 rounded-2xl bg-[#3C0F1A] text-[var(--gold)] flex items-center justify-center font-bold shadow-md border border-[var(--gold)]/30 shrink-0">
-                <Landmark className="size-6" />
-              </div>
-              <div className="space-y-1">
-                <strong className="font-serif text-base font-bold text-stone-900 block">
-                  80G Tax Exemption Benefits
-                </strong>
-                <p className="text-xs text-stone-600 leading-relaxed font-normal">
-                  All donations are 50% exempt under Section 80G of the Indian Income Tax Act.
-                  Digital official Seva receipts are instantly provided with trust registration details.
-                </p>
-              </div>
-            </div>
+
           </div>
         </div>
       </div>
@@ -940,7 +849,7 @@ export function DonationsSection({ isStandalonePage = false }: { isStandalonePag
 
                   <a
                     href={`https://wa.me/?text=${encodeURIComponent(
-                      `Namaste! I have offered a sacred Seva Danam of ₹${completedDonation.amount.toLocaleString("en-IN")} towards ${completedDonation.purpose} at Shri Karveer Nivasini Ambabai Mahalaxmi Mandir, Kolhapur. Receipt No: MHLX-DON-${String(completedDonation.id || 1).padStart(5, '0')}. Jai Shree Mahalakshmi! 🙏`
+                      `Namaste! I have offered a sacred Seva Danam of ₹${completedDonation.amount.toLocaleString("en-IN")} towards ${completedDonation.purpose} at Shri Karveer Nivasini Ambabai Mahalaxmi Mandir, Kolhapur. Receipt No: MHLX-DON-${String(completedDonation.id || 1).padStart(5, '0')}. Jai Shree Mahalakshmi!`
                     )}`}
                     target="_blank"
                     rel="noopener noreferrer"
