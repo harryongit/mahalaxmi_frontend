@@ -93,23 +93,6 @@ export function FestivalCardSkeleton() {
 }
 
 /**
- * RitualCardSkeleton: 1-to-1 match for daily rituals in Sections.tsx.
- */
-export function RitualCardSkeleton() {
-  return (
-    <div className="h-full rounded-2xl p-6 bg-white/70 backdrop-blur border border-amber-200/60 shadow-2xs space-y-4 animate-pulse">
-      <div className="size-12 rounded-full bg-amber-200/60" />
-      <div className="h-3 w-20 rounded bg-amber-300/60 mt-3" />
-      <div className="h-6 w-3/4 rounded-md bg-stone-300/70" />
-      <div className="space-y-1.5 pt-1">
-        <div className="h-3.5 w-full rounded bg-stone-200/60" />
-        <div className="h-3.5 w-4/5 rounded bg-stone-200/60" />
-      </div>
-    </div>
-  );
-}
-
-/**
  * GalleryCardSkeleton: 1-to-1 match for media grid in GalleryBento & Sections.
  */
 export function GalleryCardSkeleton() {

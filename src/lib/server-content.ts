@@ -1,7 +1,6 @@
 import { API_BASE_URL } from "./api";
 
 export interface ServerContent {
-  rituals: any[];
   events: any[];
   testimonials: any[];
   gallery: any[];
@@ -24,11 +23,10 @@ async function getList(path: string): Promise<any[]> {
 }
 
 export async function getServerContent(): Promise<ServerContent> {
-  const [rituals, events, testimonials, gallery] = await Promise.all([
-    getList("rituals"),
+  const [events, testimonials, gallery] = await Promise.all([
     getList("events"),
     getList("testimonials"),
     getList("gallery"),
   ]);
-  return { rituals, events, testimonials, gallery };
+  return { events, testimonials, gallery };
 }

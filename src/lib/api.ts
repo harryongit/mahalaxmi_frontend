@@ -388,7 +388,6 @@ export const contentApi = {
     const json = await res.json();
     return (json?.data || json) as GalleryItem[];
   },
-  getRituals: () => apiFetch<any[]>('/content/rituals'),
   getEvents: () => apiFetch<EventItem[]>('/content/events'),
   getFestivalDates: () => apiFetch<any[]>('/content/festival-dates'),
   getTestimonials: () => apiFetch<any[]>('/content/testimonials'),
@@ -463,10 +462,6 @@ export const adminContentApi = {
   createEvent: (data: any) => apiFetch<any>('/admin/content/events', { method: 'POST', body: data }),
   updateEvent: (id: string | number, data: any) => apiFetch<any>(`/admin/content/events/${id}`, { method: 'PUT', body: data }),
   deleteEvent: (id: string | number) => apiFetch<any>(`/admin/content/events/${id}`, { method: 'DELETE' }),
-
-  createRitual: (data: any) => apiFetch<any>('/admin/content/rituals', { method: 'POST', body: data }),
-  updateRitual: (id: string | number, data: any) => apiFetch<any>(`/admin/content/rituals/${id}`, { method: 'PUT', body: data }),
-  deleteRitual: (id: string | number) => apiFetch<any>(`/admin/content/rituals/${id}`, { method: 'DELETE' }),
 
   createService: (data: any) => apiFetch<any>('/admin/content/services', { method: 'POST', body: data }),
   updateService: (id: string | number, data: any) => apiFetch<any>(`/admin/content/services/${id}`, { method: 'PUT', body: data }),

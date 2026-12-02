@@ -48,7 +48,6 @@ export type State = {
   };
   gallery: string[];
   events: { id: string; date: string; name: string; note: string }[];
-  rituals: { id: string; time: string; name: string }[];
   services: any[];
   categories?: { id: number; name: string; slug: string }[];
   donations: {
@@ -84,7 +83,6 @@ export const initial: State = {
   summary: { total_users: 0, total_orders: 0, total_revenue: 0, today_bookings: 0, today_revenue: 0 },
   gallery: [],
   events: [],
-  rituals: [],
   services: [],
   categories: [],
   donations: [],

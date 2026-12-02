@@ -251,21 +251,21 @@ export default function AdminOverviewPage() {
           </div>
         </Card>
 
-        {/* 4. Published Sevas & Rituals */}
+        {/* 4. Published Sevas */}
         <Card className="p-5 rounded-2xl relative overflow-hidden border-stone-200/90 hover:border-amber-400 hover:shadow-md transition-all bg-gradient-to-br from-amber-50/20 via-white to-white">
           <div className="flex items-center justify-between">
             <span className="text-xs uppercase tracking-wider text-stone-500 font-bold">
-              Published Sevas & Rituals
+              Published Sevas &amp; Pujas
             </span>
             <div className="size-9 rounded-xl bg-amber-500/10 text-amber-700 flex items-center justify-center text-lg shrink-0">
               <HiOutlineClock />
             </div>
           </div>
           <div className="font-serif mt-2.5 text-3xl font-bold text-[#3C0F1A]">
-            {s.rituals.length}
+            {(s.services || []).length}
           </div>
           <div className="mt-3 pt-3 border-t border-stone-100 text-xs text-stone-500 flex items-center justify-between">
-            <span>Daily Aarti & Vedic Pujas</span>
+            <span>Puja, Chadhava &amp; Naivadya</span>
             <Link href="/admin/rituals" className="text-amber-800 font-bold hover:underline inline-flex items-center gap-1">
               <span>Manage Sevas</span>
               <HiOutlineArrowRight className="size-3" />
@@ -397,80 +397,44 @@ export default function AdminOverviewPage() {
         </div>
       </Card>
 
-      {/* Main Grid: Recent Offerings + Daily Timings */}
-      <div className="grid gap-6 lg:grid-cols-3">
-        {/* Recent Devotee Seva */}
-        <Card className="lg:col-span-2">
-          <div className="flex items-center justify-between mb-4 pb-3 border-b border-stone-100">
-            <div>
-              <h3 className="font-serif text-lg font-bold text-[#3C0F1A]">
-                Recent Devotee Seva Offerings
-              </h3>
-              <p className="text-xs text-stone-500">Latest recorded online and offline contributions</p>
-            </div>
-            <Link
-              href="/admin/donations"
-              className="text-xs font-semibold text-amber-700 hover:text-amber-800 flex items-center gap-1"
-            >
-              View All <HiOutlineArrowRight />
-            </Link>
+      {/* Recent Devotee Seva Offerings */}
+      <Card>
+        <div className="flex items-center justify-between mb-4 pb-3 border-b border-stone-100">
+          <div>
+            <h3 className="font-serif text-lg font-bold text-[#3C0F1A]">
+              Recent Devotee Seva Offerings
+            </h3>
+            <p className="text-xs text-stone-500">Latest recorded online and offline contributions</p>
           </div>
+          <Link
+            href="/admin/donations"
+            className="text-xs font-semibold text-amber-700 hover:text-amber-800 flex items-center gap-1"
+          >
+            View All <HiOutlineArrowRight />
+          </Link>
+        </div>
 
-          <div className="divide-y divide-stone-100">
-            {s.donations.slice(0, 5).map((d) => (
-              <div key={d.id} className="py-3 flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                  <div className="size-9 rounded-xl bg-amber-100 text-[#3C0F1A] font-serif font-bold text-sm flex items-center justify-center border border-amber-200">
-                    {(d.name || "D").charAt(0).toUpperCase()}
-                  </div>
-                  <div>
-                    <div className="text-xs font-bold text-stone-900">{d.name || "Anonymous Devotee"}</div>
-                    <div className="text-[11px] text-stone-500">
-                      {d.purpose || "General Seva"} • {d.date || "N/A"}
-                    </div>
+        <div className="divide-y divide-stone-100">
+          {s.donations.slice(0, 5).map((d) => (
+            <div key={d.id} className="py-3 flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <div className="size-9 rounded-xl bg-amber-100 text-[#3C0F1A] font-serif font-bold text-sm flex items-center justify-center border border-amber-200">
+                  {(d.name || "D").charAt(0).toUpperCase()}
+                </div>
+                <div>
+                  <div className="text-xs font-bold text-stone-900">{d.name || "Anonymous Devotee"}</div>
+                  <div className="text-[11px] text-stone-500">
+                    {d.purpose || "General Seva"} • {d.date || "N/A"}
                   </div>
                 </div>
-                <div className="text-right font-serif font-bold text-sm text-[#3C0F1A]">
-                  +₹{Number(d.amount || 0).toLocaleString("en-IN")}
-                </div>
               </div>
-            ))}
-          </div>
-        </Card>
-
-        {/* Daily Puja Schedule */}
-        <Card className="lg:col-span-1">
-          <div className="flex items-center justify-between mb-4 pb-3 border-b border-stone-100">
-            <div>
-              <h3 className="font-serif text-lg font-bold text-[#3C0F1A]">
-                Daily Puja Timings
-              </h3>
-              <p className="text-xs text-stone-500">Active schedule for devotees</p>
+              <div className="text-right font-serif font-bold text-sm text-[#3C0F1A]">
+                +₹{Number(d.amount || 0).toLocaleString("en-IN")}
+              </div>
             </div>
-            <Link
-              href="/admin/rituals"
-              className="text-xs font-semibold text-amber-700 hover:text-amber-800"
-            >
-              Manage
-            </Link>
-          </div>
-
-          <div className="space-y-3">
-            {s.rituals.map((r) => (
-              <div
-                key={r.id}
-                className="flex items-center justify-between p-3 rounded-xl bg-amber-50/60 border border-amber-200/80 text-xs"
-              >
-                <div className="flex items-center gap-2.5">
-                  <HiOutlineClock className="text-amber-800 text-base shrink-0" />
-                  <span className="font-mono font-bold text-stone-900">{r.time}</span>
-                  <span className="text-stone-700 font-medium">{r.name}</span>
-                </div>
-              </div>
-            ))}
-          </div>
-        </Card>
-      </div>
+          ))}
+        </div>
+      </Card>
 
       {/* Recently Registered Devotees Section */}
       <Card>

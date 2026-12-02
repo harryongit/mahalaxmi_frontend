@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState } from "react";
 import { motion, useScroll, useTransform, AnimatePresence } from "framer-motion";
 import {
-  HiOutlineSun,
   HiOutlineFire,
   HiOutlineSparkles,
   HiOutlineMoon,
@@ -24,7 +23,7 @@ import { Compass, Eye, HeartHandshake, ArrowRight } from "lucide-react";
 import { Particles, Reveal, SectionEyebrow } from "./effects";
 import { useQuery } from "@tanstack/react-query";
 import { contentApi, serviceApi, getMediaUrl } from "@/src/lib/api";
-import { RitualCardSkeleton, DarkCardSkeleton, GalleryCardSkeleton } from "./Skeleton";
+import { DarkCardSkeleton, GalleryCardSkeleton } from "./Skeleton";
 import { DonationsSection } from "./DonationsSection";
 
 /* ----------------------- ABOUT ----------------------- */
@@ -371,82 +370,6 @@ export function Architecture() {
         </div>
       </div>
     </section>
-  );
-}
-
-/* ----------------------- RITUALS ----------------------- */
-
-export function Rituals({ initialData }: { initialData?: any[] }) {
-  const { data: rituals = [], isLoading, isError } = useQuery({
-    queryKey: ["content", "rituals"],
-    queryFn: contentApi.getRituals,
-    initialData,
-  });
-  const ref = useRef<HTMLDivElement>(null);
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
-  // sunrise -> sunset gradient
-  const bg = useTransform(
-    scrollYProgress,
-    [0, 0.5, 1],
-    [
-      "linear-gradient(180deg, #FFE9C9 0%, #FCF9F3 100%)",
-      "linear-gradient(180deg, #FBD9A6 0%, #FCF1DC 100%)",
-      "linear-gradient(180deg, #3a1f1a 0%, #1a0f0a 100%)",
-    ],
-  );
-  const textColor = useTransform(scrollYProgress, [0, 0.7, 1], ["#3a2a1a", "#3a2a1a", "#f8efe0"]);
-
-  return (
-    <motion.section
-      id="rituals"
-      ref={ref}
-      style={{ background: bg, color: textColor }}
-      className="relative py-28 md:py-40 overflow-hidden"
-    >
-      <div className="container-temple relative">
-        <div className="text-center max-w-2xl mx-auto">
-          <Reveal>
-            <SectionEyebrow>Daily Rituals</SectionEyebrow>
-          </Reveal>
-          <Reveal delay={0.1}>
-            <h2 className="font-serif text-[clamp(2.25rem,4.5vw,3.75rem)] mt-6 leading-[1.05]">
-              From the first <span className="text-gradient-gold">dawn-bell</span> to the night
-              lullaby.
-            </h2>
-          </Reveal>
-        </div>
-
-        <div className="mt-16 grid sm:grid-cols-2 lg:grid-cols-5 gap-5">
-          {isLoading || isError ? (
-            [1, 2, 3, 4, 5].map((n) => <RitualCardSkeleton key={n} />)
-          ) : rituals.length === 0 ? (
-            <div className="col-span-full text-center py-12 rounded-2xl bg-white/70 border border-amber-200/50 p-6 space-y-2">
-              <span className="text-3xl block">🔔</span>
-              <h4 className="font-serif text-lg font-bold text-stone-800">Daily Ritual Schedule Updating</h4>
-              <p className="text-xs text-stone-600">Sanctum timings are being updated for today. Daily darshan remains open.</p>
-            </div>
-          ) : (
-          rituals.map((r: any, i: number) => {
-            const Icon = HiOutlineSun;
-            return (
-              <Reveal key={r.id || r.name} delay={i * 0.08}>
-                <article className="group h-full rounded-2xl p-6 bg-[color-mix(in_oklab,white_70%,transparent)] backdrop-blur border border-[color-mix(in_oklab,var(--gold)_25%,transparent)] hover-lift">
-                  <div className="grid size-12 place-items-center rounded-full text-[var(--maroon)] bg-[color-mix(in_oklab,var(--gold)_25%,transparent)] transition-transform duration-500 group-hover:rotate-12">
-                    <Icon className="size-6" />
-                  </div>
-                  <div className="mt-5 text-xs uppercase tracking-[0.3em] text-[var(--saffron)]">
-                    {r.time}
-                  </div>
-                  <div className="font-serif text-2xl mt-1">{r.name}</div>
-                  <p className="text-sm opacity-75 mt-2">{r.text || "Daily temple ritual"}</p>
-                </article>
-              </Reveal>
-            );
-          })
-          )}
-        </div>
-      </div>
-    </motion.section>
   );
 }
 

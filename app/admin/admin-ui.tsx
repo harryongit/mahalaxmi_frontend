@@ -124,7 +124,7 @@ export function Toggle({
   );
 }
 
-type ListKey = "events" | "rituals" | "donations" | "testimonials" | "messages";
+type ListKey = "events" | "donations" | "testimonials" | "messages";
 
 export function upd(
   setS: React.Dispatch<React.SetStateAction<State>>,
