@@ -6,9 +6,6 @@ import { PageHero } from "@/src/components/temple/PageHero";
 import { JsonLd } from "@/src/components/JsonLd";
 import { SITE_URL } from "@/src/lib/seo";
 import {
-  Landmark,
-  Scroll,
-  Shield,
   Crown,
   Sparkles,
   ArrowRight,
@@ -104,45 +101,6 @@ const panchgangaBenefits = [
 ];
 
 const fiveRivers = ["Kasari", "Kumbhi", "Tulsi", "Bhogawati", "Saraswati"];
-
-const timeline = [
-  {
-    year: "7th Century CE",
-    icon: Scroll,
-    title: "The Chalukya Beginning",
-    text: "Constructed circa 634 CE during the Chalukya dynasty by King Karnadeva, establishing Kolhapur as a major centre of Goddess worship.",
-  },
-  {
-    year: "1102 AD",
-    icon: Landmark,
-    title: "The First Stone",
-    text: "The present temple structure is founded. Legend credits master sculptor Vishvakarma with laying the foundation over a riverbank shrine.",
-  },
-  {
-    year: "13th Century",
-    icon: Shield,
-    title: "Shilahara & Yadava Patronage",
-    text: "The Shilahara and Yadava dynasties expand the temple, adding sanctums and enlarging the complex into a major Shakti centre.",
-  },
-  {
-    year: "14th Century",
-    icon: Crown,
-    title: "The Gopuram Rises",
-    text: "The tiered gopuram towers are raised. By the reign of the Maratha rulers, the temple enjoys royal court patronage.",
-  },
-  {
-    year: "1561 – 1751 AD",
-    icon: Crown,
-    title: "Maratha Golden Era",
-    text: "Under the Marathas — especially the Tarabai and Kolhapur royal family — the temple receives vast endowments, festivals flourish and Rathotsav becomes a grand annual spectacle.",
-  },
-  {
-    year: "19th – 20th Century",
-    icon: Shield,
-    title: "Restoration & Living Heritage",
-    text: "Restoration works preserve the ancient carvings. Today it is recognised as one of India's most significant Shakti Peethas and a protected monument of living worship.",
-  },
-];
 
 export default function TempleHistoryPage() {
   const articleSchema = {
@@ -412,38 +370,7 @@ export default function TempleHistoryPage() {
             </div>
           </section>
 
-          {/* 6. JOURNEY THROUGH TIME (TIMELINE) */}
-          <section>
-            <h2 className="font-serif text-3xl text-center text-amber-950">Journey Through Time</h2>
-            <div className="mt-10 relative max-w-5xl mx-auto">
-              <div
-                aria-hidden
-                className="absolute left-4 sm:left-1/2 top-0 bottom-0 sm:-translate-x-1/2 w-px bg-amber-200"
-              />
-              <div className="space-y-8">
-                {timeline.map((m) => {
-                  const Icon = m.icon;
-                  return (
-                    <div key={m.year} className="relative grid sm:grid-cols-2 gap-4 pl-12 sm:pl-0">
-                      <span className="absolute left-4 sm:left-1/2 -translate-x-1/2 top-1 grid size-7 place-items-center rounded-full bg-gradient-to-tr from-[#4A1521] to-[#7A2438] border-2 border-amber-300 text-amber-100 shadow-md">
-                        <Icon className="size-3.5" />
-                      </span>
-                      <div className="sm:pr-12 sm:text-right hidden sm:block">
-                        <div className="font-serif text-4xl text-gradient-gold">{m.year}</div>
-                      </div>
-                      <div className="sm:pl-12 rounded-2xl border border-amber-200/70 bg-white p-6 shadow-sm">
-                        <div className="font-serif text-2xl text-gradient-gold sm:hidden">{m.year}</div>
-                        <h3 className="font-serif text-xl font-bold text-stone-900">{m.title}</h3>
-                        <p className="text-xs text-stone-600 mt-2 leading-relaxed">{m.text}</p>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          </section>
-
-          {/* 7. CONTINUE YOUR SACRED JOURNEY CTA */}
+          {/* 6. CONTINUE YOUR SACRED JOURNEY CTA */}
           <section className="rounded-3xl border border-amber-200/70 bg-amber-50/50 p-8 sm:p-10">
             <div className="flex items-start gap-4">
               <Sparkles className="size-8 text-amber-800 shrink-0" />
