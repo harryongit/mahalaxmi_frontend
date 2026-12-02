@@ -86,8 +86,8 @@ export default function ContactPage() {
       a: "Early morning hours between 5:30 AM and 7:00 AM during Usha Kala Puja offer the most peaceful and serene Darshan experience with minimal waiting time.",
     },
     {
-      q: "How can I book VIP Darshan or Special Pujas online?",
-      a: "You can book online Pujas and VIP Darshan passes directly through our website by navigating to the Rituals or Checkout page. Instant booking confirmation with a reference ID will be generated.",
+      q: "How can I book Online Pujas or Sevas?",
+      a: "You can book online Pujas and temple Sevas directly through our website by navigating to the Rituals or Checkout page. Instant booking confirmation with a reference ID will be generated.",
     },
     {
       q: "Is parking facility available near the temple complex?",
@@ -334,7 +334,7 @@ export default function ContactPage() {
             )}
           </div>
 
-          {/* Right Column — Map Banner & VIP Helpline Card */}
+          {/* Right Column — Map Banner & Devotee Helpline Card */}
           <div className="space-y-6">
 
             {/* Map Visual Banner */}

@@ -39,7 +39,7 @@ export default function PrivacyPolicyPage() {
               1. Information We Collect
             </h3>
             <p className="text-stone-600">
-              When you register for online Puja, Chadhava, or VIP Darshan passes on our website, we collect necessary personal details including your name, contact mobile number, optional Gotra, and delivery address for Prasadam courier dispatch.
+              When you register for online Puja, Chadhava, or Seva offerings on our website, we collect necessary personal details including your name, contact mobile number, optional Gotra, and delivery address for Prasadam courier dispatch.
             </p>
           </section>
 

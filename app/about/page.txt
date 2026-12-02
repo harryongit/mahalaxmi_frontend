@@ -198,21 +198,6 @@ export default function AboutPage() {
             className="group p-6 sm:p-7 rounded-3xl border-2 border-amber-200/90 bg-gradient-to-br from-white via-amber-50/40 to-amber-100/30 shadow-md hover:border-amber-400 hover:shadow-2xl transition-all duration-300 space-y-4 relative overflow-hidden"
           >
             <div className="size-14 rounded-2xl bg-gradient-to-br from-[#3C0F1A] to-[#4A101C] text-[var(--gold)] flex items-center justify-center font-bold text-2xl shadow-lg shadow-amber-950/20 border border-[var(--gold)]/30 group-hover:scale-110 transition-transform">
-              🛕
-            </div>
-            <h3 className="font-serif text-xl font-bold text-stone-900 group-hover:text-amber-950 transition-colors">
-              Offline Darshan Pass
-            </h3>
-            <p className="text-xs text-stone-600 leading-relaxed font-normal">
-              Book VIP darshan passes for priority temple entry at Kolhapur without long queue waiting times.
-            </p>
-          </motion.div>
-
-          <motion.div
-            whileHover={{ y: -6, scale: 1.01 }}
-            className="group p-6 sm:p-7 rounded-3xl border-2 border-amber-200/90 bg-gradient-to-br from-white via-amber-50/40 to-amber-100/30 shadow-md hover:border-amber-400 hover:shadow-2xl transition-all duration-300 space-y-4 relative overflow-hidden"
-          >
-            <div className="size-14 rounded-2xl bg-gradient-to-br from-[#3C0F1A] to-[#4A101C] text-[var(--gold)] flex items-center justify-center font-bold text-2xl shadow-lg shadow-amber-950/20 border border-[var(--gold)]/30 group-hover:scale-110 transition-transform">
               🙏
             </div>
             <h3 className="font-serif text-xl font-bold text-stone-900 group-hover:text-amber-950 transition-colors">
@@ -255,7 +240,7 @@ export default function AboutPage() {
             </div>
             <h3 className="font-serif text-lg font-bold text-stone-900">Choose Your Seva</h3>
             <p className="text-xs text-stone-600 leading-relaxed font-normal">
-              Browse pujas, chadhava, naivedya, or darshan options.
+              Browse pujas, chadhava, naivedya, or other temple sevas.
             </p>
           </motion.div>
 

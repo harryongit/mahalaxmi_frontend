@@ -18,7 +18,7 @@ export default function TermsAndConditionsPage() {
         badge="Devotee Service Agreement"
         title="Terms &"
         titleGold="Conditions"
-        description="Guidelines governing online Puja bookings, VIP Darshan passes, Prasadam dispatch, and temple Seva offerings."
+        description="Guidelines governing online Puja bookings, Prasadam dispatch, and temple Seva offerings."
       />
 
       <main className="flex-1 py-12 px-4 sm:px-6 max-w-4xl mx-auto w-full space-y-8">
@@ -69,7 +69,7 @@ export default function TermsAndConditionsPage() {
               4. Code of Conduct for Offline Visiting Devotees
             </h3>
             <p className="text-stone-600">
-              Devotees visiting Kolhapur Mandir with VIP Darshan passes must adhere to traditional modest attire guidelines (Dhoti/Kurta for gentlemen and Saree/Salwar for ladies). Photography inside the inner sanctum is strictly prohibited.
+              Devotees visiting Kolhapur Mandir in person must adhere to traditional modest attire guidelines (Dhoti/Kurta for gentlemen and Saree/Salwar for ladies). Photography inside the inner sanctum is strictly prohibited.
             </p>
           </section>
 

@@ -10,12 +10,12 @@ import { Clock, Sunrise, Sunset, Moon, Flame, ArrowRight, Video, Car, Hotel } fr
 export const metadata: Metadata = {
   title: "Mahalaxmi Temple Darshan Timings: Daily Schedule, Aarti Hours and Best Time to Visit",
   description:
-    "Planning a visit? Find out the complete Mahalaxmi Temple Darshan Timings, daily Aarti schedule, peak hours, queue-free windows, VIP passes, and live stream options.",
+    "Planning a visit? Find out the complete Mahalaxmi Temple Darshan Timings, daily Aarti schedule, peak hours, queue-free windows, and live stream options.",
   alternates: { canonical: "/darshan-timings" },
   openGraph: {
     type: "website",
     title: "Mahalaxmi Temple Darshan Timings & Aarti Schedule",
-    description: "Official guide to Ambabai Mahalaxmi Temple timings, VIP darshan, and best visiting hours.",
+    description: "Official guide to Ambabai Mahalaxmi Temple timings, daily aarti schedule, and best visiting hours.",
     url: `${SITE_URL}/darshan-timings`,
   },
 };

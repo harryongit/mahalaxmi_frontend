@@ -21,7 +21,6 @@ import { enquiryService } from "@/src/services/enquiryService";
 const SUBJECT_OPTIONS = [
   "General Darshan Enquiry",
   "Online Puja & Gotra Seva",
-  "Special Darshan & VIP Pass",
   "Kirnotsav Festival Timings",
   "Annadan & Seva Donation",
   "Prasadam Courier Tracking",
@@ -357,7 +356,7 @@ export function ContactSection() {
                       rows={4}
                       value={message}
                       onChange={(e) => setMessage(e.target.value)}
-                      placeholder="Please write your questions regarding Puja dates, Gotra recitation, Darshan passes, or travel guidance..."
+                      placeholder="Please write your questions regarding Puja dates, Gotra recitation, Darshan timings, or travel guidance..."
                       className="w-full rounded-2xl border border-stone-200/90 bg-stone-50/60 focus:bg-white px-4 py-3 text-xs text-stone-800 placeholder:text-stone-400 focus:outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-500/10 transition-all resize-y min-h-[100px]"
                     />
                   </div>

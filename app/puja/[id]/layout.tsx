@@ -17,8 +17,6 @@ const PUJA_NAMES: Record<string, string> = {
   o1: "Annadan Mahaseva",
   o2: "Goushala Gou Seva",
   o3: "Sahastra Deepam Lighting",
-  d1: "VIP Priority Darshan Pass",
-  d2: "Senior Citizen & Infant Entry Pass",
   e1: "Kirnotsav Sun-Ray Special Puja",
   e2: "Sharadiya Navratri 9-Day Seva",
   e3: "Chaitra Rathotsav Chariot Seva",

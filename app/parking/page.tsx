@@ -137,7 +137,7 @@ export default function ParkingPage() {
             </h2>
             <p className="text-sm text-stone-600 mt-3 max-w-xl mx-auto">
               Once you have parked your car, the temple is just a short walk away. 
-              Check out how to navigate the temple entries or book a VIP pass to save time.
+              Check out how to reach the temple entrances or view the daily Darshan and Aarti timings before you visit.
             </p>
             <div className="mt-6 flex flex-wrap justify-center gap-4">
               <Link
@@ -147,10 +147,10 @@ export default function ParkingPage() {
                 Directions Map <ArrowRight className="size-4" />
               </Link>
               <Link
-                href="/vip-darshan"
+                href="/darshan-timings"
                 className="inline-flex items-center gap-2 rounded-full bg-[#3C0F1A] text-white font-bold text-sm px-6 py-3 hover:opacity-90 transition-all"
               >
-                VIP Pass Details <ArrowRight className="size-4" />
+                Darshan Timings <ArrowRight className="size-4" />
               </Link>
             </div>
           </section>

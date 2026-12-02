@@ -32,6 +32,11 @@ const nextConfig = {
         destination: "/rituals",
         permanent: true,
       },
+      {
+        source: "/vip-darshan",
+        destination: "/darshan-timings",
+        permanent: true,
+      },
     ];
   },
 };

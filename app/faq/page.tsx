@@ -55,10 +55,6 @@ const faqs = [
     a: "Yes. You can sponsor Annadan Mahaseva (feeding pilgrims), Goushala Gou Seva (cow feed and care), Brahman Bhojan, and festival sevas online through our seva booking pages. A receipt is generated for every contribution.",
   },
   {
-    q: "Is there a VIP darshan pass to avoid long queues?",
-    a: "Yes, we offer a VIP Priority Darshan Pass for a small fee which lets you skip the regular queue for a peaceful darshan. A special assisted-entry pass is also available for senior citizens, pregnant women and infants.",
-  },
-  {
     q: "What is the Shree Ambabai Mahalaxmi Temple Kolhapur dress code?",
     a: "Devotees are requested to wear traditional and modest clothing. Shorts, mini-skirts, and revealing clothes are strictly not allowed inside the temple premises.",
   },
