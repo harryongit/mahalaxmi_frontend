@@ -23,6 +23,7 @@ import { Compass, Eye, HeartHandshake, ArrowRight } from "lucide-react";
 import { Particles, Reveal, SectionEyebrow } from "./effects";
 import { useQuery } from "@tanstack/react-query";
 import { contentApi, serviceApi, getMediaUrl } from "@/src/lib/api";
+import { TestimonialForm } from "@/src/components/temple/TestimonialForm";
 import { DarkCardSkeleton, GalleryCardSkeleton } from "./Skeleton";
 import { DonationsSection } from "./DonationsSection";
 
@@ -693,6 +694,9 @@ export function Testimonials({ initialData }: { initialData?: any[] }) {
         <h2 className="font-serif text-[clamp(2rem,4vw,3.25rem)] mt-6 leading-[1.05]">
           A thousand journeys, <span className="text-gradient-gold">one sanctuary.</span>
         </h2>
+        <div className="mt-6 flex justify-center">
+          <TestimonialForm />
+        </div>
       </div>
 
       {isLoading ? (

@@ -16,6 +16,7 @@ import { ShreepujakSection } from "@/src/components/temple/ShreepujakSection";
 import { WhyTrustUs } from "@/src/components/temple/WhyTrustUs";
 import { ContactSection } from "@/src/components/temple/ContactSection";
 import { Footer } from "@/src/components/temple/Footer";
+import { CompletedPujaFeedbackNotification } from "@/src/components/temple/TestimonialForm";
 
 export function HomeClient({
   initialTestimonials,
@@ -58,6 +59,9 @@ export function HomeClient({
 
         {/* 9. Footer */}
         <Footer />
+
+        {/* Notification-style modal prompting feedback for completed pujas */}
+        <CompletedPujaFeedbackNotification ready={loaded} />
       </main>
     </>
   );
