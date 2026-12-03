@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef, useEffect, useMemo } from "react";
+import { useState, useRef, useEffect, useMemo, ReactNode } from "react";
 import { ChevronDown, ChevronUp, Search, Check, X, AlertCircle, Sparkles } from "lucide-react";
 import {
   COUNTRIES,
@@ -22,6 +22,7 @@ interface PhoneInputWithCountryProps {
   id?: string;
   label?: string;
   showCountryLabel?: boolean;
+  rightAction?: ReactNode;
   error?: string | null;
 }
 
@@ -36,6 +37,7 @@ export function PhoneInputWithCountry({
   id = "phone-input",
   label = "WhatsApp / Mobile Number",
   showCountryLabel = true,
+  rightAction = null,
   error = null,
 }: PhoneInputWithCountryProps) {
   const [isOpen, setIsOpen] = useState(false);
@@ -148,11 +150,13 @@ export function PhoneInputWithCountry({
         <label htmlFor={id} className="text-xs font-bold text-stone-800">
           {label} {required && <span className="text-red-500">*</span>}
         </label>
-        {showCountryLabel && (
-          <span className="text-xs text-stone-500 font-medium tracking-tight">
-            {country.name} ({country.formatExample})
-          </span>
-        )}
+        {rightAction
+          ? rightAction
+          : showCountryLabel && (
+              <span className="text-xs text-stone-500 font-medium tracking-tight">
+                {country.name} ({country.formatExample})
+              </span>
+            )}
       </div>
 
       {/* Unified Input Container - Compact, clean, subtle focus border */}

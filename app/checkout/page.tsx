@@ -14,6 +14,14 @@ import { motion, AnimatePresence } from "framer-motion";
 import { formatDate } from "@/src/lib/utils";
 import { contentApi } from "@/src/lib/api";
 import { toast } from "sonner";
+import { PhoneInputWithCountry } from "@/src/components/temple/PhoneInputWithCountry";
+import {
+  Country,
+  DEFAULT_COUNTRY,
+  parsePhoneInput,
+  formatPhoneNumber,
+  validatePhoneNumber,
+} from "@/src/lib/countryCodes";
 import {
   Check,
   Calendar as CalendarIcon,
@@ -66,7 +74,12 @@ function CheckoutForm({ dbService }: { dbService: any }) {
   const userEditedGotraRef = useRef(false);
 
   const initialName = searchParams.get("name") || "";
-  const initialMobile = searchParams.get("mobile") || "";
+  const initialMobileRaw = searchParams.get("mobile") || "";
+  const initialParsedPhone = parsePhoneInput(initialMobileRaw, DEFAULT_COUNTRY);
+  const initialMobileFormatted = formatPhoneNumber(
+    initialParsedPhone.nationalNumber,
+    initialParsedPhone.detectedCountry
+  );
 
   const { data: festivalDates, isLoading: isFestivalsLoading } = useQuery({
     queryKey: ["festivalDates"],
@@ -116,8 +129,10 @@ function CheckoutForm({ dbService }: { dbService: any }) {
 
   // Form Fields
   const [name, setName] = useState(initialName);
-  const [mobile, setMobile] = useState(initialMobile);
-  const [whatsapp, setWhatsapp] = useState(initialMobile);
+  const [mobileCountry, setMobileCountry] = useState<Country>(initialParsedPhone.detectedCountry);
+  const [mobile, setMobile] = useState(initialMobileFormatted);
+  const [whatsappCountry, setWhatsappCountry] = useState<Country>(initialParsedPhone.detectedCountry);
+  const [whatsapp, setWhatsapp] = useState(initialMobileFormatted);
   const [gotra, setGotra] = useState("Kashyapa");
   const [dontKnowGotra, setDontKnowGotra] = useState(false);
   const [sankalp, setSankalp] = useState("Family Health, Prosperity & Well-being");
@@ -143,23 +158,42 @@ function CheckoutForm({ dbService }: { dbService: any }) {
 
   useEffect(() => {
     if (initialName && !name) setName(initialName);
-    if (initialMobile && !mobile) {
-      setMobile(initialMobile);
-      if (!whatsapp) setWhatsapp(initialMobile);
+    if (initialMobileFormatted && !mobile) {
+      setMobileCountry(initialParsedPhone.detectedCountry);
+      setMobile(initialMobileFormatted);
+      if (!whatsapp) {
+        setWhatsappCountry(initialParsedPhone.detectedCountry);
+        setWhatsapp(initialMobileFormatted);
+      }
     }
-  }, [initialName, initialMobile]);
+  }, [initialName, initialMobileFormatted]);
 
-  // Auto-fill devotee details (including Gotra & Aashirwad address) whenever logged-in user data loads or updates
+  // Auto-fill devotee details (including Country Code, Gotra & Aashirwad address) whenever logged-in user data loads or updates
   useEffect(() => {
     if (!isLoggedIn || !user) return;
 
     const cleanUserName = user.name && !String(user.name).startsWith("gAAAAA") ? String(user.name).trim() : "";
-    const cleanUserMobile = (user.mobile || "").replace(/\D/g, "").slice(-10);
+    const rawUserMobile = user.mobile && !String(user.mobile).startsWith("gAAAAA") ? String(user.mobile).trim() : "";
 
     if (cleanUserName) setName((prev) => prev || cleanUserName);
-    if (cleanUserMobile) {
-      setMobile((prev) => prev || cleanUserMobile);
-      setWhatsapp((prev) => prev || cleanUserMobile);
+    if (rawUserMobile) {
+      const parsedUserPhone = parsePhoneInput(rawUserMobile, DEFAULT_COUNTRY);
+      const formattedUserPhone = formatPhoneNumber(
+        parsedUserPhone.nationalNumber,
+        parsedUserPhone.detectedCountry
+      );
+      if (formattedUserPhone) {
+        setMobile((prev) => {
+          if (prev) return prev;
+          setMobileCountry(parsedUserPhone.detectedCountry);
+          return formattedUserPhone;
+        });
+        setWhatsapp((prev) => {
+          if (prev) return prev;
+          setWhatsappCountry(parsedUserPhone.detectedCountry);
+          return formattedUserPhone;
+        });
+      }
     }
     if (!userEditedGotraRef.current && user.gotra && String(user.gotra).trim()) {
       const rawGotra = String(user.gotra).trim();
@@ -220,19 +254,19 @@ function CheckoutForm({ dbService }: { dbService: any }) {
 
   const handleProceedToConfirmModal = (e: React.FormEvent) => {
     e.preventDefault();
-    const cleanMobile = mobile.replace(/\D/g, "");
-    const cleanWhatsapp = whatsapp.replace(/\D/g, "");
+    const mobileCheck = validatePhoneNumber(mobile, mobileCountry);
+    const whatsappCheck = validatePhoneNumber(whatsapp, whatsappCountry);
 
     if (!name.trim()) {
       toast.error("Please enter Devotee Full Name");
       return;
     }
-    if (cleanMobile.length < 10) {
-      toast.error("Please enter a valid 10-digit Mobile Number");
+    if (!mobileCheck.isValid) {
+      toast.error(mobileCheck.error || "Please enter a valid Mobile Number");
       return;
     }
-    if (cleanWhatsapp.length < 10) {
-      toast.error("Please enter a valid 10-digit WhatsApp Number for puja photo/video updates");
+    if (!whatsappCheck.isValid) {
+      toast.error(whatsappCheck.error || "Please enter a valid WhatsApp Number for puja photo/video updates");
       return;
     }
     const finalSankalp = customSankalp.trim() || sankalp.trim();
@@ -303,6 +337,8 @@ function CheckoutForm({ dbService }: { dbService: any }) {
 
       const finalGotra = dontKnowGotra ? "Kashyapa" : (gotra || "Kashyapa");
       const finalSankalp = customSankalp.trim() || sankalp.trim();
+      const fullMobileE164 = `${mobileCountry.dialCode}${mobile.replace(/\D/g, "")}`;
+      const fullWhatsappE164 = `${whatsappCountry.dialCode}${whatsapp.replace(/\D/g, "")}`;
 
       const options = {
         key: razorpayKey,
@@ -323,8 +359,8 @@ function CheckoutForm({ dbService }: { dbService: any }) {
             if (verifyRes.status === "success") {
               const payload = {
                 userName: name.trim(),
-                mobile: mobile.replace(/\D/g, ""),
-                whatsapp: whatsapp.replace(/\D/g, ""),
+                mobile: fullMobileE164,
+                whatsapp: fullWhatsappE164,
                 gotra: finalGotra,
                 familyMembers: participatingMembers.trim() || undefined,
                 sankalp: finalSankalp,
@@ -386,7 +422,7 @@ function CheckoutForm({ dbService }: { dbService: any }) {
         },
         prefill: {
           name: name.trim(),
-          contact: mobile.replace(/\D/g, ""),
+          contact: fullMobileE164,
         },
         theme: {
           color: "#3C0F1A",
@@ -398,8 +434,8 @@ function CheckoutForm({ dbService }: { dbService: any }) {
             try {
               const cancelPayload = {
                 userName: name.trim(),
-                mobile: mobile.replace(/\D/g, ""),
-                whatsapp: whatsapp.replace(/\D/g, ""),
+                mobile: fullMobileE164,
+                whatsapp: fullWhatsappE164,
                 gotra: finalGotra,
                 familyMembers: participatingMembers.trim() || undefined,
                 sankalp: finalSankalp,
@@ -434,8 +470,8 @@ function CheckoutForm({ dbService }: { dbService: any }) {
           try {
             const failPayload = {
               userName: name.trim(),
-              mobile: mobile.replace(/\D/g, ""),
-              whatsapp: whatsapp.replace(/\D/g, ""),
+              mobile: fullMobileE164,
+              whatsapp: fullWhatsappE164,
               gotra: finalGotra,
               familyMembers: participatingMembers.trim() || undefined,
               sankalp: finalSankalp,
@@ -916,66 +952,55 @@ function CheckoutForm({ dbService }: { dbService: any }) {
                   </p>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-start">
                   <div>
-                    <label className="font-bold text-stone-800 block mb-1">Devotee Full Name *</label>
+                    <label className="font-bold text-stone-800 block mb-1.5 text-xs">Devotee Full Name <span className="text-red-500">*</span></label>
                     <input
                       type="text"
                       required
                       placeholder="e.g. Ananya Deshmukh"
                       value={name}
                       onChange={(e) => setName(e.target.value)}
-                      className="w-full px-4 py-2.5 rounded-xl bg-stone-50 border border-stone-300 text-xs font-medium focus:bg-white focus:border-amber-500 focus:outline-none"
+                      className="w-full h-[40px] px-4 rounded-xl bg-white border border-stone-300 text-sm font-medium text-stone-900 focus:border-amber-600 focus:ring-1 focus:ring-amber-500/25 focus:outline-none shadow-2xs"
                     />
                   </div>
 
                   <div>
-                    <label className="font-bold text-stone-800 block mb-1">Mobile Number *</label>
-                    <div className="relative flex items-center">
-                      <span className="absolute left-3 text-xs text-stone-600 font-bold border-r border-stone-300 pr-2">
-                        +91
-                      </span>
-                      <input
-                        type="tel"
-                        required
-                        maxLength={10}
-                        placeholder="98765 43210"
-                        value={mobile}
-                        onChange={(e) => setMobile(e.target.value.replace(/\D/g, ""))}
-                        className="w-full pl-14 pr-3 py-2.5 rounded-xl bg-stone-50 border border-stone-300 text-xs font-medium focus:bg-white focus:border-amber-500 focus:outline-none"
-                      />
-                    </div>
+                    <PhoneInputWithCountry
+                      id="checkout-mobile-input"
+                      label="Mobile Number"
+                      country={mobileCountry}
+                      onCountryChange={setMobileCountry}
+                      phoneNumber={mobile}
+                      onPhoneNumberChange={setMobile}
+                      showCountryLabel={false}
+                      required
+                    />
                   </div>
                 </div>
 
-                <div className="space-y-1 pt-1">
-                  <div className="flex items-center justify-between">
-                    <label className="font-bold text-stone-800 flex items-center gap-1.5">
-                      <MessageCircle className="size-4 text-emerald-600" />
-                      <span>WhatsApp Number for Photo/Video Updates *</span>
-                    </label>
-                    <button
-                      type="button"
-                      onClick={() => setWhatsapp(mobile)}
-                      className="text-[11px] text-amber-800 font-bold hover:underline cursor-pointer"
-                    >
-                      Same as Mobile
-                    </button>
-                  </div>
-                  <div className="relative flex items-center">
-                    <span className="absolute left-3 text-xs text-stone-600 font-bold border-r border-stone-300 pr-2">
-                      +91
-                    </span>
-                    <input
-                      type="tel"
-                      required
-                      maxLength={10}
-                      placeholder="98765 43210"
-                      value={whatsapp}
-                      onChange={(e) => setWhatsapp(e.target.value.replace(/\D/g, ""))}
-                      className="w-full pl-14 pr-3 py-2.5 rounded-xl bg-stone-50 border border-stone-300 text-xs font-medium focus:bg-white focus:border-amber-500 focus:outline-none"
-                    />
-                  </div>
+                <div className="pt-1">
+                  <PhoneInputWithCountry
+                    id="checkout-whatsapp-input"
+                    label="WhatsApp Number for Photo/Video Updates"
+                    country={whatsappCountry}
+                    onCountryChange={setWhatsappCountry}
+                    phoneNumber={whatsapp}
+                    onPhoneNumberChange={setWhatsapp}
+                    required
+                    rightAction={
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setWhatsappCountry(mobileCountry);
+                          setWhatsapp(mobile);
+                        }}
+                        className="text-[11px] text-amber-800 font-bold hover:underline cursor-pointer"
+                      >
+                        Same as Mobile
+                      </button>
+                    }
+                  />
                 </div>
 
                 <div className="space-y-1 pt-1">
@@ -1333,8 +1358,8 @@ function CheckoutForm({ dbService }: { dbService: any }) {
                   <span className="font-bold text-stone-800 block">Devotee &amp; Ritual Details:</span>
                   <div className="grid grid-cols-2 gap-2 text-[11px] text-stone-700">
                     <div>Name: <strong>{name}</strong></div>
-                    <div>Phone: <strong>+91 {mobile}</strong></div>
-                    <div>WhatsApp: <strong>+91 {whatsapp}</strong></div>
+                    <div>Phone: <strong>{mobileCountry.dialCode} {mobile}</strong></div>
+                    <div>WhatsApp: <strong>{whatsappCountry.dialCode} {whatsapp}</strong></div>
                     <div>Gotra: <strong>{dontKnowGotra ? "Kashyapa" : (gotra || "Kashyapa")}</strong></div>
                     <div className="col-span-2 bg-amber-50 p-2 rounded-lg border border-amber-200 text-amber-950">
                       Sankalpa: <strong>&ldquo;{customSankalp || sankalp}&rdquo;</strong>
