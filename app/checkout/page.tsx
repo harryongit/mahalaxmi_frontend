@@ -44,10 +44,25 @@ import {
 
 
 
+const CHECKOUT_GOTRA_OPTIONS = [
+  "Kashyapa",
+  "Atri",
+  "Bharadvaja",
+  "Bhrigu",
+  "Gautama",
+  "Jamadagni",
+  "Vasishta",
+  "Vishvamitra",
+  "Agastya",
+  "Angirasa",
+  "Parashara",
+  "Shandilya",
+];
+
 function CheckoutForm({ dbService }: { dbService: any }) {
   const searchParams = useSearchParams();
   const { user, isLoggedIn, refreshUser } = useAuth();
-  const hasPrefilledUserRef = useRef(false);
+  const userEditedGotraRef = useRef(false);
 
   const initialName = searchParams.get("name") || "";
   const initialMobile = searchParams.get("mobile") || "";
@@ -133,10 +148,9 @@ function CheckoutForm({ dbService }: { dbService: any }) {
     }
   }, [initialName, initialMobile]);
 
-  // Auto-fill devotee details from logged-in session when not already set
+  // Auto-fill devotee details (including Gotra & Aashirwad address) whenever logged-in user data loads or updates
   useEffect(() => {
-    if (!isLoggedIn || !user || hasPrefilledUserRef.current) return;
-    hasPrefilledUserRef.current = true;
+    if (!isLoggedIn || !user) return;
 
     const cleanUserName = user.name && !String(user.name).startsWith("gAAAAA") ? String(user.name).trim() : "";
     const cleanUserMobile = (user.mobile || "").replace(/\D/g, "").slice(-10);
@@ -146,8 +160,12 @@ function CheckoutForm({ dbService }: { dbService: any }) {
       setMobile((prev) => prev || cleanUserMobile);
       setWhatsapp((prev) => prev || cleanUserMobile);
     }
-    if (user.gotra && String(user.gotra).trim()) {
-      setGotra(String(user.gotra).trim());
+    if (!userEditedGotraRef.current && user.gotra && String(user.gotra).trim()) {
+      const rawGotra = String(user.gotra).trim();
+      const matched =
+        CHECKOUT_GOTRA_OPTIONS.find((opt) => opt.toLowerCase() === rawGotra.toLowerCase()) || rawGotra;
+      setGotra(matched);
+      setDontKnowGotra(false);
     }
     if (user.pin_code && String(user.pin_code).trim()) {
       setPincode((prev) => prev || String(user.pin_code).trim());
@@ -951,21 +969,20 @@ function CheckoutForm({ dbService }: { dbService: any }) {
                   <select
                     disabled={dontKnowGotra}
                     value={dontKnowGotra ? "Kashyapa" : gotra}
-                    onChange={(e) => setGotra(e.target.value)}
+                    onChange={(e) => {
+                      userEditedGotraRef.current = true;
+                      setGotra(e.target.value);
+                    }}
                     className="w-full px-4 py-2.5 rounded-xl bg-stone-50 border border-stone-300 text-xs font-medium focus:bg-white focus:border-amber-500 focus:outline-none disabled:bg-stone-100 cursor-pointer"
                   >
-                    <option value="Kashyapa">Kashyapa (Default / Universal Gotra)</option>
-                    <option value="Atri">Atri</option>
-                    <option value="Bharadvaja">Bharadvaja</option>
-                    <option value="Bhrigu">Bhrigu</option>
-                    <option value="Gautama">Gautama</option>
-                    <option value="Jamadagni">Jamadagni</option>
-                    <option value="Vasishta">Vasishta</option>
-                    <option value="Vishvamitra">Vishvamitra</option>
-                    <option value="Agastya">Agastya</option>
-                    <option value="Angirasa">Angirasa</option>
-                    <option value="Parashara">Parashara</option>
-                    <option value="Shandilya">Shandilya</option>
+                    {gotra && !CHECKOUT_GOTRA_OPTIONS.includes(gotra) && (
+                      <option value={gotra}>{gotra}</option>
+                    )}
+                    {CHECKOUT_GOTRA_OPTIONS.map((opt) => (
+                      <option key={opt} value={opt}>
+                        {opt === "Kashyapa" ? "Kashyapa (Default / Universal Gotra)" : opt}
+                      </option>
+                    ))}
                   </select>
 
                   <label className="flex items-center gap-2 mt-1.5 text-stone-600 font-medium cursor-pointer">
@@ -973,6 +990,7 @@ function CheckoutForm({ dbService }: { dbService: any }) {
                       type="checkbox"
                       checked={dontKnowGotra}
                       onChange={(e) => {
+                        userEditedGotraRef.current = true;
                         setDontKnowGotra(e.target.checked);
                         if (e.target.checked) setGotra("Kashyapa");
                       }}
