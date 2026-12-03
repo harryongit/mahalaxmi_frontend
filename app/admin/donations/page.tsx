@@ -52,7 +52,11 @@ export default function DonationsAdminPage() {
     setSendingWhatsAppId(donation.id);
     try {
       const res = await adminContentApi.sendDonationWhatsApp(donation.id, donation.phone);
-      toast.success(res?.message || `Official 80G receipt dispatched to WhatsApp (${donation.phone})!`);
+      if (res?.dispatched === false || res?.success === false) {
+        toast.error(res?.message || "Failed to dispatch WhatsApp receipt.");
+      } else {
+        toast.success(res?.message || `Official 80G receipt dispatched to WhatsApp (${donation.phone})!`);
+      }
     } catch (err: any) {
       console.error("WhatsApp dispatch error:", err);
       toast.error(err?.message || "Failed to dispatch WhatsApp receipt.");

@@ -150,6 +150,9 @@ apiClient.interceptors.response.use(
         if (!("message" in body.data) && body.message) {
           body.data.message = body.message;
         }
+        if (!("success" in body.data) && "success" in body) {
+          body.data.success = body.success;
+        }
         response.data = body.data;
       } else {
         response.data = body.data;
