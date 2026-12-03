@@ -1,39 +1,29 @@
 /**
- * Canonical catalog of existing public frontend routes & friendly labels.
+ * Canonical catalog of pages actively used and linked in the website.
  * Shared by AnalyticsTracker (at ingest) and Admin Analytics (at display)
- * so removed, 404, bot, or admin routes are excluded from Top Performing Pages.
+ * so unused, removed, 404, bot, or admin routes are excluded from Top Performing Pages.
  */
 export const VALID_PUBLIC_ROUTE_LABELS: Record<string, string> = {
   "/": "Home (Landing Page)",
-  "/108-names": "108 Sacred Names",
-  "/about": "About Temple",
-  "/accommodation": "Accommodation",
+  "/about": "About Mandir",
+  "/rituals": "Rituals & Online Pujas",
+  "/gallery": "Sacred Photo Gallery",
+  "/festivals": "Festivals & Utsavs",
+  "/donate": "Donate (80G Seva)",
   "/bookings": "My Puja Bookings",
-  "/checkout": "Puja Checkout",
-  "/contact": "Contact & Helpline",
-  "/cookie-policy": "Cookie Policy",
-  "/darshan-timings": "Darshan Timings",
-  "/delete-account": "Delete Account",
-  "/donate": "Donations & 80G Seva",
-  "/faq": "FAQs",
-  "/festivals": "Temple Festivals",
-  "/gallery": "Photo & Video Gallery",
-  "/how-to-reach": "How to Reach Kolhapur",
-  "/kundli": "Vedic Kundli",
-  "/login": "Devotee Login",
-  "/mantras": "Sacred Mantras",
-  "/navratri": "Navratri Utsav",
-  "/nearby-attractions": "Nearby Attractions",
-  "/panchang": "Daily Panchang",
-  "/parking": "Temple Parking Guide",
-  "/prasadam": "Aashirwad Prasadam",
-  "/privacy-policy": "Privacy Policy",
   "/profile": "Devotee Profile",
-  "/rituals": "Sacred Rituals & Pujas",
-  "/shree-ambabai-temple-kolhapur": "Shree Ambabai Temple Kolhapur",
+  "/checkout": "Puja Checkout",
+  "/contact": "Contact Helpline",
+  "/darshan-timings": "Darshan & Aarti Timings",
   "/temple-history": "Temple History",
-  "/temples-in-kolhapur": "Temples in Kolhapur",
+  "/how-to-reach": "How to Reach Temple",
+  "/faq": "Devotee FAQs",
+  "/prasadam": "Aashirwad Prasadam",
+  "/login": "Devotee Login",
+  "/privacy-policy": "Privacy Policy",
   "/terms-and-conditions": "Terms & Conditions",
+  "/cookie-policy": "Cookie Policy",
+  "/delete-account": "Delete My Account",
 };
 
 export function normalizeValidPublicRoute(rawPath?: string | null): string | null {
@@ -96,3 +86,4 @@ export function getPublicRouteLabel(path: string, services?: { id?: number | str
 
   return normalized;
 }
+
