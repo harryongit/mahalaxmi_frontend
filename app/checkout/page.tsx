@@ -408,14 +408,49 @@ function CheckoutForm({ dbService }: { dbService: any }) {
     }
   };
 
+  const parseTabItems = (val: any): any[] => {
+    if (!val) return [];
+    if (typeof val === "string") {
+      try {
+        const parsed = JSON.parse(val);
+        return Array.isArray(parsed) ? parsed : [];
+      } catch {
+        return [];
+      }
+    }
+    return Array.isArray(val) ? val : [];
+  };
+
+  const benefitsList = parseTabItems(selectedPuja?.benefits).filter(
+    (b: any) => b && (String(b.title || "").trim() || String(b.desc || "").trim())
+  );
+  const processList = parseTabItems(selectedPuja?.process).filter(
+    (p: any) => p && (String(p.title || "").trim() || String(p.desc || "").trim())
+  );
+  const galleryList = parseTabItems(selectedPuja?.gallery).filter(
+    (img: any) => typeof img === "string" && img.trim().length > 0
+  );
+  const reviewsList = parseTabItems(selectedPuja?.reviews).filter(
+    (r: any) => r && (String(r.name || "").trim() || String(r.text || "").trim())
+  );
+  const faqsList = parseTabItems(selectedPuja?.faqs).filter(
+    (f: any) => f && (String(f.q || "").trim() || String(f.a || "").trim())
+  );
+
   const tabsList = [
-    { id: "overview", label: "Overview", icon: BookOpen },
-    { id: "benefits", label: "Benefits", icon: Heart },
-    { id: "process", label: "Process", icon: Sparkles },
-    { id: "gallery", label: "Gallery", icon: ImageIcon },
-    { id: "reviews", label: "Reviews", icon: Star },
-    { id: "faqs", label: "FAQs", icon: HelpCircle },
-  ] as const;
+    { id: "overview" as const, label: "Overview", icon: BookOpen },
+    ...(benefitsList.length > 0 ? [{ id: "benefits" as const, label: "Benefits", icon: Heart }] : []),
+    ...(processList.length > 0 ? [{ id: "process" as const, label: "Process", icon: Sparkles }] : []),
+    ...(galleryList.length > 0 ? [{ id: "gallery" as const, label: "Gallery", icon: ImageIcon }] : []),
+    ...(reviewsList.length > 0 ? [{ id: "reviews" as const, label: "Reviews", icon: Star }] : []),
+    ...(faqsList.length > 0 ? [{ id: "faqs" as const, label: "FAQs", icon: HelpCircle }] : []),
+  ];
+
+  useEffect(() => {
+    if (!tabsList.some((t) => t.id === detailsTab)) {
+      setDetailsTab("overview");
+    }
+  }, [detailsTab, benefitsList.length, processList.length, galleryList.length, reviewsList.length, faqsList.length]);
 
   return (
     <div className="container-temple max-w-6xl mx-auto px-4 sm:px-6 space-y-6">
@@ -426,8 +461,8 @@ function CheckoutForm({ dbService }: { dbService: any }) {
           <button
             onClick={() => setCheckoutStep(1)}
             className={`flex-1 py-2.5 px-4 rounded-xl flex items-center justify-center gap-2 font-bold transition-all cursor-pointer ${checkoutStep === 1
-                ? "bg-[#3C0F1A] text-white shadow-md"
-                : "text-stone-600 hover:text-stone-900"
+              ? "bg-[#3C0F1A] text-white shadow-md"
+              : "text-stone-600 hover:text-stone-900"
               }`}
           >
             <span className="size-5 rounded-full bg-[var(--gold)] text-stone-950 text-[11px] font-bold flex items-center justify-center shadow-xs">
@@ -442,8 +477,8 @@ function CheckoutForm({ dbService }: { dbService: any }) {
               window.scrollTo({ top: 120, behavior: "smooth" });
             }}
             className={`flex-1 py-2.5 px-4 rounded-xl flex items-center justify-center gap-2 font-bold transition-all cursor-pointer ${checkoutStep === 2
-                ? "bg-[#3C0F1A] text-white shadow-md"
-                : "text-stone-600 hover:text-stone-900"
+              ? "bg-[#3C0F1A] text-white shadow-md"
+              : "text-stone-600 hover:text-stone-900"
               }`}
           >
             <span className="size-5 rounded-full bg-[var(--gold)] text-stone-950 text-[11px] font-bold flex items-center justify-center shadow-xs">
@@ -500,8 +535,8 @@ function CheckoutForm({ dbService }: { dbService: any }) {
                           type="button"
                           onClick={() => setAddonCategoryTab(tab.id)}
                           className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${isSelected
-                              ? "bg-[#3C0F1A] text-white shadow-xs"
-                              : "bg-stone-100 text-stone-600 hover:bg-stone-200 hover:text-stone-900"
+                            ? "bg-[#3C0F1A] text-white shadow-xs"
+                            : "bg-stone-100 text-stone-600 hover:bg-stone-200 hover:text-stone-900"
                             }`}
                         >
                           <span className="text-xs">{tab.icon}</span>
@@ -530,8 +565,8 @@ function CheckoutForm({ dbService }: { dbService: any }) {
                             key={offering.id}
                             onClick={() => toggleAddon(offering.id, offering.price)}
                             className={`p-3.5 rounded-2xl border transition-all flex items-center gap-3.5 cursor-pointer ${active
-                                ? "bg-amber-50/80 border-amber-500 text-amber-950 shadow-xs ring-1 ring-amber-400/40"
-                                : "bg-white border-stone-200 hover:border-amber-300 hover:shadow-2xs"
+                              ? "bg-amber-50/80 border-amber-500 text-amber-950 shadow-xs ring-1 ring-amber-400/40"
+                              : "bg-white border-stone-200 hover:border-amber-300 hover:shadow-2xs"
                               }`}
                           >
                             <img
@@ -566,8 +601,8 @@ function CheckoutForm({ dbService }: { dbService: any }) {
 
                             <div
                               className={`size-6 rounded-xl border flex items-center justify-center shrink-0 transition-all ${active
-                                  ? "bg-amber-800 border-amber-800 text-white shadow-xs"
-                                  : "border-stone-300 bg-stone-50 text-stone-400"
+                                ? "bg-amber-800 border-amber-800 text-white shadow-xs"
+                                : "border-stone-300 bg-stone-50 text-stone-400"
                                 }`}
                             >
                               {active && <Check className="size-3.5" />}
@@ -641,36 +676,9 @@ function CheckoutForm({ dbService }: { dbService: any }) {
                           className="w-full px-3 py-2 rounded-xl bg-white border border-amber-400 text-xs font-bold text-stone-900 focus:outline-none cursor-pointer"
                         />
 
-                        {matchedOccasion && (
-                          <div className="p-2 rounded-xl bg-amber-200/80 text-amber-950 text-[11px] font-semibold flex items-center gap-1.5">
-                            <Sparkles className="size-3.5 text-amber-800 shrink-0" />
-                            <span>Festival: <strong>{matchedOccasion}</strong></span>
-                          </div>
-                        )}
 
-                        {/* Quick Festival Date Chips */}
-                        <div className="flex overflow-x-auto gap-1.5 pt-0.5 scrollbar-thin">
-                          {isFestivalsLoading ? (
-                            <span className="text-[10px] text-stone-500">Loading festival dates...</span>
-                          ) : (
-                            festivalDates?.map((item: any) => {
-                              const active = selectedDate === item.date;
-                              return (
-                                <button
-                                  type="button"
-                                  key={item.date}
-                                  onClick={() => setSelectedDate(item.date)}
-                                  className={`shrink-0 px-2.5 py-1 rounded-lg text-[10px] font-bold border transition-all ${active
-                                      ? "bg-amber-800 text-white border-amber-800 shadow-xs"
-                                      : "bg-white text-stone-700 border-amber-300 hover:border-amber-500"
-                                    }`}
-                                >
-                                  {item.label}
-                                </button>
-                              );
-                            })
-                          )}
-                        </div>
+
+
                       </div>
 
                     </div>
@@ -711,8 +719,8 @@ function CheckoutForm({ dbService }: { dbService: any }) {
                         type="button"
                         onClick={() => setDetailsTab(t.id)}
                         className={`shrink-0 px-4 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer border ${active
-                            ? "bg-amber-900 text-white border-amber-900 shadow-sm"
-                            : "bg-stone-50 text-stone-600 border-stone-200 hover:border-amber-300 hover:text-amber-900"
+                          ? "bg-amber-900 text-white border-amber-900 shadow-sm"
+                          : "bg-stone-50 text-stone-600 border-stone-200 hover:border-amber-300 hover:text-amber-900"
                           }`}
                       >
                         <Icon className="size-3.5" />
@@ -744,9 +752,9 @@ function CheckoutForm({ dbService }: { dbService: any }) {
                   )}
 
                   {/* BENEFITS TAB */}
-                  {detailsTab === "benefits" && (
+                  {detailsTab === "benefits" && benefitsList.length > 0 && (
                     <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                      {selectedPuja.benefits?.map((b: { title: string, desc: string }, i: number) => (
+                      {benefitsList.map((b: { title: string, desc: string }, i: number) => (
                         <div key={i} className="p-3.5 rounded-2xl bg-amber-50/70 border border-amber-200 space-y-1">
                           <span className="font-serif font-bold text-amber-900 text-sm block">{b.title}</span>
                           <p className="text-stone-600 leading-snug">{b.desc}</p>
@@ -756,12 +764,12 @@ function CheckoutForm({ dbService }: { dbService: any }) {
                   )}
 
                   {/* PROCESS TAB */}
-                  {detailsTab === "process" && (
+                  {detailsTab === "process" && processList.length > 0 && (
                     <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-2">
-                      {selectedPuja.process?.map((p: { step: number, title: string, desc: string }, i: number) => (
+                      {processList.map((p: { step: number, title: string, desc: string }, i: number) => (
                         <div key={i} className="p-3 rounded-xl bg-stone-50 border border-stone-200 flex items-center gap-3">
                           <span className="size-6 rounded-full bg-[#3C0F1A] text-amber-300 font-bold flex items-center justify-center shrink-0">
-                            {p.step}
+                            {p.step || i + 1}
                           </span>
                           <div>
                             <strong className="text-stone-900 block font-bold">{p.title}</strong>
@@ -773,18 +781,18 @@ function CheckoutForm({ dbService }: { dbService: any }) {
                   )}
 
                   {/* GALLERY TAB */}
-                  {detailsTab === "gallery" && (
+                  {detailsTab === "gallery" && galleryList.length > 0 && (
                     <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-                      {selectedPuja.gallery?.map((img: string, i: number) => (
+                      {galleryList.map((img: string, i: number) => (
                         <img key={i} src={img} alt="Puja Photo" className="h-32 w-full rounded-xl object-cover border border-stone-200 shadow-xs" />
                       ))}
                     </motion.div>
                   )}
 
                   {/* REVIEWS TAB */}
-                  {detailsTab === "reviews" && (
+                  {detailsTab === "reviews" && reviewsList.length > 0 && (
                     <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-2.5">
-                      {selectedPuja.reviews?.map((r: { name: string, text: string }, i: number) => (
+                      {reviewsList.map((r: { name: string, text: string }, i: number) => (
                         <div key={i} className="p-3 rounded-xl bg-stone-50 border border-stone-200 space-y-1">
                           <div className="flex justify-between items-center font-bold text-stone-900">
                             <span>{r.name}</span>
@@ -797,9 +805,9 @@ function CheckoutForm({ dbService }: { dbService: any }) {
                   )}
 
                   {/* FAQS TAB */}
-                  {detailsTab === "faqs" && (
+                  {detailsTab === "faqs" && faqsList.length > 0 && (
                     <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-2">
-                      {selectedPuja.faqs?.map((f: { q: string, a: string }, i: number) => (
+                      {faqsList.map((f: { q: string, a: string }, i: number) => (
                         <div key={i} className="p-3 rounded-xl bg-stone-50 border border-stone-200 space-y-1">
                           <strong className="text-stone-900 block font-bold">Q: {f.q}</strong>
                           <p className="text-stone-600">A: {f.a}</p>
@@ -824,14 +832,7 @@ function CheckoutForm({ dbService }: { dbService: any }) {
               onSubmit={handleProceedToConfirmModal}
               className="space-y-4 max-w-3xl mx-auto text-xs"
             >
-              <button
-                type="button"
-                onClick={() => setCheckoutStep(1)}
-                className="inline-flex items-center gap-1.5 font-bold text-amber-950 bg-white px-4 py-2 rounded-xl border border-amber-300 shadow-xs hover:bg-amber-50 cursor-pointer"
-              >
-                <ArrowLeft className="size-4" />
-                <span>← Back to Step 1: Puja & Add-ons</span>
-              </button>
+
 
               <div className="rounded-3xl border border-amber-300/80 bg-white p-5 sm:p-7 shadow-xl space-y-5">
                 <div className="border-b border-stone-200 pb-3">
@@ -990,8 +991,8 @@ function CheckoutForm({ dbService }: { dbService: any }) {
                             }
                           }}
                           className={`px-3 py-1.5 rounded-xl text-[11px] font-bold transition-all cursor-pointer border ${isSelected
-                              ? "bg-amber-900 text-white border-amber-900 shadow-xs"
-                              : "bg-white text-stone-700 border-stone-200 hover:border-amber-300 hover:bg-amber-50/50"
+                            ? "bg-amber-900 text-white border-amber-900 shadow-xs"
+                            : "bg-white text-stone-700 border-stone-200 hover:border-amber-300 hover:bg-amber-50/50"
                             }`}
                         >
                           {intention}
@@ -1040,8 +1041,8 @@ function CheckoutForm({ dbService }: { dbService: any }) {
                         type="button"
                         onClick={() => setWantAashirwadBox("yes")}
                         className={`px-5 py-2 rounded-xl font-bold text-xs transition-all ${wantAashirwadBox === "yes"
-                            ? "bg-amber-800 text-white shadow-md"
-                            : "bg-white text-stone-700 border border-stone-300"
+                          ? "bg-amber-800 text-white shadow-md"
+                          : "bg-white text-stone-700 border border-stone-300"
                           }`}
                       >
                         Yes
@@ -1050,8 +1051,8 @@ function CheckoutForm({ dbService }: { dbService: any }) {
                         type="button"
                         onClick={() => setWantAashirwadBox("no")}
                         className={`px-5 py-2 rounded-xl font-bold text-xs transition-all ${wantAashirwadBox === "no"
-                            ? "bg-stone-800 text-white shadow-md"
-                            : "bg-white text-stone-700 border border-stone-300"
+                          ? "bg-stone-800 text-white shadow-md"
+                          : "bg-white text-stone-700 border border-stone-300"
                           }`}
                       >
                         No
@@ -1509,9 +1510,8 @@ function CheckoutSkeleton() {
               {[1, 2, 3, 4, 5, 6].map((i) => (
                 <div
                   key={i}
-                  className={`h-9 w-24 rounded-xl shrink-0 ${
-                    i === 1 ? "bg-amber-900/30" : "bg-stone-100"
-                  }`}
+                  className={`h-9 w-24 rounded-xl shrink-0 ${i === 1 ? "bg-amber-900/30" : "bg-stone-100"
+                    }`}
                 />
               ))}
             </div>
