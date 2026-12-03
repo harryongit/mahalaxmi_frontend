@@ -3,13 +3,14 @@
 import { Navbar } from "@/src/components/temple/Navbar";
 import { Footer } from "@/src/components/temple/Footer";
 import { PageHero } from "@/src/components/temple/PageHero";
-import { User, Phone, MapPin, ShieldCheck, Sparkles, Edit3, Check, X, LogIn } from "lucide-react";
+import { User, Phone, MapPin, ShieldCheck, Sparkles, Edit3, Check, X, LogIn, Package } from "lucide-react";
 import { motion } from "framer-motion";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { userApi, bookingApi } from "@/src/lib/api";
 import { useState, useEffect } from "react";
 import { formatDate } from "@/src/lib/utils";
 import { useAuth } from "@/src/context/AuthContext";
+import { toast } from "sonner";
 
 export default function ProfilePage() {
   const queryClient = useQueryClient();
@@ -43,6 +44,10 @@ export default function ProfilePage() {
         updateUserLocal(updated);
       }
       setIsEditing(false);
+      toast.success("Profile updated successfully");
+    },
+    onError: (err: any) => {
+      toast.error(err?.message || "Could not update profile. Please try again.");
     },
   });
 
@@ -50,7 +55,12 @@ export default function ProfilePage() {
     name: "",
     mobile: "",
     gotra: "",
+    pin_code: "",
     city: "",
+    state: "",
+    house_no: "",
+    road_area: "",
+    landmark: "",
     address: "",
   });
 
@@ -63,14 +73,28 @@ export default function ProfilePage() {
         name: isCustomName ? currentName : "",
         mobile: activeUser.mobile && !activeUser.mobile.startsWith("gAAAAA") ? activeUser.mobile : "",
         gotra: activeUser.gotra || "",
+        pin_code: activeUser.pin_code || "",
         city: activeUser.city || "",
+        state: activeUser.state || "",
+        house_no: activeUser.house_no || "",
+        road_area: activeUser.road_area || "",
+        landmark: activeUser.landmark || "",
         address: activeUser.address || "",
       });
     }
   }, [user, authUser]);
 
   const handleSave = () => {
-    updateMutation.mutate(editForm);
+    updateMutation.mutate({
+      name: editForm.name.trim() || "Devotee",
+      gotra: editForm.gotra.trim(),
+      pin_code: editForm.pin_code.trim(),
+      city: editForm.city.trim(),
+      state: editForm.state.trim(),
+      house_no: editForm.house_no.trim(),
+      road_area: editForm.road_area.trim(),
+      landmark: editForm.landmark.trim(),
+    });
   };
 
   const bookingsList: any[] = Array.isArray(bookings)
@@ -229,20 +253,15 @@ export default function ProfilePage() {
                     </div>
 
                     <div>
-                      <span className="text-xs text-stone-500 font-semibold block">City & Circle</span>
-                      {isEditing ? (
-                        <input
-                          type="text"
-                          value={editForm.city}
-                          onChange={(e) => setEditForm({ ...editForm, city: e.target.value })}
-                          className="mt-1 w-full p-2 border border-stone-300 rounded-lg text-stone-900 bg-white focus:outline-none focus:border-amber-500"
-                        />
-                      ) : (
-                        <div className="flex items-center gap-2 mt-0.5">
-                          <MapPin className="size-3.5 text-amber-800" />
-                          <span className="text-stone-800">{activeDevotee?.city && activeDevotee.city.trim() ? activeDevotee.city : "-"}</span>
-                        </div>
-                      )}
+                      <span className="text-xs text-stone-500 font-semibold block">City &amp; Pincode</span>
+                      <div className="flex items-center gap-2 mt-0.5">
+                        <MapPin className="size-3.5 text-amber-800 shrink-0" />
+                        <span className="text-stone-800 font-semibold">
+                          {[activeDevotee?.city?.trim(), activeDevotee?.pin_code?.trim()]
+                            .filter(Boolean)
+                            .join(" - ") || "-"}
+                        </span>
+                      </div>
                     </div>
                   </div>
                 </motion.div>
@@ -277,8 +296,6 @@ export default function ProfilePage() {
                       )}
                     </div>
 
-
-
                     <div>
                       <span className="text-xs text-stone-500 font-semibold block">Devotee Activity Summary</span>
                       <p className="text-xs text-stone-600 mt-1 leading-relaxed">
@@ -288,6 +305,141 @@ export default function ProfilePage() {
                   </div>
                 </motion.div>
               </div>
+
+              {/* Aashirwad Box & Prasad Delivery Address Card (All 6 checkout fields) */}
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.25 }}
+                className="rounded-3xl border border-amber-300/70 bg-white p-6 space-y-4 shadow-sm"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-stone-200 pb-3">
+                  <div className="flex items-center gap-2">
+                    <Package className="size-5 text-amber-800" />
+                    <div>
+                      <h2 className="font-serif text-xl font-bold text-stone-900">
+                        Aashirwad Box Delivery Address
+                      </h2>
+                      <p className="text-[11px] text-stone-500">
+                        Saved address details used automatically when you opt for Aashirwad Box delivery during seva booking.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-sm">
+                  <div>
+                    <span className="text-xs text-stone-500 font-semibold block">Pincode</span>
+                    {isEditing ? (
+                      <input
+                        type="text"
+                        value={editForm.pin_code}
+                        onChange={(e) => setEditForm({ ...editForm, pin_code: e.target.value })}
+                        placeholder="e.g. 416012"
+                        className="mt-1 w-full p-2 border border-stone-300 rounded-lg text-stone-900 bg-white focus:outline-none focus:border-amber-500"
+                      />
+                    ) : (
+                      <span className="font-mono font-semibold text-stone-800 mt-0.5 block">
+                        {activeDevotee?.pin_code && String(activeDevotee.pin_code).trim() ? activeDevotee.pin_code : "-"}
+                      </span>
+                    )}
+                  </div>
+
+                  <div>
+                    <span className="text-xs text-stone-500 font-semibold block">City</span>
+                    {isEditing ? (
+                      <input
+                        type="text"
+                        value={editForm.city}
+                        onChange={(e) => setEditForm({ ...editForm, city: e.target.value })}
+                        placeholder="e.g. Kolhapur"
+                        className="mt-1 w-full p-2 border border-stone-300 rounded-lg text-stone-900 bg-white focus:outline-none focus:border-amber-500"
+                      />
+                    ) : (
+                      <span className="text-stone-800 font-semibold mt-0.5 block">
+                        {activeDevotee?.city && activeDevotee.city.trim() ? activeDevotee.city : "-"}
+                      </span>
+                    )}
+                  </div>
+
+                  <div>
+                    <span className="text-xs text-stone-500 font-semibold block">State</span>
+                    {isEditing ? (
+                      <input
+                        type="text"
+                        value={editForm.state}
+                        onChange={(e) => setEditForm({ ...editForm, state: e.target.value })}
+                        placeholder="e.g. Maharashtra"
+                        className="mt-1 w-full p-2 border border-stone-300 rounded-lg text-stone-900 bg-white focus:outline-none focus:border-amber-500"
+                      />
+                    ) : (
+                      <span className="text-stone-800 font-semibold mt-0.5 block">
+                        {activeDevotee?.state && activeDevotee.state.trim() ? activeDevotee.state : "-"}
+                      </span>
+                    )}
+                  </div>
+
+                  <div>
+                    <span className="text-xs text-stone-500 font-semibold block">House No / Building</span>
+                    {isEditing ? (
+                      <input
+                        type="text"
+                        value={editForm.house_no}
+                        onChange={(e) => setEditForm({ ...editForm, house_no: e.target.value })}
+                        placeholder="e.g. Flat 402, Shiv Plaza"
+                        className="mt-1 w-full p-2 border border-stone-300 rounded-lg text-stone-900 bg-white focus:outline-none focus:border-amber-500"
+                      />
+                    ) : (
+                      <span className="text-stone-800 font-semibold mt-0.5 block">
+                        {activeDevotee?.house_no && activeDevotee.house_no.trim() ? activeDevotee.house_no : "-"}
+                      </span>
+                    )}
+                  </div>
+
+                  <div>
+                    <span className="text-xs text-stone-500 font-semibold block">Road / Area</span>
+                    {isEditing ? (
+                      <input
+                        type="text"
+                        value={editForm.road_area}
+                        onChange={(e) => setEditForm({ ...editForm, road_area: e.target.value })}
+                        placeholder="e.g. Mahadwar Road"
+                        className="mt-1 w-full p-2 border border-stone-300 rounded-lg text-stone-900 bg-white focus:outline-none focus:border-amber-500"
+                      />
+                    ) : (
+                      <span className="text-stone-800 font-semibold mt-0.5 block">
+                        {activeDevotee?.road_area && activeDevotee.road_area.trim() ? activeDevotee.road_area : "-"}
+                      </span>
+                    )}
+                  </div>
+
+                  <div>
+                    <span className="text-xs text-stone-500 font-semibold block">Landmark</span>
+                    {isEditing ? (
+                      <input
+                        type="text"
+                        value={editForm.landmark}
+                        onChange={(e) => setEditForm({ ...editForm, landmark: e.target.value })}
+                        placeholder="e.g. Near Bus Stand"
+                        className="mt-1 w-full p-2 border border-stone-300 rounded-lg text-stone-900 bg-white focus:outline-none focus:border-amber-500"
+                      />
+                    ) : (
+                      <span className="text-stone-800 font-semibold mt-0.5 block">
+                        {activeDevotee?.landmark && activeDevotee.landmark.trim() ? activeDevotee.landmark : "-"}
+                      </span>
+                    )}
+                  </div>
+                </div>
+
+                {activeDevotee?.address && activeDevotee.address.trim() && (
+                  <div className="pt-2 border-t border-stone-100 text-xs text-stone-600 flex items-start gap-1.5">
+                    <MapPin className="size-3.5 text-amber-800 shrink-0 mt-0.5" />
+                    <span>
+                      <strong className="text-stone-800">Full Delivery Address:</strong> {activeDevotee.address}
+                    </span>
+                  </div>
+                )}
+              </motion.div>
 
               {/* Booking History Section */}
               <motion.div

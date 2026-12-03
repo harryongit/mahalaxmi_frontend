@@ -33,6 +33,11 @@ export interface StoredUserDetails {
   name: string | null;
   mobile: string;
   city?: string | null;
+  state?: string | null;
+  pin_code?: string | null;
+  house_no?: string | null;
+  road_area?: string | null;
+  landmark?: string | null;
   address?: string | null;
   gotra?: string | null;
   totalBookings?: number;
@@ -69,6 +74,11 @@ export function saveUserSession(token: string, user: Partial<StoredUserDetails>)
     name: cleanName,
     mobile: user.mobile ?? "",
     city: user.city ?? null,
+    state: user.state ?? null,
+    pin_code: user.pin_code ?? null,
+    house_no: user.house_no ?? null,
+    road_area: user.road_area ?? null,
+    landmark: user.landmark ?? null,
     address: user.address ?? null,
     gotra: user.gotra ?? null,
     totalBookings: user.totalBookings ?? 0,

@@ -46,7 +46,7 @@ import {
 
 function CheckoutForm({ dbService }: { dbService: any }) {
   const searchParams = useSearchParams();
-  const { user, isLoggedIn } = useAuth();
+  const { user, isLoggedIn, refreshUser } = useAuth();
   const hasPrefilledUserRef = useRef(false);
 
   const initialName = searchParams.get("name") || "";
@@ -148,6 +148,24 @@ function CheckoutForm({ dbService }: { dbService: any }) {
     }
     if (user.gotra && String(user.gotra).trim()) {
       setGotra(String(user.gotra).trim());
+    }
+    if (user.pin_code && String(user.pin_code).trim()) {
+      setPincode((prev) => prev || String(user.pin_code).trim());
+    }
+    if (user.city && String(user.city).trim()) {
+      setCityName((prev) => prev || String(user.city).trim());
+    }
+    if (user.state && String(user.state).trim()) {
+      setStateName((prev) => prev || String(user.state).trim());
+    }
+    if (user.house_no && String(user.house_no).trim()) {
+      setHouseNo((prev) => prev || String(user.house_no).trim());
+    }
+    if (user.road_area && String(user.road_area).trim()) {
+      setRoadArea((prev) => prev || String(user.road_area).trim());
+    }
+    if (user.landmark && String(user.landmark).trim()) {
+      setLandmark((prev) => prev || String(user.landmark).trim());
     }
   }, [isLoggedIn, user]);
 
@@ -292,6 +310,16 @@ function CheckoutForm({ dbService }: { dbService: any }) {
                 familyMembers: participatingMembers.trim() || undefined,
                 sankalp: finalSankalp,
                 address: deliveryAddress,
+                ...(wantAashirwadBox === "yes"
+                  ? {
+                      pin_code: pincode.trim(),
+                      city: cityName.trim(),
+                      state: stateName.trim(),
+                      house_no: houseNo.trim(),
+                      road_area: roadArea.trim(),
+                      landmark: landmark.trim(),
+                    }
+                  : {}),
                 addons: addonsSummary || undefined,
                 pujaTitle: selectedPuja.title,
                 amount: totalAmount,
@@ -305,6 +333,9 @@ function CheckoutForm({ dbService }: { dbService: any }) {
 
               const { bookingApi } = await import("@/src/lib/api");
               const res = await bookingApi.createBooking(payload);
+              if (isLoggedIn) {
+                refreshUser();
+              }
 
               setBookingRef(res?.data?.bookingRef || res?.bookingRef || `AMB-${Date.now().toString().slice(-6)}`);
               setShowConfirmModal(false);

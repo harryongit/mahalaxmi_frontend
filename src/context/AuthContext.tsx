@@ -22,6 +22,9 @@ export interface DevoteeUser {
   city?: string | null;
   state?: string | null;
   pin_code?: string | null;
+  house_no?: string | null;
+  road_area?: string | null;
+  landmark?: string | null;
   country?: string | null;
   totalBookings?: number;
   totalSpent?: number;
