@@ -141,7 +141,7 @@ export function ContactSection() {
                       href="tel:+919371623260"
                       className="text-sm font-bold text-stone-800 hover:text-amber-800 transition-colors"
                     >
-                      +91 93716 23260
+                      +91 96995 88995
                     </a>
                     <p className="text-[11px] text-stone-500">Available 9:00 AM – 9:00 PM for Devotee Assistance</p>
                   </div>

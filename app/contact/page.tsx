@@ -147,7 +147,7 @@ export default function ContactPage() {
             <strong className="font-serif text-lg font-bold text-stone-900 block">Helpline Numbers</strong>
             <p className="text-xs text-stone-600 leading-relaxed font-normal">
               <a href="tel:+919371623260" className="hover:text-amber-800 transition-colors font-bold text-sm">
-                +91 93716 23260
+                +91 96995 88995
               </a>
               <span className="block text-[11px] text-stone-500 mt-1">Available 9:00 AM – 9:00 PM for Devotee Assistance</span>
             </p>
@@ -380,7 +380,7 @@ export default function ContactPage() {
               </p>
               <div className="pt-2 flex items-center gap-3 text-xs font-bold text-[var(--gold)]">
                 <Phone className="size-4" />
-                <span>Call Center: +91 93716 23260 (09:00 AM – 09:00 PM)</span>
+                <span>Call Center: +91 96995 88995 (09:00 AM – 09:00 PM)</span>
               </div>
             </div>
 

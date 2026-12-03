@@ -76,7 +76,7 @@ export function Footer() {
               rel="noopener noreferrer"
               aria-label="WhatsApp"
               className="grid size-8 place-items-center rounded-full border border-white/10 bg-white/5 hover:border-[var(--gold)] hover:text-[var(--gold)] hover:bg-white/10 transition-colors"
-              title="Chat on WhatsApp (+91 93716 23260)"
+              title="Chat on WhatsApp (+91 96995 88995)"
             >
               <FaWhatsapp className="size-3.5" />
             </a>
@@ -149,7 +149,7 @@ export function Footer() {
               <Phone className="size-4 text-[var(--gold)] shrink-0 mt-0.5" />
               <div>
                 <a href="tel:+919371623260" className="block font-bold text-amber-200 hover:underline">
-                  +91 93716 23260
+                  +91 96995 88995
                 </a>
 
               </div>
