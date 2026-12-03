@@ -1367,35 +1367,167 @@ function CheckoutForm({ dbService }: { dbService: any }) {
 
 function CheckoutSkeleton() {
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 py-10 animate-pulse space-y-8">
-      <div className="flex justify-center gap-3">
-        {[1, 2, 3].map((i) => (
-          <div key={i} className="h-10 w-28 rounded-xl bg-stone-200" />
-        ))}
-      </div>
-      <div className="grid lg:grid-cols-3 gap-8">
-        <div className="lg:col-span-2 space-y-6">
-          <div className="rounded-3xl border border-stone-200 bg-white p-6 space-y-4 shadow-sm">
-            <div className="h-6 w-1/3 rounded-lg bg-stone-200" />
-            <div className="grid sm:grid-cols-2 gap-4">
-              <div className="h-11 rounded-xl bg-stone-100" />
-              <div className="h-11 rounded-xl bg-stone-100" />
+    <div className="flex-1 flex flex-col">
+      {/* Matching PageHero Skeleton Banner (clears fixed Navbar) */}
+      <section className="relative pt-24 pb-8 md:pt-28 md:pb-10 bg-gradient-to-r from-[#2A0C14] via-[#3C0F1A] to-[#1F070E] border-b-2 border-[var(--gold)]/40 shadow-xl overflow-hidden">
+        <div className="container-temple max-w-6xl mx-auto px-4 sm:px-6 animate-pulse">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div className="space-y-3">
+              {/* Breadcrumb */}
+              <div className="flex items-center gap-2">
+                <div className="h-3.5 w-14 rounded bg-amber-200/20" />
+                <div className="h-3.5 w-3 rounded bg-amber-200/15" />
+                <div className="h-3.5 w-40 rounded bg-amber-300/30" />
+              </div>
+              {/* Page Title */}
+              <div className="h-8 sm:h-9 w-72 sm:w-96 rounded-xl bg-white/15" />
+              {/* Description */}
+              <div className="h-4 w-64 sm:w-[440px] rounded bg-amber-100/15" />
             </div>
-            <div className="h-11 rounded-xl bg-stone-100" />
-          </div>
-          <div className="rounded-3xl border border-stone-200 bg-white p-6 space-y-4 shadow-sm">
-            <div className="h-6 w-1/3 rounded-lg bg-stone-200" />
-            <div className="h-32 rounded-xl bg-stone-100" />
+            {/* Right Badge Pill */}
+            <div className="hidden md:block h-9 w-44 rounded-2xl bg-amber-300/15 border border-amber-300/30 shrink-0" />
           </div>
         </div>
-        <div>
-          <div className="rounded-3xl border border-stone-200 bg-white p-6 space-y-4 shadow-sm">
-            <div className="h-6 w-1/2 rounded-lg bg-stone-200" />
-            <div className="h-12 w-full rounded-xl bg-stone-100" />
-            <div className="h-12 w-full rounded-xl bg-amber-800/40" />
+      </section>
+
+      {/* Main Content Skeleton matching CheckoutForm Step 1 */}
+      <main className="flex-1 py-10 px-3 sm:px-6">
+        <div className="container-temple max-w-6xl mx-auto px-4 sm:px-6 space-y-6 animate-pulse">
+          {/* Sleek Floating 2-Step Wizard Bar */}
+          <div className="bg-white rounded-2xl p-2 border border-amber-300/80 shadow-sm flex items-center justify-between gap-2 max-w-xl mx-auto">
+            <div className="flex-1 h-10 rounded-xl bg-[#3C0F1A]/90 flex items-center justify-center gap-2 px-4">
+              <div className="size-5 rounded-full bg-amber-300/70" />
+              <div className="h-3 w-28 rounded bg-white/30" />
+            </div>
+            <div className="flex-1 h-10 rounded-xl bg-stone-100 flex items-center justify-center gap-2 px-4">
+              <div className="size-5 rounded-full bg-amber-200" />
+              <div className="h-3 w-28 rounded bg-stone-300" />
+            </div>
+          </div>
+
+          {/* Two-Column Layout: Left Chadhava/Naivadya + Right Summary & Calendar */}
+          <div className="grid lg:grid-cols-[1fr_400px] gap-6 items-start">
+            {/* Left Side: Chadhava & Naivadya Offerings Card */}
+            <div className="rounded-3xl border border-amber-300/80 bg-white p-5 sm:p-6 shadow-md space-y-4">
+              <div className="flex items-center justify-between border-b border-stone-200 pb-3 gap-3">
+                <div className="flex items-center gap-2.5 flex-1">
+                  <div className="size-5 rounded-md bg-amber-200 shrink-0" />
+                  <div className="space-y-1.5 flex-1">
+                    <div className="h-5 w-56 sm:w-72 rounded-lg bg-stone-200" />
+                    <div className="h-3 w-48 sm:w-64 rounded bg-stone-100" />
+                  </div>
+                </div>
+                <div className="h-6 w-20 rounded-full bg-amber-100 border border-amber-200 shrink-0" />
+              </div>
+
+              {/* Filter Tabs */}
+              <div className="flex items-center gap-2">
+                <div className="h-7 w-24 rounded-xl bg-amber-800/30" />
+                <div className="h-7 w-20 rounded-xl bg-stone-100" />
+                <div className="h-7 w-20 rounded-xl bg-stone-100" />
+              </div>
+
+              {/* Offering Item Rows */}
+              <div className="space-y-3">
+                {[1, 2, 3, 4].map((i) => (
+                  <div
+                    key={i}
+                    className="p-3.5 rounded-2xl border border-stone-200 bg-white flex items-center gap-3.5"
+                  >
+                    <div className="size-14 rounded-xl bg-stone-200 shrink-0" />
+                    <div className="flex-1 min-w-0 space-y-2">
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="flex items-center gap-2">
+                          <div className="h-3.5 w-32 sm:w-44 rounded bg-stone-200" />
+                          <div className="h-4 w-14 rounded-md bg-amber-100" />
+                        </div>
+                        <div className="h-3.5 w-12 rounded bg-amber-200 shrink-0" />
+                      </div>
+                      <div className="h-3 w-5/6 rounded bg-stone-100" />
+                    </div>
+                    <div className="size-6 rounded-xl bg-stone-100 border border-stone-200 shrink-0" />
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Right Side: Puja Summary Card + Total Action Bar */}
+            <div className="space-y-4">
+              <div className="rounded-3xl border border-amber-300/80 bg-white shadow-md overflow-hidden">
+                {/* Maroon Banner Header */}
+                <div className="p-4 bg-gradient-to-r from-[#3C0F1A] via-[#5C1A29] to-[#2B0A12] flex items-center justify-between border-b border-[var(--gold)]/30">
+                  <div className="space-y-1.5">
+                    <div className="h-2.5 w-16 rounded bg-amber-300/40" />
+                    <div className="h-5 w-40 rounded-lg bg-white/25" />
+                  </div>
+                  <div className="space-y-1.5 text-right">
+                    <div className="h-2.5 w-12 rounded bg-amber-200/30 ml-auto" />
+                    <div className="h-6 w-16 rounded-lg bg-amber-300/45 ml-auto" />
+                  </div>
+                </div>
+
+                {/* Summary Info & Visual Calendar */}
+                <div className="p-4 space-y-3">
+                  <div className="flex items-center gap-3">
+                    <div className="size-16 rounded-xl bg-stone-200 border border-amber-200 shrink-0" />
+                    <div className="space-y-2 flex-1">
+                      <div className="h-3.5 w-3/4 rounded bg-stone-200" />
+                      <div className="h-3 w-1/2 rounded bg-stone-100" />
+                    </div>
+                  </div>
+
+                  {/* Date Selector Box */}
+                  <div className="p-3.5 rounded-2xl bg-amber-50/80 border border-amber-300 space-y-2.5">
+                    <div className="flex items-center justify-between">
+                      <div className="h-3.5 w-32 rounded bg-amber-900/20" />
+                      <div className="h-5 w-24 rounded-lg bg-white border border-amber-200" />
+                    </div>
+                    <div className="h-9 w-full rounded-xl bg-white border border-amber-300" />
+                    <div className="flex gap-1.5 pt-0.5">
+                      <div className="h-6 w-24 rounded-lg bg-white border border-amber-200" />
+                      <div className="h-6 w-28 rounded-lg bg-white border border-amber-200" />
+                      <div className="h-6 w-20 rounded-lg bg-white border border-amber-200" />
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Total Dakshina Bar */}
+              <div className="p-4 rounded-3xl bg-[#3C0F1A] flex items-center justify-between shadow-lg border border-amber-300/40">
+                <div className="space-y-1.5">
+                  <div className="h-2.5 w-20 rounded bg-amber-200/35" />
+                  <div className="h-7 w-20 rounded-lg bg-amber-300/50" />
+                </div>
+                <div className="h-10 w-40 rounded-2xl bg-amber-300/80" />
+              </div>
+            </div>
+          </div>
+
+          {/* Bottom Interactive Tabs Card */}
+          <div className="rounded-3xl border border-stone-200 bg-white p-6 shadow-sm space-y-5">
+            <div className="flex overflow-x-auto border-b border-stone-200 pb-2 gap-2">
+              {[1, 2, 3, 4, 5, 6].map((i) => (
+                <div
+                  key={i}
+                  className={`h-9 w-24 rounded-xl shrink-0 ${
+                    i === 1 ? "bg-amber-900/30" : "bg-stone-100"
+                  }`}
+                />
+              ))}
+            </div>
+            <div className="space-y-3">
+              <div className="h-5 w-48 rounded bg-stone-200" />
+              <div className="h-3.5 w-full rounded bg-stone-100" />
+              <div className="h-3.5 w-4/5 rounded bg-stone-100" />
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
+                {[1, 2, 3].map((i) => (
+                  <div key={i} className="h-16 rounded-xl bg-amber-50 border border-amber-200" />
+                ))}
+              </div>
+            </div>
           </div>
         </div>
-      </div>
+      </main>
     </div>
   );
 }
@@ -1410,7 +1542,7 @@ function CheckoutContent() {
     enabled: !!pujaId,
   });
 
-  if (isLoading || isError) {
+  if (isLoading && pujaId) {
     return <CheckoutSkeleton />;
   }
 
