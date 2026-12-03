@@ -616,3 +616,62 @@ export const adminContentApi = {
     apiFetch<any>(`/admin/content/testimonials/${id}`, { method: 'DELETE' }),
 };
 
+export interface WhatsAppTemplateInfo {
+  key: string;
+  template_name: string;
+  title: string;
+  category: string;
+  audience: string;
+  language: string;
+  header_type: string;
+  button_label: string;
+  footer?: string;
+  trigger: string;
+  body_template: string;
+  variables: { index: string; label: string; sample: string }[];
+  stats: {
+    sent: number;
+    failed: number;
+    skipped: number;
+    total: number;
+    last_sent_at?: string | null;
+  };
+}
+
+export interface WhatsAppLogEntry {
+  id: number;
+  recipient_phone: string;
+  recipient_name?: string | null;
+  recipient_role: "customer" | "admin" | string;
+  template_name: string;
+  message_type: string;
+  language_code?: string | null;
+  reference_id?: string | null;
+  rendered_message: string;
+  variables: Record<string, any>;
+  status: "sent" | "failed" | "skipped" | string;
+  meta_message_id?: string | null;
+  error_detail?: string | null;
+  created_at?: string | null;
+}
+
+export interface WhatsAppOverviewResponse {
+  meta_configured: boolean;
+  admin_phone: string;
+  stats: {
+    total_templates: number;
+    total_messages: number;
+    sent_count: number;
+    failed_count: number;
+    skipped_count: number;
+    customer_messages: number;
+    admin_messages: number;
+  };
+  templates: WhatsAppTemplateInfo[];
+  logs: WhatsAppLogEntry[];
+}
+
+export const adminWhatsAppApi = {
+  getOverview: () => apiFetch<WhatsAppOverviewResponse>('/admin/whatsapp/overview'),
+};
+

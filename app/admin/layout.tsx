@@ -19,6 +19,7 @@ import {
   HiOutlineMenuAlt2,
   HiOutlineX,
 } from "react-icons/hi";
+import { MessageCircle } from "lucide-react";
 import { AdminProvider, useAdmin } from "./admin-context";
 import { clearAdminSession } from "@/src/lib/storage";
 import { AdminSessionModal } from "./AdminSessionModal";
@@ -32,6 +33,7 @@ const TABS = [
   { href: "/admin/donations", label: "Donations", icon: HiOutlineGift },
   { href: "/admin/testimonials", label: "Testimonials", icon: HiOutlineChatAlt2 },
   { href: "/admin/messages", label: "Enquiry", icon: HiOutlineMail },
+  { href: "/admin/whatsapp", label: "WhatsApp", icon: MessageCircle },
   { href: "/admin/analytics", label: "Analytics", icon: HiOutlineChartBar },
 ];
 
