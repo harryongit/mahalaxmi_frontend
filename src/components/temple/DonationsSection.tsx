@@ -643,91 +643,92 @@ export function DonationsSection({ isStandalonePage = false }: { isStandalonePag
       {/* SUCCESS CONFIRMATION RECEIPT MODAL */}
       <AnimatePresence>
         {completedDonation && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-xs">
             <motion.div
-              initial={{ opacity: 0, scale: 0.92, y: 15 }}
+              initial={{ opacity: 0, scale: 0.94, y: 12 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.92, y: 15 }}
-              className="w-full max-w-md rounded-3xl border border-amber-900/20 bg-white text-stone-800 shadow-2xl overflow-hidden relative"
+              exit={{ opacity: 0, scale: 0.94, y: 12 }}
+              className="w-full max-w-sm max-h-[90vh] overflow-y-auto rounded-2xl border border-amber-900/20 bg-white text-stone-800 shadow-2xl relative"
             >
-              {/* Header */}
-              <div className="bg-gradient-to-r from-[#3C0F1A] via-[#5C1A29] to-[#2B0A12] p-6 text-center text-white relative">
-                <div className="size-14 rounded-full bg-emerald-500/20 border-2 border-emerald-400 flex items-center justify-center mx-auto mb-2.5 shadow-md">
-                  <CheckCircle2 className="size-8 text-emerald-400" />
+              {/* Compact Header */}
+              <div className="bg-gradient-to-r from-[#3C0F1A] via-[#5C1A29] to-[#2B0A12] px-5 py-4 text-center text-white relative">
+                <button
+                  type="button"
+                  onClick={() => setCompletedDonation(null)}
+                  aria-label="Close receipt modal"
+                  className="absolute top-3 right-3 size-7 rounded-full bg-white/10 hover:bg-white/20 text-white/80 hover:text-white flex items-center justify-center transition-colors cursor-pointer"
+                >
+                  <X className="size-4" />
+                </button>
+                <div className="size-10 rounded-full bg-emerald-500/20 border border-emerald-400 flex items-center justify-center mx-auto mb-1.5">
+                  <CheckCircle2 className="size-5 text-emerald-400" />
                 </div>
-                <span className="text-[11px] uppercase tracking-widest text-amber-300 font-bold block">
+                <span className="text-[10px] uppercase tracking-widest text-amber-300 font-bold block">
                   Jai Shree Ambabai Mahalaxmi!
                 </span>
-                <h3 className="font-serif text-2xl font-bold text-white mt-0.5">
+                <h3 className="font-serif text-lg sm:text-xl font-bold text-white mt-0.5">
                   Puja Sankalpa Confirmed
                 </h3>
-                <p className="text-xs text-amber-100/90 mt-1 max-w-xs mx-auto">
-                  May Goddess Karveer Nivasini Ambabai shower eternal abundance, peace, and health upon your family.
-                </p>
               </div>
 
-              {/* Receipt Details */}
-              <div className="p-6 space-y-4">
-                <div className="rounded-2xl border border-amber-200/80 bg-amber-50/50 p-4 space-y-2.5 text-xs">
-                  <div className="flex justify-between items-center pb-2 border-b border-amber-200/60">
-                    <span className="text-stone-500 font-semibold">Receipt Number:</span>
-                    <span className="font-mono font-bold text-amber-950 bg-white px-2 py-0.5 rounded border border-amber-300">
-                      MHLX-DON-{String(completedDonation.id || 1).padStart(5, "0")}
-                    </span>
-                  </div>
-
-                  <div className="flex justify-between items-center pb-2 border-b border-amber-200/60">
-                    <span className="text-stone-500 font-semibold">Total Danam</span>
-                    <span className="font-serif text-xl font-bold text-[#380D12]">
-                      ₹{completedDonation.amount.toLocaleString("en-IN")}
-                    </span>
-                  </div>
-
-                  <div className="flex justify-between">
-                    <span className="text-stone-500 font-medium">Devotee Name:</span>
-                    <span className="font-bold text-stone-900">{completedDonation.name}</span>
-                  </div>
-
-                  <div className="flex justify-between">
-                    <span className="text-stone-500 font-medium">Seva Purpose:</span>
-                    <span className="font-bold text-[#380D12]">{completedDonation.purpose}</span>
-                  </div>
-
-                  {completedDonation.gotra && (
-                    <div className="flex justify-between">
-                      <span className="text-stone-500 font-medium">Gotra Sankalp:</span>
-                      <span className="font-bold text-stone-900">{completedDonation.gotra}</span>
+              {/* Compact Receipt Details */}
+              <div className="p-4 sm:p-5 space-y-3">
+                <div className="rounded-xl border border-amber-200/80 bg-amber-50/50 p-3.5 space-y-1.5 text-[11px] sm:text-xs">
+                  <div className="flex justify-between items-center pb-1.5 border-b border-amber-200/60">
+                    <div>
+                      <span className="text-[10px] text-stone-500 font-semibold block">Receipt No.</span>
+                      <span className="font-mono font-bold text-amber-950">
+                        MHLX-DON-{String(completedDonation.id || 1).padStart(5, "0")}
+                      </span>
                     </div>
-                  )}
+                    <div className="text-right">
+                      <span className="text-[10px] text-stone-500 font-semibold block">Total Danam</span>
+                      <span className="font-serif text-lg font-bold text-[#380D12]">
+                        ₹{completedDonation.amount.toLocaleString("en-IN")}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="flex justify-between gap-2 pt-0.5">
+                    <span className="text-stone-500 font-medium">Devotee:</span>
+                    <span className="font-bold text-stone-900 text-right truncate">{completedDonation.name}</span>
+                  </div>
+
+                  <div className="flex justify-between gap-2">
+                    <span className="text-stone-500 font-medium">Seva:</span>
+                    <span className="font-bold text-[#380D12] text-right">{completedDonation.purpose}</span>
+                  </div>
 
                   {completedDonation.phone && (
-                    <div className="flex justify-between">
-                      <span className="text-stone-500 font-medium">WhatsApp Mobile:</span>
-                      <span className="font-bold text-stone-900">{completedDonation.phone}</span>
+                    <div className="flex justify-between gap-2">
+                      <span className="text-stone-500 font-medium">WhatsApp:</span>
+                      <span className="font-semibold text-stone-900">{completedDonation.phone}</span>
                     </div>
                   )}
 
-                  <div className="flex justify-between">
-                    <span className="text-stone-500 font-medium">Date:</span>
-                    <span className="font-medium text-stone-700">{completedDonation.date}</span>
-                  </div>
+                  {completedDonation.gotra && (
+                    <div className="flex justify-between gap-2">
+                      <span className="text-stone-500 font-medium">Gotra:</span>
+                      <span className="font-semibold text-stone-900 text-right">{completedDonation.gotra}</span>
+                    </div>
+                  )}
 
-                  <div className="flex justify-between">
-                    <span className="text-stone-500 font-medium">Tax Exemption:</span>
-                    <span className="font-semibold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200 text-[10px]">
-                      50% Under Section 80G
+                  <div className="flex justify-between gap-2">
+                    <span className="text-stone-500 font-medium">Date &amp; Tax:</span>
+                    <span className="font-medium text-stone-700">
+                      {completedDonation.date} · <span className="text-emerald-700 font-semibold">80G Exempt</span>
                     </span>
                   </div>
 
-                  <div className="flex justify-between items-center pt-2 border-t border-amber-200/60">
+                  <div className="flex justify-between items-center pt-1.5 border-t border-amber-200/60">
                     <span className="text-stone-500 font-medium">Payment ID:</span>
                     <button
                       type="button"
                       onClick={() => handleCopyPaymentId(completedDonation.paymentId)}
-                      className="font-mono text-[11px] text-amber-900 hover:text-black flex items-center gap-1 bg-white px-2 py-0.5 rounded border border-amber-300 cursor-pointer"
+                      className="font-mono text-[10px] text-amber-900 hover:text-black flex items-center gap-1 bg-white px-2 py-0.5 rounded border border-amber-300 cursor-pointer"
                     >
-                      <span>{completedDonation.paymentId}</span>
-                      {copiedId ? <Check className="size-3 text-emerald-600" /> : <Copy className="size-3 text-stone-400" />}
+                      <span className="truncate max-w-[140px]">{completedDonation.paymentId}</span>
+                      {copiedId ? <Check className="size-3 text-emerald-600 shrink-0" /> : <Copy className="size-3 text-stone-400 shrink-0" />}
                     </button>
                   </div>
                 </div>
@@ -735,57 +736,48 @@ export function DonationsSection({ isStandalonePage = false }: { isStandalonePag
                 {/* WhatsApp Delivery Status Banner */}
                 {whatsappSentStatus && (
                   <div
-                    className={`rounded-xl border p-3 flex items-start gap-2 text-xs ${
+                    className={`rounded-xl border px-3 py-2 flex items-start gap-2 text-[11px] ${
                       whatsappSentStatus.dispatched
                         ? "bg-emerald-50 border-emerald-200/90 text-emerald-950"
                         : "bg-amber-50 border-amber-200/90 text-amber-950"
                     }`}
                   >
                     <MessageCircle
-                      className={`size-4 shrink-0 mt-0.5 ${
+                      className={`size-3.5 shrink-0 mt-0.5 ${
                         whatsappSentStatus.dispatched ? "text-emerald-600" : "text-amber-700"
                       }`}
                     />
-                    <div className="flex-1">
-                      <span
-                        className={`font-bold block ${
-                          whatsappSentStatus.dispatched ? "text-emerald-900" : "text-amber-900"
-                        }`}
-                      >
-                        {whatsappSentStatus.dispatched
-                          ? "WhatsApp 80G Invoice Dispatched"
-                          : "WhatsApp Invoice Notice"}
-                      </span>
-                      <p
-                        className={`text-[11px] leading-tight mt-0.5 ${
-                          whatsappSentStatus.dispatched ? "text-emerald-700" : "text-amber-800"
-                        }`}
-                      >
-                        {whatsappSentStatus.message}
-                      </p>
-                    </div>
+                    <p
+                      className={`leading-snug ${
+                        whatsappSentStatus.dispatched ? "text-emerald-800" : "text-amber-800"
+                      }`}
+                    >
+                      {whatsappSentStatus.message}
+                    </p>
                   </div>
                 )}
 
-                <div className="space-y-2 pt-1">
+                <div className="flex items-center gap-2 pt-0.5">
                   {completedDonation.id && (
                     <a
                       href={`${API_BASE_URL}/content/donations/${completedDonation.id}/invoice`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="w-full py-2.5 px-4 rounded-xl bg-amber-500 hover:bg-amber-600 text-amber-950 font-bold text-xs shadow-sm flex items-center justify-center gap-2 transition-all cursor-pointer"
+                      className="flex-1 py-2.5 px-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-amber-950 font-bold text-xs shadow-sm flex items-center justify-center gap-1.5 transition-all cursor-pointer"
                     >
-                      <Download className="size-4" />
-                      <span>Download Official 80G Invoice (PDF)</span>
+                      <Download className="size-3.5 shrink-0" />
+                      <span>Download 80G PDF</span>
                     </a>
                   )}
 
                   <button
                     type="button"
                     onClick={() => setCompletedDonation(null)}
-                    className="w-full py-2.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 font-bold text-xs transition-colors cursor-pointer"
+                    className={`${
+                      completedDonation.id ? "px-4" : "w-full"
+                    } py-2.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 font-bold text-xs transition-colors cursor-pointer`}
                   >
-                    Done & Close
+                    Close
                   </button>
                 </div>
               </div>
