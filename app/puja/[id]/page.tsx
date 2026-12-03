@@ -27,7 +27,7 @@ import {
 } from "lucide-react";
 
 import { useQuery } from "@tanstack/react-query";
-import { serviceApi } from "@/src/lib/api";
+import { serviceApi, contentApi } from "@/src/lib/api";
 import { PujaDetailSkeleton } from "@/src/components/temple/Skeleton";
 
 
@@ -40,6 +40,12 @@ export default function PujaDetailsPage() {
     queryKey: ["service", pujaId],
     queryFn: () => serviceApi.getService(pujaId),
     enabled: !!pujaId,
+  });
+
+  const { data: approvedTestimonials = [] } = useQuery({
+    queryKey: ["puja-testimonials", puja?.id, puja?.title],
+    queryFn: () => contentApi.getTestimonials(puja?.title, puja?.id),
+    enabled: Boolean(puja?.title || puja?.id),
   });
 
   // Tabs state: 'overview' | 'benefits' | 'process' | 'gallery' | 'reviews' | 'faqs'
@@ -66,7 +72,19 @@ export default function PujaDetailsPage() {
   const benefits = useMemo(() => parseItems(puja?.benefits), [puja?.benefits]);
   const process = useMemo(() => parseItems(puja?.process), [puja?.process]);
   const gallery = useMemo(() => parseItems(puja?.gallery), [puja?.gallery]);
-  const reviews = useMemo(() => parseItems(puja?.reviews), [puja?.reviews]);
+  const reviews = useMemo(() => {
+    const baseReviews = parseItems(puja?.reviews);
+    const dynamicReviews = Array.isArray(approvedTestimonials)
+      ? approvedTestimonials.map((t: any) => ({
+          name: t.name || "Verified Devotee",
+          location: t.role || "Devotee",
+          date: t.puja_name || puja?.title || "Verified Seva",
+          rating: t.rating || 5,
+          text: t.text,
+        }))
+      : [];
+    return [...dynamicReviews, ...baseReviews];
+  }, [puja?.reviews, puja?.title, approvedTestimonials]);
   const faqs = useMemo(() => parseItems(puja?.faqs), [puja?.faqs]);
 
   const tabs = [

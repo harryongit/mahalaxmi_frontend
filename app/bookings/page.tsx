@@ -5,19 +5,22 @@ import { useState } from "react";
 import { Navbar } from "@/src/components/temple/Navbar";
 import { Footer } from "@/src/components/temple/Footer";
 import { PageHero } from "@/src/components/temple/PageHero";
-import { Flame, Calendar, Clock, Download, CheckCircle2, Sparkles, LogIn, Copy, Package, Heart, User, AlertCircle, ArrowRight } from "lucide-react";
+import { Flame, Calendar, Clock, Download, CheckCircle2, Sparkles, LogIn, Copy, Package, Heart, User, AlertCircle, ArrowRight, MessageSquarePlus } from "lucide-react";
 import { toast } from "sonner";
 import { motion } from "framer-motion";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { bookingApi } from "@/src/lib/api";
 import { BookingCardSkeleton } from "@/src/components/temple/Skeleton";
+import { PujaTestimonialModal, CompletedBookingForTestimonial } from "@/src/components/temple/PujaTestimonialModal";
 
 import { formatDate } from "@/src/lib/utils";
 import { useAuth } from "@/src/context/AuthContext";
 
 export default function BookingsPage() {
-  const { isLoggedIn, isLoading: authLoading, openLoginModal } = useAuth();
+  const queryClient = useQueryClient();
+  const { user: authUser, isLoggedIn, isLoading: authLoading, openLoginModal } = useAuth();
   const [filter, setFilter] = useState<"all" | "confirmed" | "failed">("all");
+  const [testimonialBooking, setTestimonialBooking] = useState<CompletedBookingForTestimonial | null>(null);
 
   const { data: bookingsData = [], isLoading, isError } = useQuery({
     queryKey: ["user", "bookings"],
@@ -299,6 +302,42 @@ export default function BookingsPage() {
                             </Link>
                           ) : (
                             <div className="flex flex-wrap items-center gap-2">
+                              {String(b.paymentStatus || "").trim().toLowerCase() === "completed" && (
+                                b.testimonial_id ? (
+                                  b.testimonial_published || b.testimonial_status === "approved" ? (
+                                    <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 text-[11px] font-bold">
+                                      <CheckCircle2 className="size-3 text-emerald-600" />
+                                      <span>Testimonial Published</span>
+                                    </span>
+                                  ) : b.testimonial_status === "rejected" ? (
+                                    <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-stone-100 text-stone-600 border border-stone-200 text-[11px] font-semibold">
+                                      <span>Testimonial Reviewed</span>
+                                    </span>
+                                  ) : (
+                                    <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200 text-[11px] font-bold">
+                                      <Clock className="size-3 text-amber-600" />
+                                      <span>Pending Admin Approval</span>
+                                    </span>
+                                  )
+                                ) : (
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      setTestimonialBooking({
+                                        id: b.id,
+                                        bookingRef: b.bookingRef,
+                                        pujaTitle: b.pujaTitle || "Sacred Puja",
+                                        userName: b.userName,
+                                        service_slug: b.service_slug,
+                                      })
+                                    }
+                                    className="px-3.5 py-1.5 rounded-full bg-[#3C0F1A] text-amber-200 hover:bg-[#4D1624] hover:text-white font-bold text-[11px] flex items-center gap-1.5 transition-colors shadow-2xs cursor-pointer"
+                                  >
+                                    <MessageSquarePlus className="size-3.5" />
+                                    <span>Add Testimonial</span>
+                                  </button>
+                                )
+                              )}
                               <span className="text-stone-700 bg-amber-100/70 px-3 py-1 rounded-full border border-amber-200 text-[11px] font-semibold">
                                 🎁 Holy Prasad: <strong>Scheduled</strong>
                               </span>
@@ -327,6 +366,16 @@ export default function BookingsPage() {
       </main>
 
       <Footer />
+
+      <PujaTestimonialModal
+        booking={testimonialBooking}
+        defaultName={authUser?.name || ""}
+        defaultCity={authUser?.city || ""}
+        onClose={() => setTestimonialBooking(null)}
+        onSuccess={() => {
+          queryClient.invalidateQueries({ queryKey: ["user", "bookings"] });
+        }}
+      />
     </div>
   );
 }

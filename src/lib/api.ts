@@ -384,7 +384,16 @@ export interface TestimonialItem {
   name: string | null;
   role: string | null;
   text: string | null;
+  puja_name?: string | null;
+  service_id?: number | null;
+  booking_id?: number | null;
+  booking_ref?: string | null;
+  user_id?: number | null;
+  rating?: number;
+  source?: "user" | "admin" | string;
+  status?: "pending" | "approved" | "rejected" | string;
   published: boolean;
+  created_at?: string | null;
 }
 
 export const contentApi = {
@@ -405,7 +414,14 @@ export const contentApi = {
   },
   getEvents: () => apiFetch<EventItem[]>('/content/events'),
   getFestivalDates: () => apiFetch<any[]>('/content/festival-dates'),
-  getTestimonials: () => apiFetch<any[]>('/content/testimonials'),
+  getTestimonials: (pujaName?: string, serviceId?: number) => {
+    const params = new URLSearchParams();
+    if (pujaName) params.set('puja_name', pujaName);
+    if (serviceId !== undefined && serviceId !== null) params.set('service_id', String(serviceId));
+    const qs = params.toString();
+    return apiFetch<TestimonialItem[]>(qs ? `/content/testimonials?${qs}` : '/content/testimonials');
+  },
+  getMyTestimonials: () => apiFetch<TestimonialItem[]>('/content/testimonials/me'),
   getSettings: () => apiFetch<any>('/content/settings'),
   getDonations: (limit?: number) =>
     apiFetch<DonationItem[]>(limit ? `/content/donations?limit=${limit}` : '/content/donations'),
@@ -610,6 +626,10 @@ export const adminContentApi = {
     apiFetch<TestimonialItem & { message?: string }>('/admin/content/testimonials', { method: 'POST', body: data }),
   updateTestimonial: (id: string | number, data: Partial<TestimonialItem>) =>
     apiFetch<TestimonialItem & { message?: string }>(`/admin/content/testimonials/${id}`, { method: 'PUT', body: data }),
+  approveTestimonial: (id: string | number) =>
+    apiFetch<TestimonialItem & { message?: string }>(`/admin/content/testimonials/${id}/approve`, { method: 'PATCH' }),
+  rejectTestimonial: (id: string | number) =>
+    apiFetch<TestimonialItem & { message?: string }>(`/admin/content/testimonials/${id}/reject`, { method: 'PATCH' }),
   toggleTestimonialStatus: (id: string | number) =>
     apiFetch<TestimonialItem & { message?: string }>(`/admin/content/testimonials/${id}/toggle`, { method: 'PATCH' }),
   deleteTestimonial: (id: string | number) =>

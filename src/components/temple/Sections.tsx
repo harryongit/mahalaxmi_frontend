@@ -673,7 +673,7 @@ export function Events() {
 export function Testimonials({ initialData }: { initialData?: any[] }) {
   const { data: testimonialsData = [], isLoading } = useQuery({
     queryKey: ["content", "testimonials"],
-    queryFn: contentApi.getTestimonials,
+    queryFn: () => contentApi.getTestimonials(),
     initialData,
     refetchOnMount: "always",
   });
@@ -736,9 +736,27 @@ export function Testimonials({ initialData }: { initialData?: any[] }) {
                 key={i}
                 className="w-[340px] shrink-0 rounded-2xl bg-card/90 border border-border/80 p-6 shadow-[0_15px_40px_-20px_rgba(80,30,0,0.18)] flex flex-col justify-between hover:border-[var(--gold)]/60 transition-colors"
               >
-                <p className="text-foreground/85 leading-relaxed text-sm sm:text-base italic">
-                  &ldquo;{t.text}&rdquo;
-                </p>
+                <div className="space-y-3">
+                  {(t.puja_name || (t.rating && t.rating > 0)) && (
+                    <div className="flex items-center justify-between gap-2">
+                      {t.puja_name ? (
+                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-100/80 text-[var(--maroon)] border border-amber-300/70 text-[11px] font-bold truncate max-w-[210px]">
+                          🙏 {t.puja_name}
+                        </span>
+                      ) : (
+                        <span />
+                      )}
+                      {t.rating && (
+                        <span className="text-amber-500 text-xs tracking-tight shrink-0">
+                          {"★".repeat(Math.max(1, Math.min(5, Number(t.rating) || 5)))}
+                        </span>
+                      )}
+                    </div>
+                  )}
+                  <p className="text-foreground/85 leading-relaxed text-sm sm:text-base italic">
+                    &ldquo;{t.text}&rdquo;
+                  </p>
+                </div>
                 <div className="mt-5 pt-4 border-t border-border/50 flex items-center gap-3">
                   <div className="size-10 rounded-full grid place-items-center font-serif font-bold text-[var(--maroon)] bg-[color-mix(in_oklab,var(--gold)_25%,transparent)] shrink-0">
                     {t.name?.[0]?.toUpperCase() || "D"}

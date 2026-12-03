@@ -3,10 +3,11 @@
 import { Navbar } from "@/src/components/temple/Navbar";
 import { Footer } from "@/src/components/temple/Footer";
 import { PageHero } from "@/src/components/temple/PageHero";
-import { User, Phone, MapPin, ShieldCheck, Sparkles, Edit3, Check, X, LogIn, Package } from "lucide-react";
+import { User, Phone, MapPin, ShieldCheck, Sparkles, Edit3, Check, X, LogIn, Package, MessageSquarePlus, CheckCircle2, Clock } from "lucide-react";
 import { motion } from "framer-motion";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { userApi, bookingApi } from "@/src/lib/api";
+import { PujaTestimonialModal, CompletedBookingForTestimonial } from "@/src/components/temple/PujaTestimonialModal";
 import { useState, useEffect } from "react";
 import { formatDate } from "@/src/lib/utils";
 import { useAuth } from "@/src/context/AuthContext";
@@ -31,6 +32,7 @@ export default function ProfilePage() {
   const queryClient = useQueryClient();
   const { user: authUser, isLoggedIn, isLoading: authLoading, openLoginModal, updateUserLocal } = useAuth();
   const [isEditing, setIsEditing] = useState(false);
+  const [testimonialBooking, setTestimonialBooking] = useState<CompletedBookingForTestimonial | null>(null);
 
   const { data: user, isLoading: isUserLoading } = useQuery({
     queryKey: ["user", "me"],
@@ -489,37 +491,79 @@ export default function ProfilePage() {
                   </div>
                 ) : bookings && bookings.length > 0 ? (
                   <div className="space-y-4">
-                    {bookings.map((booking: any) => (
-                      <div
-                        key={booking.id}
-                        className="p-4 rounded-2xl bg-stone-50 border border-stone-200 flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between hover:shadow-md transition-shadow"
-                      >
-                        <div>
-                          <div className="font-bold text-stone-900 text-sm">{booking.pujaTitle}</div>
-                          <div className="text-xs text-stone-500 mt-1">
-                            Ref: <span className="font-mono font-bold text-amber-800">{booking.bookingRef}</span> • {formatDate(booking.bookingDate)}
+                    {bookings.map((booking: any) => {
+                      const isCompleted = String(booking.paymentStatus || "").trim().toLowerCase() === "completed";
+                      const hasTestimonial = Boolean(booking.testimonial_id);
+                      const tStatus = String(booking.testimonial_status || (booking.testimonial_published ? "approved" : "pending")).toLowerCase();
+
+                      return (
+                        <div
+                          key={booking.id}
+                          className="p-4 rounded-2xl bg-stone-50 border border-stone-200 flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between hover:shadow-md transition-shadow"
+                        >
+                          <div className="space-y-1">
+                            <div className="font-bold text-stone-900 text-sm">{booking.pujaTitle}</div>
+                            <div className="text-xs text-stone-500">
+                              Ref: <span className="font-mono font-bold text-amber-800">{booking.bookingRef}</span> • {formatDate(booking.bookingDate)}
+                            </div>
+                            <div className="text-[11px] text-stone-500 pt-0.5 flex flex-wrap items-center gap-2">
+                              <span
+                                className={`px-2.5 py-0.5 rounded-md font-bold ${booking.paymentStatus === "Completed"
+                                  ? "bg-emerald-100 text-emerald-800 border border-emerald-200"
+                                  : booking.paymentStatus === "Paid & Confirmed"
+                                    ? "bg-amber-100 text-amber-800 border border-amber-200"
+                                    : "bg-blue-100 text-blue-800 border border-blue-200"
+                                  }`}
+                              >
+                                {booking.paymentStatus}
+                              </span>
+                              <span>Slot: <strong>{formatDate(booking.pujaSlotDate || booking.bookingDate)}</strong></span>
+                            </div>
                           </div>
-                          <div className="text-[11px] text-stone-500 mt-1.5 flex items-center gap-2">
-                            <span
-                              className={`px-2.5 py-0.5 rounded-md font-bold ${booking.paymentStatus === "Completed"
-                                ? "bg-emerald-100 text-emerald-800 border border-emerald-200"
-                                : booking.paymentStatus === "Paid & Confirmed"
-                                  ? "bg-amber-100 text-amber-800 border border-amber-200"
-                                  : "bg-blue-100 text-blue-800 border border-blue-200"
-                                }`}
-                            >
-                              {booking.paymentStatus}
-                            </span>
-                            <span>Slot: <strong>{formatDate(booking.pujaSlotDate || booking.bookingDate)}</strong></span>
+                          <div className="flex flex-wrap items-center gap-3 w-full sm:w-auto justify-between sm:justify-end border-t sm:border-t-0 border-stone-200 pt-3 sm:pt-0">
+                            {isCompleted && (
+                              hasTestimonial ? (
+                                tStatus === "approved" || booking.testimonial_published ? (
+                                  <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 text-[11px] font-bold">
+                                    <CheckCircle2 className="size-3.5 text-emerald-600" />
+                                    <span>Testimonial Published</span>
+                                  </span>
+                                ) : tStatus === "rejected" ? (
+                                  <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-stone-100 text-stone-600 border border-stone-200 text-[11px] font-semibold">
+                                    <span>Testimonial Reviewed</span>
+                                  </span>
+                                ) : (
+                                  <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 text-[11px] font-bold">
+                                    <Clock className="size-3.5 text-amber-600" />
+                                    <span>Pending Admin Approval</span>
+                                  </span>
+                                )
+                              ) : (
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    setTestimonialBooking({
+                                      id: booking.id,
+                                      bookingRef: booking.bookingRef,
+                                      pujaTitle: booking.pujaTitle || "Sacred Puja",
+                                      userName: booking.userName,
+                                      service_slug: booking.service_slug,
+                                    })
+                                  }
+                                  className="px-3.5 py-1.5 rounded-full bg-[#3C0F1A] text-amber-200 hover:bg-[#4D1624] hover:text-white text-xs font-bold shadow-xs flex items-center gap-1.5 transition-colors cursor-pointer"
+                                >
+                                  <MessageSquarePlus className="size-3.5" />
+                                  <span>Add Testimonial</span>
+                                </button>
+                              )
+                            )}
+                            <div className="text-right">
+                              <div className="font-serif font-bold text-lg text-[#3C0F1A]">₹{booking.amount}</div>
+                            </div>
                           </div>
                         </div>
-                        <div className="flex items-center gap-4 w-full sm:w-auto justify-between sm:justify-end border-t sm:border-t-0 border-stone-200 pt-3 sm:pt-0">
-                          <div className="text-right">
-                            <div className="font-serif font-bold text-lg text-[#3C0F1A]">₹{booking.amount}</div>
-                          </div>
-                        </div>
-                      </div>
-                    ))}
+                      );
+                    })}
                   </div>
                 ) : (
                   <div className="text-center py-8 text-stone-500 text-sm font-medium">
@@ -533,6 +577,16 @@ export default function ProfilePage() {
       </main>
 
       <Footer />
+
+      <PujaTestimonialModal
+        booking={testimonialBooking}
+        defaultName={devoteeDisplayName}
+        defaultCity={activeDevotee?.city || ""}
+        onClose={() => setTestimonialBooking(null)}
+        onSuccess={() => {
+          queryClient.invalidateQueries({ queryKey: ["user", "bookings"] });
+        }}
+      />
     </div>
   );
 }
