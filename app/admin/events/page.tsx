@@ -1,524 +1,821 @@
 "use client";
 
-import { useAdmin, uid } from "../admin-context";
-import { Head, AddBtn, upd, del } from "../admin-ui";
-import { adminContentApi, contentApi, getMediaUrl, EventItem } from "@/src/lib/api";
-import { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useMemo } from "react";
+import { useAdmin } from "../admin-context";
+import { Head, Card } from "../admin-ui";
+import { adminContentApi, EventItem, getMediaUrl } from "@/src/lib/api";
+import { toast } from "sonner";
 import {
   Calendar,
   Clock,
   Upload,
   Image as ImageIcon,
   Trash2,
-  Save,
+  Edit3,
+  Eye,
   Plus,
   Loader2,
-  CheckCircle2,
-  AlertCircle,
-  Sparkles,
+  RefreshCw,
+  Search,
   X,
-  ExternalLink,
-  Info,
+  CheckCircle2,
+  AlertTriangle,
+  Sparkles,
 } from "lucide-react";
 
+function toInputDate(raw?: string | null): string {
+  if (!raw) return "";
+  const trimmed = raw.trim();
+  if (/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) return trimmed;
+  const parsed = Date.parse(trimmed);
+  if (!isNaN(parsed)) {
+    const d = new Date(parsed);
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, "0");
+    const day = String(d.getDate()).padStart(2, "0");
+    return `${y}-${m}-${day}`;
+  }
+  return "";
+}
+
+function parseTimeTokens(raw?: string | null): { startTime: string; endTime: string } {
+  if (!raw) return { startTime: "", endTime: "" };
+  const matches: string[] = [];
+  const regex = /\b(\d{1,2})(?::(\d{2}))?\s*(AM|PM)\b|\b(\d{1,2}):(\d{2})\b/gi;
+  let m: RegExpExecArray | null;
+  while ((m = regex.exec(raw)) !== null) {
+    let hour = 0;
+    let minute = 0;
+    if (m[1] !== undefined) {
+      hour = parseInt(m[1], 10);
+      minute = parseInt(m[2] || "0", 10);
+      const mer = m[3].toUpperCase();
+      if (mer === "PM" && hour < 12) hour += 12;
+      if (mer === "AM" && hour === 12) hour = 0;
+    } else {
+      hour = parseInt(m[4], 10);
+      minute = parseInt(m[5], 10);
+    }
+    if (hour >= 0 && hour <= 23 && minute >= 0 && minute <= 59) {
+      matches.push(`${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")}`);
+    }
+  }
+  return {
+    startTime: matches[0] || "",
+    endTime: matches.length >= 2 ? matches[matches.length - 1] : "",
+  };
+}
+
+function formatTime24To12(hhmm: string): string {
+  if (!hhmm || !hhmm.includes(":")) return hhmm;
+  const [hStr, mStr] = hhmm.split(":");
+  const h = parseInt(hStr, 10);
+  if (isNaN(h)) return hhmm;
+  const suffix = h >= 12 ? "PM" : "AM";
+  const h12 = h % 12 === 0 ? 12 : h % 12;
+  return `${String(h12).padStart(2, "0")}:${mStr} ${suffix}`;
+}
+
 export default function EventsAdminPage() {
-  const { s, setS } = useAdmin();
-  const [savingId, setSavingId] = useState<string | number | null>(null);
-  const [uploadingId, setUploadingId] = useState<string | number | null>(null);
-  const [notification, setNotification] = useState<{ type: "success" | "error"; message: string } | null>(null);
+  const { setS } = useAdmin();
 
-  // Load fresh events from backend on mount
-  useEffect(() => {
-    async function loadFreshEvents() {
-      try {
-        const events = await contentApi.getEvents();
-        if (events && Array.isArray(events) && events.length > 0) {
-          setS((prev) => ({
-            ...prev,
-            events: events.map((ev: any) => ({
-              id: ev.id,
-              title: ev.title || ev.name || "",
-              name: ev.name || ev.title || "",
-              from_date: ev.from_date || (ev.date && !ev.date.includes("–") ? ev.date : "") || "",
-              to_date: ev.to_date || "",
-              date: ev.date || "",
-              time: ev.time || "",
-              description: ev.description || ev.note || "",
-              note: ev.note || ev.description || "",
-              image: ev.image || "",
-              tag: ev.tag || "Festival",
-            })),
-          }));
-        }
-      } catch (err) {
-        console.error("Failed to load events from backend:", err);
+  const [eventsList, setEventsList] = useState<EventItem[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [uploading, setUploading] = useState(false);
+  const [deletingId, setDeletingId] = useState<string | number | null>(null);
+
+  // Filters
+  const [statusFilter, setStatusFilter] = useState<"ALL" | "ACTIVE" | "EXPIRED">("ALL");
+  const [searchQuery, setSearchQuery] = useState("");
+
+  // Modals
+  const [viewingEvent, setViewingEvent] = useState<EventItem | null>(null);
+  const [isFormModalOpen, setIsFormModalOpen] = useState(false);
+  const [editingEvent, setEditingEvent] = useState<EventItem | null>(null);
+
+  const [formData, setFormData] = useState({
+    title: "",
+    tag: "Major Utsav",
+    from_date: "",
+    to_date: "",
+    start_time: "",
+    end_time: "",
+    description: "",
+    image: "",
+  });
+
+  const fetchEvents = async () => {
+    setLoading(true);
+    try {
+      const data = await adminContentApi.getEvents();
+      if (Array.isArray(data)) {
+        setEventsList(data);
+        setS((prev) => ({
+          ...prev,
+          events: data.map((ev) => ({
+            id: String(ev.id),
+            date: ev.date || ev.from_date || "",
+            name: ev.title || ev.name || "",
+            note: ev.description || ev.note || "",
+          })),
+        }));
       }
+    } catch (err: any) {
+      console.error("Failed to fetch admin festivals:", err);
+      toast.error(err?.message || "Failed to load festivals.");
+    } finally {
+      setLoading(false);
     }
-    loadFreshEvents();
-  }, [setS]);
+  };
 
-  // Dismiss notification after 3 seconds
   useEffect(() => {
-    if (notification) {
-      const timer = setTimeout(() => setNotification(null), 3500);
-      return () => clearTimeout(timer);
-    }
-  }, [notification]);
+    fetchEvents();
+  }, []);
 
-  const handleCreateNewEvent = () => {
-    const newId = uid();
-    const newEvent = {
-      id: newId,
-      title: "New Temple Festival",
-      name: "New Temple Festival",
+  const activeCount = useMemo(
+    () => eventsList.filter((ev) => !ev.is_expired).length,
+    [eventsList]
+  );
+  const expiredCount = eventsList.length - activeCount;
+
+  const filteredEvents = useMemo(() => {
+    return eventsList.filter((ev) => {
+      if (statusFilter === "ACTIVE" && ev.is_expired) return false;
+      if (statusFilter === "EXPIRED" && !ev.is_expired) return false;
+
+      if (searchQuery.trim()) {
+        const q = searchQuery.toLowerCase();
+        const matches =
+          (ev.title || ev.name || "").toLowerCase().includes(q) ||
+          (ev.description || ev.note || "").toLowerCase().includes(q) ||
+          (ev.date || ev.from_date || "").toLowerCase().includes(q) ||
+          (ev.time || "").toLowerCase().includes(q) ||
+          (ev.tag || "").toLowerCase().includes(q);
+        if (!matches) return false;
+      }
+      return true;
+    });
+  }, [eventsList, statusFilter, searchQuery]);
+
+  const handleOpenCreate = () => {
+    setEditingEvent(null);
+    setFormData({
+      title: "",
+      tag: "Major Utsav",
       from_date: new Date().toISOString().slice(0, 10),
       to_date: "",
-      date: new Date().toISOString().slice(0, 10),
-      time: "06:00 AM – 09:30 PM",
-      description: "Sacred festival celebrations honoring Goddess Mahalaxmi.",
-      note: "Sacred festival celebrations honoring Goddess Mahalaxmi.",
-      image: "https://images.unsplash.com/photo-1609766857041-ed402ea8069a?q=80&w=800",
-      tag: "Major Utsav",
-    };
-
-    setS((prev) => ({
-      ...prev,
-      events: [newEvent, ...prev.events],
-    }));
+      start_time: "06:00",
+      end_time: "21:00",
+      description: "",
+      image: "",
+    });
+    setIsFormModalOpen(true);
   };
 
-  const handleFileUpload = async (eventId: string | number, file: File) => {
-    setUploadingId(eventId);
+  const handleOpenEdit = (ev: EventItem) => {
+    const parsedTimes = parseTimeTokens(ev.time);
+    setEditingEvent(ev);
+    setFormData({
+      title: ev.title || ev.name || "",
+      tag: ev.tag || "Festival",
+      from_date: toInputDate(ev.from_date) || toInputDate(ev.date) || "",
+      to_date: toInputDate(ev.to_date) || "",
+      start_time: parsedTimes.startTime,
+      end_time: parsedTimes.endTime,
+      description: ev.description || ev.note || "",
+      image: ev.image || "",
+    });
+    setIsFormModalOpen(true);
+  };
+
+  const handleImageUpload = async (file: File) => {
+    setUploading(true);
     try {
       const res = await adminContentApi.uploadImage(file);
-      if (res && res.url) {
-        upd(setS, "events", String(eventId), { image: res.url });
-        setNotification({ type: "success", message: "Festival image uploaded successfully!" });
+      if (res?.url) {
+        setFormData((prev) => ({ ...prev, image: res.url }));
+        toast.success(res.message || "Festival image uploaded successfully.");
       } else {
-        throw new Error("No URL returned from server");
+        throw new Error("No image URL returned from server.");
       }
     } catch (err: any) {
-      console.error("Image upload error:", err);
-      setNotification({
-        type: "error",
-        message: err?.message || "Failed to upload image. Please try again.",
-      });
+      toast.error(err?.message || "Failed to upload festival image.");
     } finally {
-      setUploadingId(null);
+      setUploading(false);
     }
   };
 
-  const saveEvent = async (e: any) => {
-    setSavingId(e.id);
+  const handleSave = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const title = formData.title.trim();
+    const fromD = formData.from_date.trim();
+    const toD = formData.to_date.trim();
+    const desc = formData.description.trim();
+
+    if (!title) {
+      toast.error("Please enter a festival title.");
+      return;
+    }
+    if (!fromD) {
+      toast.error("Please select a festival start date.");
+      return;
+    }
+    if (toD && toD < fromD) {
+      toast.error("End date cannot be earlier than start date.");
+      return;
+    }
+    if (!desc) {
+      toast.error("Please enter a festival description.");
+      return;
+    }
+
+    let timeFormatted = "";
+    if (formData.start_time && formData.end_time) {
+      timeFormatted = `${formatTime24To12(formData.start_time)} – ${formatTime24To12(formData.end_time)}`;
+    } else if (formData.start_time) {
+      timeFormatted = formatTime24To12(formData.start_time);
+    }
+
+    const computedDate = toD && toD !== fromD ? `${fromD} – ${toD}` : fromD;
+
+    const payload = {
+      title,
+      name: title,
+      tag: formData.tag.trim() || "Festival",
+      from_date: fromD,
+      to_date: toD && toD !== fromD ? toD : "",
+      date: computedDate,
+      time: timeFormatted,
+      description: desc,
+      note: desc,
+      image: formData.image.trim(),
+    };
+
+    setSaving(true);
     try {
-      const fromD = (e.from_date || "").trim();
-      const toD = (e.to_date || "").trim();
-      
-      // Calculate display date string
-      let computedDate = fromD;
-      if (fromD && toD && fromD !== toD) {
-        computedDate = `${fromD} – ${toD}`;
-      } else if (!fromD && e.date) {
-        computedDate = e.date;
-      }
-
-      const payload = {
-        title: (e.title || e.name || "Festival").trim(),
-        name: (e.title || e.name || "Festival").trim(),
-        from_date: fromD,
-        to_date: toD !== fromD ? toD : "",
-        date: computedDate,
-        time: (e.time || "").trim(),
-        description: (e.description || e.note || "").trim(),
-        note: (e.description || e.note || "").trim(),
-        image: (e.image || "").trim(),
-        tag: (e.tag || "Festival").trim(),
-      };
-
-      if (typeof e.id === "string" && isNaN(Number(e.id))) {
-        // Create new event on backend
-        const created = await adminContentApi.createEvent(payload);
-        upd(setS, "events", e.id, { ...payload, id: created.id });
-        setNotification({ type: "success", message: "New festival created successfully!" });
+      if (editingEvent) {
+        const res = await adminContentApi.updateEvent(editingEvent.id, payload);
+        toast.success(res?.message || "Festival updated successfully!");
       } else {
-        // Update existing event on backend
-        await adminContentApi.updateEvent(e.id, payload);
-        upd(setS, "events", String(e.id), payload);
-        setNotification({ type: "success", message: "Festival updated successfully!" });
+        const res = await adminContentApi.createEvent(payload);
+        toast.success(res?.message || "Festival created successfully!");
       }
+      setIsFormModalOpen(false);
+      setEditingEvent(null);
+      await fetchEvents();
     } catch (err: any) {
-      console.error("Event save error:", err);
-      setNotification({
-        type: "error",
-        message: err?.message || "Failed to save festival. Please check fields.",
-      });
+      toast.error(err?.message || "Failed to save festival.");
     } finally {
-      setSavingId(null);
+      setSaving(false);
     }
   };
 
-  const deleteEvent = async (id: string | number) => {
-    if (!window.confirm("Are you sure you want to delete this festival/event?")) return;
-
-    if (typeof id === "number" || !isNaN(Number(id))) {
-      try {
-        await adminContentApi.deleteEvent(id);
-        setNotification({ type: "success", message: "Festival removed from calendar." });
-      } catch (err: any) {
-        console.error("Event delete error:", err);
-      }
+  const handleDelete = async (ev: EventItem) => {
+    if (!window.confirm(`Delete festival "${ev.title || ev.name}"?`)) return;
+    setDeletingId(ev.id);
+    try {
+      const res = await adminContentApi.deleteEvent(ev.id);
+      toast.success(res?.message || "Festival deleted successfully.");
+      setEventsList((prev) => prev.filter((item) => item.id !== ev.id));
+    } catch (err: any) {
+      toast.error(err?.message || "Failed to delete festival.");
+    } finally {
+      setDeletingId(null);
     }
-    del(setS, "events", String(id));
   };
 
   return (
-    <div className="space-y-6 max-w-6xl mx-auto pb-16">
+    <div className="space-y-6">
       <Head
-        title="Events & Festivals Management"
-        sub="Configure sacred Mandir Utsavs, festival date ranges or single-day events, timings, and banners."
+        title="Festivals & Utsavs"
+        sub="Manage Mandir festivals with date and time schedules. Expired festivals automatically disappear from the landing page while remaining marked Expired here."
         action={
-          <AddBtn onClick={handleCreateNewEvent}>
-            Add Festival / Event
-          </AddBtn>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <button
+              type="button"
+              onClick={fetchEvents}
+              disabled={loading}
+              className="py-2.5 px-4 rounded-full border border-stone-200 bg-white hover:bg-stone-50 text-stone-700 text-xs font-semibold shadow-sm flex items-center gap-1.5 transition-colors cursor-pointer"
+            >
+              <RefreshCw className={`size-3.5 ${loading ? "animate-spin text-amber-600" : ""}`} />
+              <span>Refresh</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={handleOpenCreate}
+              className="bg-[#380D12] text-amber-200 hover:bg-[#4A151C] hover:text-white font-semibold text-xs py-2.5 px-5 rounded-full shadow-md flex items-center gap-2 transition-all active:scale-95 cursor-pointer"
+            >
+              <Plus className="size-3.5 stroke-[3]" />
+              <span>Add Festival</span>
+            </button>
+          </div>
         }
       />
 
-      {/* Floating Notification */}
-      {notification && (
-        <div
-          className={`p-4 rounded-2xl border flex items-center justify-between gap-3 text-xs font-semibold shadow-lg transition-all ${
-            notification.type === "success"
-              ? "bg-emerald-50 border-emerald-300 text-emerald-900"
-              : "bg-rose-50 border-rose-300 text-rose-900"
-          }`}
-        >
-          <div className="flex items-center gap-2">
-            {notification.type === "success" ? (
-              <CheckCircle2 className="size-4 text-emerald-600 shrink-0" />
-            ) : (
-              <AlertCircle className="size-4 text-rose-600 shrink-0" />
-            )}
-            <span>{notification.message}</span>
-          </div>
-          <button
-            onClick={() => setNotification(null)}
-            className="p-1 hover:bg-black/5 rounded-full"
-          >
-            <X className="size-3.5" />
-          </button>
-        </div>
-      )}
-
-      {/* Empty State */}
-      {(!s.events || s.events.length === 0) && (
-        <div className="text-center py-16 bg-white rounded-3xl border border-stone-200/80 shadow-sm p-8 space-y-4">
-          <Calendar className="size-12 text-amber-800 mx-auto opacity-70" />
-          <h3 className="font-serif text-xl font-bold text-stone-900">No Events Configured</h3>
-          <p className="text-xs text-stone-500 max-w-sm mx-auto">
-            Click the button below to schedule your first temple celebration or annual utsav.
-          </p>
-          <button
-            onClick={handleCreateNewEvent}
-            className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#3C0F1A] text-white font-bold text-xs hover:bg-[#4E1624] transition-all cursor-pointer shadow-md"
-          >
-            <Plus className="size-4 text-amber-300" />
-            <span>Add First Festival</span>
-          </button>
-        </div>
-      )}
-
-      {/* Events List */}
-      <div className="space-y-6">
-        {s.events.map((e: any, index: number) => {
-          const fromD = (e.from_date || "").trim();
-          const toD = (e.to_date || "").trim();
-          const isDateRange = Boolean(fromD && toD && fromD !== toD);
-          const isSingleDate = Boolean(fromD && (!toD || toD === fromD));
-          const mediaUrl = getMediaUrl(e.image);
-
-          return (
-            <div
-              key={e.id}
-              className="bg-white rounded-3xl border border-stone-200 shadow-sm hover:shadow-md transition-shadow overflow-hidden"
+      {/* Filter & Search Bar */}
+      <Card className="p-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          {/* Status Filter Pills */}
+          <div className="flex flex-wrap items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => setStatusFilter("ALL")}
+              className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
+                statusFilter === "ALL"
+                  ? "bg-[#380D12] text-amber-200 shadow-xs"
+                  : "bg-stone-100 text-stone-600 hover:bg-stone-200"
+              }`}
             >
-              {/* Card Header Strip */}
-              <div className="bg-stone-50/90 px-6 py-3.5 border-b border-stone-200/80 flex flex-wrap items-center justify-between gap-3">
-                <div className="flex items-center gap-2.5">
-                  <span className="size-6 rounded-full bg-[#3C0F1A] text-white text-[11px] font-bold flex items-center justify-center">
-                    {index + 1}
-                  </span>
-                  <span className="font-serif text-base font-bold text-stone-900">
-                    {e.title || e.name || "Untitled Festival"}
-                  </span>
+              All ({eventsList.length})
+            </button>
+            <button
+              type="button"
+              onClick={() => setStatusFilter("ACTIVE")}
+              className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
+                statusFilter === "ACTIVE"
+                  ? "bg-emerald-700 text-white shadow-xs"
+                  : "bg-emerald-50 text-emerald-800 hover:bg-emerald-100"
+              }`}
+            >
+              Upcoming / Active ({activeCount})
+            </button>
+            <button
+              type="button"
+              onClick={() => setStatusFilter("EXPIRED")}
+              className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
+                statusFilter === "EXPIRED"
+                  ? "bg-rose-700 text-white shadow-xs"
+                  : "bg-rose-50 text-rose-800 hover:bg-rose-100"
+              }`}
+            >
+              Expired ({expiredCount})
+            </button>
+          </div>
 
-                  {/* Date Scope Badge */}
-                  {isDateRange ? (
-                    <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-amber-100 text-amber-900 border border-amber-300">
-                      Multi-Day Range: {fromD} – {toD}
-                    </span>
-                  ) : isSingleDate ? (
-                    <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-100 text-emerald-900 border border-emerald-300">
-                      Single Day Event: {fromD}
-                    </span>
-                  ) : (
-                    <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-stone-200 text-stone-700">
-                      {e.date || "Date Pending"}
-                    </span>
-                  )}
-                </div>
+          {/* Search */}
+          <div className="relative flex-1 min-w-[220px] max-w-sm">
+            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 size-4 text-stone-400" />
+            <input
+              type="text"
+              placeholder="Search title, date, time, description..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="w-full pl-10 pr-8 py-2 rounded-xl border border-stone-200 bg-stone-50/70 text-xs text-stone-800 placeholder:text-stone-400 focus:bg-white focus:border-amber-500 focus:outline-none"
+            />
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={() => setSearchQuery("")}
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-600"
+              >
+                <X className="size-3.5" />
+              </button>
+            )}
+          </div>
+        </div>
+      </Card>
 
-                <div className="flex items-center gap-2">
-                  <button
-                    onClick={() => saveEvent(e)}
-                    disabled={savingId === e.id}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#3C0F1A] hover:bg-[#4E1624] text-white font-bold text-xs shadow-xs transition-colors cursor-pointer disabled:opacity-50"
+      {/* Festivals Table */}
+      <Card className="overflow-x-auto p-0">
+        <table className="w-full min-w-[820px] text-sm text-left">
+          <thead>
+            <tr className="border-b border-stone-200 bg-stone-50/80 text-[11px] uppercase tracking-wider text-stone-500 font-bold">
+              <th className="p-4 pl-6">Festival</th>
+              <th className="p-4">Description</th>
+              <th className="p-4 whitespace-nowrap">Date</th>
+              <th className="p-4 whitespace-nowrap">Time</th>
+              <th className="p-4 text-center">Status</th>
+              <th className="p-4 pr-6 text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-stone-100">
+            {filteredEvents.length === 0 ? (
+              <tr>
+                <td colSpan={6} className="py-14 text-center text-stone-400 text-xs">
+                  <Calendar className="size-8 mx-auto mb-2 text-stone-300" />
+                  <p className="font-semibold text-stone-600">No festivals found</p>
+                  <p className="text-stone-400 mt-1">
+                    {eventsList.length === 0
+                      ? 'Click "Add Festival" to schedule a temple utsav.'
+                      : "Try clearing your search or status filter."}
+                  </p>
+                </td>
+              </tr>
+            ) : (
+              filteredEvents.map((ev) => {
+                const isExpired = Boolean(ev.is_expired);
+                const imgUrl = getMediaUrl(ev.image);
+                const dateLabel =
+                  ev.from_date && ev.to_date && ev.from_date !== ev.to_date
+                    ? `${ev.from_date} – ${ev.to_date}`
+                    : ev.date || ev.from_date || "Date Not Set";
+
+                return (
+                  <tr
+                    key={ev.id}
+                    className={`transition-colors ${
+                      isExpired ? "bg-rose-50/35 hover:bg-rose-50/60" : "hover:bg-amber-50/30"
+                    }`}
                   >
-                    {savingId === e.id ? (
-                      <>
-                        <Loader2 className="size-3.5 animate-spin text-amber-300" />
-                        <span>Saving...</span>
-                      </>
-                    ) : (
-                      <>
-                        <Save className="size-3.5 text-amber-300" />
-                        <span>Save Festival</span>
-                      </>
-                    )}
-                  </button>
-
-                  <button
-                    onClick={() => deleteEvent(e.id)}
-                    className="p-2 rounded-xl text-stone-400 hover:text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer"
-                    title="Delete Event"
-                  >
-                    <Trash2 className="size-4" />
-                  </button>
-                </div>
-              </div>
-
-              {/* Main Card Body */}
-              <div className="p-6 sm:p-7 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-                {/* Left Form: Fields (8 Cols) */}
-                <div className="lg:col-span-8 space-y-4">
-                  {/* 1. Title & Tag */}
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                    <div className="sm:col-span-2">
-                      <label className="block text-[11px] uppercase tracking-wider font-bold text-stone-500 mb-1">
-                        Festival / Event Title <span className="text-rose-500">*</span>
-                      </label>
-                      <input
-                        type="text"
-                        placeholder="e.g. Kirnotsav Sun Rays Miracle or Sharadiya Navratri Utsav"
-                        value={e.title || e.name || ""}
-                        onChange={(ev) =>
-                          upd(setS, "events", String(e.id), {
-                            title: ev.target.value,
-                            name: ev.target.value,
-                          })
-                        }
-                        className="w-full px-3.5 py-2.5 rounded-2xl border border-stone-200 bg-stone-50/50 focus:bg-white text-xs font-bold text-stone-900 focus:outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-500/10"
-                      />
-                    </div>
-
-                    <div>
-                      <label className="block text-[11px] uppercase tracking-wider font-bold text-stone-500 mb-1">
-                        Badge / Tag
-                      </label>
-                      <input
-                        type="text"
-                        placeholder="e.g. Major Utsav, Annual Yatra"
-                        value={e.tag || ""}
-                        onChange={(ev) =>
-                          upd(setS, "events", String(e.id), { tag: ev.target.value })
-                        }
-                        className="w-full px-3.5 py-2.5 rounded-2xl border border-stone-200 bg-stone-50/50 focus:bg-white text-xs text-stone-800 focus:outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-500/10"
-                      />
-                    </div>
-                  </div>
-
-                  {/* 2. From Date & To Date (Single Date vs Date Range) */}
-                  <div className="p-4 rounded-2xl border border-amber-200/80 bg-amber-50/30 space-y-2.5">
-                    <div className="flex items-center justify-between">
-                      <span className="text-[11px] uppercase tracking-wider font-bold text-amber-900 flex items-center gap-1.5">
-                        <Calendar className="size-3.5 text-amber-700" />
-                        <span>Event Dates (Single Date or Date Range)</span>
-                      </span>
-                      <span className="text-[10px] text-stone-500">
-                        {toD && toD !== fromD ? "Multi-Day Festival Period" : "Single-Day Celebration"}
-                      </span>
-                    </div>
-
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                      <div>
-                        <label className="block text-[10px] uppercase tracking-wider font-bold text-stone-500 mb-1">
-                          From Date (Start Date) <span className="text-rose-500">*</span>
-                        </label>
-                        <input
-                          type="text"
-                          placeholder="e.g. 2026-09-22 or Sep 22, 2026"
-                          value={e.from_date || ""}
-                          onChange={(ev) =>
-                            upd(setS, "events", String(e.id), { from_date: ev.target.value })
-                          }
-                          className="w-full px-3.5 py-2 rounded-xl border border-stone-200 bg-white text-xs text-stone-800 focus:outline-none focus:border-amber-500"
-                        />
-                      </div>
-
-                      <div>
-                        <label className="block text-[10px] uppercase tracking-wider font-bold text-stone-500 mb-1">
-                          To Date (Optional - Leave blank if only 1 day)
-                        </label>
-                        <div className="relative">
-                          <input
-                            type="text"
-                            placeholder="e.g. 2026-10-02 or Oct 02, 2026"
-                            value={e.to_date || ""}
-                            onChange={(ev) =>
-                              upd(setS, "events", String(e.id), { to_date: ev.target.value })
-                            }
-                            className="w-full px-3.5 py-2 rounded-xl border border-stone-200 bg-white text-xs text-stone-800 focus:outline-none focus:border-amber-500 pr-7"
-                          />
-                          {e.to_date && (
-                            <button
-                              type="button"
-                              onClick={() =>
-                                upd(setS, "events", String(e.id), { to_date: "" })
-                              }
-                              className="absolute right-2 top-2.5 text-stone-400 hover:text-stone-600"
-                              title="Clear To Date (Make Single Day)"
-                            >
-                              <X className="size-3" />
-                            </button>
+                    {/* Festival Image & Title */}
+                    <td className="p-4 pl-6">
+                      <div className="flex items-center gap-3">
+                        <div className="size-12 rounded-xl overflow-hidden border border-stone-200 bg-stone-100 shrink-0 flex items-center justify-center">
+                          {imgUrl ? (
+                            <img
+                              src={imgUrl}
+                              alt={ev.title || ev.name || "Festival"}
+                              className="size-full object-cover"
+                            />
+                          ) : (
+                            <ImageIcon className="size-5 text-stone-300" />
+                          )}
+                        </div>
+                        <div className="min-w-0">
+                          <div className="font-serif font-bold text-sm text-stone-900 truncate max-w-[200px]">
+                            {ev.title || ev.name || "Untitled Festival"}
+                          </div>
+                          {ev.tag && (
+                            <span className="inline-block mt-0.5 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-100 text-amber-900 border border-amber-200">
+                              {ev.tag}
+                            </span>
                           )}
                         </div>
                       </div>
-                    </div>
+                    </td>
 
-                    <p className="text-[10px] text-stone-500 flex items-start gap-1">
-                      <Info className="size-3.5 text-amber-600 shrink-0 mt-0.5" />
-                      <span><strong>Tip:</strong> For 1-day events (e.g. Rathotsav, Deepotsav), specify only <strong>From Date</strong>. For multi-day utsavs (e.g. Navratri, Kirnotsav), fill both <strong>From Date</strong> and <strong>To Date</strong>.</span>
-                    </p>
-                  </div>
+                    {/* Description */}
+                    <td className="p-4 max-w-[260px]">
+                      <p className="text-xs text-stone-600 line-clamp-2 leading-relaxed">
+                        {ev.description || ev.note || "—"}
+                      </p>
+                    </td>
 
-                  {/* 3. Event Timings */}
-                  <div>
-                    <label className="block text-[11px] uppercase tracking-wider font-bold text-stone-500 mb-1">
-                      Event Timing <span className="text-stone-400 font-normal">(Hours / Aarti timings)</span>
-                    </label>
-                    <div className="relative">
-                      <Clock className="size-4 text-stone-400 absolute left-3 top-2.5" />
-                      <input
-                        type="text"
-                        placeholder="e.g. 05:00 AM – 12:30 PM & 04:00 PM – 09:30 PM (or 06:00 PM onwards)"
-                        value={e.time || ""}
-                        onChange={(ev) =>
-                          upd(setS, "events", String(e.id), { time: ev.target.value })
-                        }
-                        className="w-full pl-9 pr-3.5 py-2.5 rounded-2xl border border-stone-200 bg-stone-50/50 focus:bg-white text-xs text-stone-800 focus:outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-500/10"
-                      />
-                    </div>
-                  </div>
+                    {/* Date */}
+                    <td className="p-4 whitespace-nowrap text-xs text-stone-700 font-medium">
+                      <div className="inline-flex items-center gap-1.5">
+                        <Calendar className="size-3.5 text-amber-700" />
+                        <span>{dateLabel}</span>
+                      </div>
+                    </td>
 
-                  {/* 4. Description */}
-                  <div>
-                    <label className="block text-[11px] uppercase tracking-wider font-bold text-stone-500 mb-1">
-                      Festival Description <span className="text-rose-500">*</span>
-                    </label>
-                    <textarea
-                      rows={3}
-                      placeholder="Detailed spiritual description of the festival, historic significance, and rituals performed for devotees..."
-                      value={e.description || e.note || ""}
-                      onChange={(ev) =>
-                        upd(setS, "events", String(e.id), {
-                          description: ev.target.value,
-                          note: ev.target.value,
-                        })
-                      }
-                      className="w-full px-3.5 py-2.5 rounded-2xl border border-stone-200 bg-stone-50/50 focus:bg-white text-xs text-stone-800 focus:outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-500/10"
-                    />
-                  </div>
+                    {/* Time */}
+                    <td className="p-4 whitespace-nowrap text-xs text-stone-700 font-medium">
+                      {ev.time ? (
+                        <div className="inline-flex items-center gap-1.5">
+                          <Clock className="size-3.5 text-stone-400" />
+                          <span>{ev.time}</span>
+                        </div>
+                      ) : (
+                        <span className="text-stone-400 italic">All Day</span>
+                      )}
+                    </td>
+
+                    {/* Status */}
+                    <td className="p-4 text-center whitespace-nowrap">
+                      {isExpired ? (
+                        <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-rose-100 text-rose-700 border border-rose-200">
+                          <AlertTriangle className="size-3 text-rose-600" />
+                          <span>Expired</span>
+                        </span>
+                      ) : (
+                        <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+                          <CheckCircle2 className="size-3 text-emerald-600" />
+                          <span>Active</span>
+                        </span>
+                      )}
+                    </td>
+
+                    {/* Actions: View, Edit, Delete */}
+                    <td className="p-4 pr-6 text-right whitespace-nowrap">
+                      <div className="inline-flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => setViewingEvent(ev)}
+                          className="p-1.5 rounded-lg border border-stone-200 bg-white hover:bg-stone-50 text-stone-600 hover:text-[#380D12] transition-colors cursor-pointer"
+                          title="View Festival Details"
+                        >
+                          <Eye className="size-3.5" />
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() => handleOpenEdit(ev)}
+                          className="p-1.5 rounded-lg border border-stone-200 bg-white hover:bg-stone-50 text-stone-600 hover:text-amber-700 transition-colors cursor-pointer"
+                          title="Edit Festival"
+                        >
+                          <Edit3 className="size-3.5" />
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() => handleDelete(ev)}
+                          disabled={deletingId === ev.id}
+                          className="p-1.5 rounded-lg border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-600 transition-colors disabled:opacity-50 cursor-pointer"
+                          title="Delete Festival"
+                        >
+                          <Trash2 className="size-3.5" />
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })
+            )}
+          </tbody>
+        </table>
+      </Card>
+
+      {/* VIEW FESTIVAL MODAL */}
+      {viewingEvent && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
+          <div className="w-full max-w-lg rounded-3xl border border-amber-900/20 bg-white overflow-hidden shadow-2xl relative text-stone-800">
+            <button
+              type="button"
+              onClick={() => setViewingEvent(null)}
+              aria-label="Close modal"
+              className="absolute right-4 top-4 z-10 size-8 rounded-full bg-black/50 text-white hover:bg-black/70 flex items-center justify-center transition-colors cursor-pointer"
+            >
+              <X className="size-4" />
+            </button>
+
+            <div className="relative aspect-video w-full bg-stone-100">
+              {getMediaUrl(viewingEvent.image) ? (
+                <img
+                  src={getMediaUrl(viewingEvent.image)}
+                  alt={viewingEvent.title || viewingEvent.name || "Festival"}
+                  className="size-full object-cover"
+                />
+              ) : (
+                <div className="size-full flex flex-col items-center justify-center text-stone-400">
+                  <ImageIcon className="size-10 stroke-1" />
+                  <span className="text-xs mt-1">No Banner Image</span>
+                </div>
+              )}
+              <div className="absolute bottom-3 left-4 flex items-center gap-2">
+                {viewingEvent.tag && (
+                  <span className="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-amber-400 text-stone-950 shadow">
+                    {viewingEvent.tag}
+                  </span>
+                )}
+                {viewingEvent.is_expired ? (
+                  <span className="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-rose-600 text-white shadow">
+                    Expired
+                  </span>
+                ) : (
+                  <span className="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-600 text-white shadow">
+                    Active / Upcoming
+                  </span>
+                )}
+              </div>
+            </div>
+
+            <div className="p-6 space-y-4">
+              <div>
+                <h3 className="font-serif text-2xl font-bold text-[#380D12]">
+                  {viewingEvent.title || viewingEvent.name}
+                </h3>
+                <div className="mt-2 flex flex-wrap items-center gap-3 text-xs font-semibold text-stone-600">
+                  <span className="inline-flex items-center gap-1.5">
+                    <Calendar className="size-3.5 text-amber-700" />
+                    <span>
+                      {viewingEvent.from_date &&
+                      viewingEvent.to_date &&
+                      viewingEvent.from_date !== viewingEvent.to_date
+                        ? `${viewingEvent.from_date} – ${viewingEvent.to_date}`
+                        : viewingEvent.date || viewingEvent.from_date || "Date Not Set"}
+                    </span>
+                  </span>
+                  {viewingEvent.time && (
+                    <span className="inline-flex items-center gap-1.5">
+                      <Clock className="size-3.5 text-amber-700" />
+                      <span>{viewingEvent.time}</span>
+                    </span>
+                  )}
+                </div>
+              </div>
+
+              <div className="p-3.5 rounded-2xl bg-amber-50/60 border border-amber-200/70 text-xs text-stone-700 leading-relaxed">
+                {viewingEvent.description || viewingEvent.note || "No description provided."}
+              </div>
+
+              <div className="flex justify-end gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    const target = viewingEvent;
+                    setViewingEvent(null);
+                    handleOpenEdit(target);
+                  }}
+                  className="px-4 py-2 rounded-xl border border-stone-200 hover:bg-stone-50 text-stone-700 text-xs font-bold cursor-pointer flex items-center gap-1.5"
+                >
+                  <Edit3 className="size-3.5" />
+                  <span>Edit Festival</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setViewingEvent(null)}
+                  className="px-5 py-2 rounded-xl bg-[#380D12] hover:bg-[#4A151C] text-amber-200 text-xs font-bold cursor-pointer"
+                >
+                  Close
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* CREATE / EDIT FESTIVAL MODAL */}
+      {isFormModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
+          <div className="w-full max-w-xl max-h-[92vh] overflow-y-auto rounded-3xl border border-amber-900/20 bg-white p-6 shadow-2xl">
+            <div className="flex items-center justify-between pb-4 border-b border-stone-200">
+              <div className="flex items-center gap-2">
+                <Sparkles className="size-4 text-amber-700" />
+                <h3 className="font-serif text-xl font-bold text-[#380D12]">
+                  {editingEvent ? "Update Festival" : "Create New Festival"}
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsFormModalOpen(false)}
+                className="p-1.5 rounded-full text-stone-400 hover:bg-stone-100 transition-colors cursor-pointer"
+              >
+                <X className="size-5" />
+              </button>
+            </div>
+
+            <form onSubmit={handleSave} className="mt-5 space-y-4">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div className="sm:col-span-2">
+                  <label className="block text-xs font-bold text-stone-600 mb-1">
+                    Festival Title <span className="text-rose-500">*</span>
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    placeholder="e.g. Kirnotsav Sun-Ray Festival"
+                    value={formData.title}
+                    onChange={(e) => setFormData({ ...formData, title: e.target.value })}
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 bg-stone-50 text-xs text-stone-900 font-semibold focus:bg-white focus:border-amber-500 focus:outline-none"
+                  />
                 </div>
 
-                {/* Right Column: Image Upload & Preview (4 Cols) */}
-                <div className="lg:col-span-4 space-y-3">
-                  <label className="block text-[11px] uppercase tracking-wider font-bold text-stone-500">
-                    Festival Banner Image <span className="text-rose-500">*</span>
-                  </label>
+                <div>
+                  <label className="block text-xs font-bold text-stone-600 mb-1">Tag / Badge</label>
+                  <input
+                    type="text"
+                    placeholder="e.g. Major Utsav"
+                    value={formData.tag}
+                    onChange={(e) => setFormData({ ...formData, tag: e.target.value })}
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 bg-stone-50 text-xs text-stone-800 focus:bg-white focus:border-amber-500 focus:outline-none"
+                  />
+                </div>
+              </div>
 
-                  {/* Image Preview Window */}
-                  <div className="relative aspect-video w-full rounded-2xl overflow-hidden border border-stone-200 bg-stone-100 shadow-inner group">
-                    {mediaUrl ? (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-bold text-stone-600 mb-1">
+                    Start Date <span className="text-rose-500">*</span>
+                  </label>
+                  <input
+                    type="date"
+                    required
+                    value={formData.from_date}
+                    onChange={(e) => setFormData({ ...formData, from_date: e.target.value })}
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 bg-stone-50 text-xs text-stone-800 focus:bg-white focus:border-amber-500 focus:outline-none"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-stone-600 mb-1">
+                    End Date <span className="text-stone-400 font-normal">(Optional)</span>
+                  </label>
+                  <input
+                    type="date"
+                    min={formData.from_date || undefined}
+                    value={formData.to_date}
+                    onChange={(e) => setFormData({ ...formData, to_date: e.target.value })}
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 bg-stone-50 text-xs text-stone-800 focus:bg-white focus:border-amber-500 focus:outline-none"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-bold text-stone-600 mb-1">
+                    Start Time
+                  </label>
+                  <input
+                    type="time"
+                    value={formData.start_time}
+                    onChange={(e) => setFormData({ ...formData, start_time: e.target.value })}
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 bg-stone-50 text-xs text-stone-800 focus:bg-white focus:border-amber-500 focus:outline-none"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-stone-600 mb-1">
+                    End Time <span className="text-stone-400 font-normal">(Optional)</span>
+                  </label>
+                  <input
+                    type="time"
+                    value={formData.end_time}
+                    onChange={(e) => setFormData({ ...formData, end_time: e.target.value })}
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 bg-stone-50 text-xs text-stone-800 focus:bg-white focus:border-amber-500 focus:outline-none"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-stone-600 mb-1">
+                  Description <span className="text-rose-500">*</span>
+                </label>
+                <textarea
+                  rows={3}
+                  required
+                  placeholder="Describe the festival rituals, sacred significance, and devotee timings..."
+                  value={formData.description}
+                  onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 bg-stone-50 text-xs text-stone-800 focus:bg-white focus:border-amber-500 focus:outline-none"
+                />
+              </div>
+
+              {/* Image Upload & URL */}
+              <div className="space-y-2">
+                <label className="block text-xs font-bold text-stone-600">
+                  Festival Image
+                </label>
+
+                <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
+                  <div className="sm:col-span-5 relative aspect-video rounded-xl overflow-hidden border border-stone-200 bg-stone-100 flex items-center justify-center">
+                    {getMediaUrl(formData.image) ? (
                       <img
-                        src={mediaUrl}
-                        alt={e.title || "Festival Preview"}
+                        src={getMediaUrl(formData.image)}
+                        alt="Festival Preview"
                         className="size-full object-cover"
                       />
                     ) : (
-                      <div className="size-full flex flex-col items-center justify-center text-stone-400 gap-1.5">
-                        <ImageIcon className="size-8 stroke-1" />
-                        <span className="text-[10px]">No Image Selected</span>
+                      <div className="text-center text-stone-400">
+                        <ImageIcon className="size-6 mx-auto stroke-1" />
+                        <span className="text-[10px]">No Image</span>
                       </div>
                     )}
-
-                    {uploadingId === e.id && (
-                      <div className="absolute inset-0 bg-black/50 flex flex-col items-center justify-center text-white gap-2">
-                        <Loader2 className="size-6 animate-spin text-amber-300" />
-                        <span className="text-xs font-bold">Uploading Image...</span>
+                    {uploading && (
+                      <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
+                        <Loader2 className="size-5 animate-spin text-amber-300" />
                       </div>
                     )}
                   </div>
 
-                  {/* Direct File Upload Button */}
-                  <div className="flex gap-2">
-                    <label className="flex-1 py-2.5 px-3 rounded-xl border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-900 font-bold text-xs flex items-center justify-center gap-1.5 cursor-pointer transition-colors shadow-2xs">
-                      <Upload className="size-3.5 text-amber-800" />
-                      <span>Upload Image File</span>
+                  <div className="sm:col-span-7 space-y-2">
+                    <label className="w-full py-2 px-3 rounded-xl border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-900 font-bold text-xs flex items-center justify-center gap-1.5 cursor-pointer transition-colors">
+                      <Upload className="size-3.5" />
+                      <span>Upload Banner Image</span>
                       <input
                         type="file"
                         accept="image/*"
                         className="hidden"
                         onChange={(ev) => {
                           const file = ev.target.files?.[0];
-                          if (file) handleFileUpload(e.id, file);
+                          if (file) handleImageUpload(file);
                         }}
                       />
                     </label>
-
-                    {e.image && (
-                      <button
-                        type="button"
-                        onClick={() =>
-                          upd(setS, "events", String(e.id), { image: "" })
-                        }
-                        className="p-2.5 rounded-xl border border-stone-200 text-stone-400 hover:text-rose-600 hover:bg-rose-50 transition-colors"
-                        title="Remove Image"
-                      >
-                        <X className="size-3.5" />
-                      </button>
-                    )}
-                  </div>
-
-                  {/* Manual Image URL Input */}
-                  <div>
-                    <label className="block text-[10px] uppercase tracking-wider font-bold text-stone-400 mb-1">
-                      Or Paste Image URL
-                    </label>
                     <input
                       type="text"
-                      placeholder="https://..."
-                      value={e.image || ""}
-                      onChange={(ev) =>
-                        upd(setS, "events", String(e.id), { image: ev.target.value })
-                      }
-                      className="w-full px-3 py-1.5 rounded-xl border border-stone-200 bg-stone-50/50 text-[11px] text-stone-700 font-mono focus:outline-none focus:border-amber-500"
+                      placeholder="Or paste image URL (https://...)"
+                      value={formData.image}
+                      onChange={(e) => setFormData({ ...formData, image: e.target.value })}
+                      className="w-full px-3 py-2 rounded-xl border border-stone-200 bg-stone-50 text-[11px] text-stone-700 font-mono focus:bg-white focus:border-amber-500 focus:outline-none"
                     />
                   </div>
                 </div>
               </div>
-            </div>
-          );
-        })}
-      </div>
+
+              <div className="pt-4 border-t border-stone-200 flex justify-end gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => setIsFormModalOpen(false)}
+                  className="px-4 py-2 rounded-xl border border-stone-200 text-stone-600 hover:bg-stone-50 text-xs font-semibold cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={saving || uploading}
+                  className="px-5 py-2 rounded-xl bg-[#380D12] text-amber-200 hover:bg-[#4A151C] hover:text-white text-xs font-bold shadow-md flex items-center gap-1.5 disabled:opacity-50 cursor-pointer"
+                >
+                  {saving && <Loader2 className="size-3.5 animate-spin" />}
+                  <span>{editingEvent ? "Update Festival" : "Create Festival"}</span>
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

@@ -1,17 +1,18 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { HiArrowRight } from "react-icons/hi";
+import { Calendar, Clock } from "lucide-react";
 import { IMG } from "./images";
 import { Reveal } from "./effects";
 import { useQuery } from "@tanstack/react-query";
-import { contentApi, getMediaUrl } from "@/src/lib/api";
+import { contentApi, EventItem, getMediaUrl } from "@/src/lib/api";
 
 const INITIAL_COUNTDOWN = {
-  days: 11,
-  hours: 23,
-  minutes: 54,
+  days: 0,
+  hours: 0,
+  minutes: 0,
   seconds: 0,
 };
 
@@ -39,28 +40,68 @@ function useCountdown(target: number) {
   };
 }
 
-export function UtsavBanner() {
+export function UtsavBanner({
+  event,
+  hideExploreLink = false,
+}: {
+  event?: EventItem | null;
+  hideExploreLink?: boolean;
+}) {
+  const shouldFetch = event === undefined;
   const { data: events = [] } = useQuery({
     queryKey: ["content", "events"],
     queryFn: contentApi.getEvents,
+    enabled: shouldFetch,
   });
 
-  const nextEvent = events.length > 0 ? events[0] : null;
+  const nextEvent: EventItem | null =
+    event !== undefined ? event : events.length > 0 ? events[0] : null;
+
   const [target, setTarget] = useState(0);
+  const [isOngoing, setIsOngoing] = useState(false);
 
   useEffect(() => {
-    if (nextEvent?.from_date) {
-      const parsed = Date.parse(nextEvent.from_date);
-      if (!isNaN(parsed) && parsed > Date.now()) {
-        setTarget(parsed);
-        return;
-      }
+    if (!nextEvent) {
+      setTarget(0);
+      setIsOngoing(false);
+      return;
     }
-    // Auspicious upcoming utsav countdown (~11 days out)
-    setTarget(Date.now() + 11 * 86400000 + 23 * 3600000 + 54 * 60000);
+
+    const nowMs = Date.now();
+    const startMs = nextEvent.start_datetime
+      ? Date.parse(nextEvent.start_datetime)
+      : nextEvent.from_date
+      ? Date.parse(`${nextEvent.from_date}T00:00:00+05:30`)
+      : NaN;
+    const endMs = nextEvent.end_datetime
+      ? Date.parse(nextEvent.end_datetime)
+      : NaN;
+
+    if (!isNaN(startMs) && startMs > nowMs) {
+      setTarget(startMs);
+      setIsOngoing(false);
+    } else if (!isNaN(endMs) && endMs > nowMs) {
+      setTarget(endMs);
+      setIsOngoing(true);
+    } else if (!isNaN(startMs)) {
+      setTarget(startMs);
+      setIsOngoing(true);
+    } else {
+      setTarget(0);
+      setIsOngoing(false);
+    }
   }, [nextEvent]);
 
   const t = useCountdown(target);
+
+  if (!nextEvent) {
+    return null;
+  }
+
+  const dateLabel =
+    nextEvent.from_date && nextEvent.to_date && nextEvent.from_date !== nextEvent.to_date
+      ? `${nextEvent.from_date} – ${nextEvent.to_date}`
+      : nextEvent.date || nextEvent.from_date || "";
 
   const units: [string, number][] = [
     ["Days", t.days],
@@ -70,13 +111,13 @@ export function UtsavBanner() {
   ];
 
   return (
-    <section id="utsav" className="relative py-16 md:py-24">
-      <div className="container-temple max-w-6xl mx-auto px-4 sm:px-6">
+    <section id="utsav" className="relative py-4 md:py-6">
+      <div className="container-temple max-w-6xl mx-auto">
         <Reveal>
           <div className="relative overflow-hidden rounded-[32px] shadow-[0_40px_100px_-40px_rgba(80,30,0,0.55)]">
             <img
-              src={getMediaUrl(nextEvent?.image) || IMG.festival}
-              alt="Thousands of oil lamps lit across the temple courtyard"
+              src={getMediaUrl(nextEvent.image) || IMG.festival}
+              alt={nextEvent.title || nextEvent.name || "Upcoming Temple Utsav"}
               loading="lazy"
               className="absolute inset-0 size-full object-cover"
             />
@@ -84,48 +125,77 @@ export function UtsavBanner() {
               className="absolute inset-0"
               style={{
                 background:
-                  "linear-gradient(100deg, rgba(28,10,6,0.92) 0%, rgba(40,14,8,0.75) 45%, rgba(60,22,10,0.35) 100%)",
+                  "linear-gradient(100deg, rgba(28,10,6,0.94) 0%, rgba(40,14,8,0.8) 48%, rgba(60,22,10,0.4) 100%)",
               }}
             />
-            <div className="relative px-7 py-14 md:px-16 md:py-20 max-w-2xl">
-              <p className="text-[11px] uppercase tracking-[0.42em] text-white/70">
-                Upcoming Utsav
-              </p>
-              <h2 className="font-serif mt-5 text-[clamp(2.5rem,6vw,4.5rem)] leading-[0.98] text-white">
-                {nextEvent?.title || nextEvent?.name || (
-                  <>Diwali <em className="not-italic text-gradient-gold italic">Deep Utsav</em></>
+            <div className="relative px-7 py-12 md:px-14 md:py-16 max-w-2xl">
+              <div className="flex flex-wrap items-center gap-2.5">
+                <p className="text-[11px] uppercase tracking-[0.35em] text-amber-300 font-bold">
+                  {isOngoing ? "Ongoing Sacred Utsav" : "Next Upcoming Utsav"}
+                </p>
+                {nextEvent.tag && (
+                  <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-[var(--gold)] text-stone-950">
+                    {nextEvent.tag}
+                  </span>
                 )}
-              </h2>
-              <p className="mt-5 max-w-md text-white/75 leading-relaxed line-clamp-3">
-                {nextEvent?.description ||
-                  "Witness the sacred festive periods and illuminated evening lamps in honor of Goddess Ambabai Mahalaxmi."}
-              </p>
-
-              <div className="mt-9 flex flex-wrap gap-3">
-                {units.map(([label, value]) => (
-                  <div
-                    key={label}
-                    className="w-[92px] rounded-2xl border border-white/15 bg-white/10 px-3 py-4 text-center backdrop-blur-md"
-                  >
-                    <div
-                      suppressHydrationWarning
-                      className="font-serif text-3xl text-[var(--gold)]"
-                    >
-                      {String(value).padStart(2, "0")}
-                    </div>
-                    <div className="mt-1 text-[9px] uppercase tracking-[0.25em] text-white/65">
-                      {label}
-                    </div>
-                  </div>
-                ))}
               </div>
 
-              <Link
-                href="/festivals"
-                className="mt-10 inline-flex items-center gap-2 rounded-full bg-card px-7 py-3.5 text-sm font-medium text-[var(--maroon)] transition-transform duration-300 hover:-translate-y-0.5"
-              >
-                Explore Festival Details <HiArrowRight />
-              </Link>
+              <h2 className="font-serif mt-4 text-[clamp(2rem,5vw,3.75rem)] leading-[1.05] text-white">
+                {nextEvent.title || nextEvent.name}
+              </h2>
+
+              {(dateLabel || nextEvent.time) && (
+                <div className="mt-4 flex flex-wrap items-center gap-2.5 text-xs font-semibold text-amber-200">
+                  {dateLabel && (
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 border border-white/15 px-3 py-1 backdrop-blur-xs">
+                      <Calendar className="size-3.5 text-[var(--gold)]" />
+                      <span>{dateLabel}</span>
+                    </span>
+                  )}
+                  {nextEvent.time && (
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 border border-white/15 px-3 py-1 backdrop-blur-xs">
+                      <Clock className="size-3.5 text-[var(--gold)]" />
+                      <span>{nextEvent.time}</span>
+                    </span>
+                  )}
+                </div>
+              )}
+
+              {(nextEvent.description || nextEvent.note) && (
+                <p className="mt-4 max-w-lg text-sm text-white/80 leading-relaxed line-clamp-3">
+                  {nextEvent.description || nextEvent.note}
+                </p>
+              )}
+
+              {target > 0 && (
+                <div className="mt-8 flex flex-wrap gap-3">
+                  {units.map(([label, value]) => (
+                    <div
+                      key={label}
+                      className="w-[86px] sm:w-[92px] rounded-2xl border border-white/15 bg-white/10 px-3 py-3.5 text-center backdrop-blur-md"
+                    >
+                      <div
+                        suppressHydrationWarning
+                        className="font-serif text-2xl sm:text-3xl text-[var(--gold)]"
+                      >
+                        {String(value).padStart(2, "0")}
+                      </div>
+                      <div className="mt-1 text-[9px] uppercase tracking-[0.25em] text-white/70">
+                        {label}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {!hideExploreLink && (
+                <Link
+                  href="/festivals"
+                  className="mt-8 inline-flex items-center gap-2 rounded-full bg-card px-7 py-3.5 text-sm font-medium text-[var(--maroon)] transition-transform duration-300 hover:-translate-y-0.5"
+                >
+                  Explore Festival Details <HiArrowRight />
+                </Link>
+              )}
             </div>
           </div>
         </Reveal>

@@ -1,7 +1,6 @@
 import { FestivalsClient } from "@/src/components/temple/FestivalsClient";
-import { getServerContent } from "@/src/lib/server-content";
 import { JsonLd } from "@/src/components/JsonLd";
-import { SITE_URL, TEMPLE_ADDRESS } from "@/src/lib/seo";
+import { TEMPLE_ADDRESS } from "@/src/lib/seo";
 import { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -10,9 +9,7 @@ export const metadata: Metadata = {
     "Explore the major festivals celebrated at Shree Karveer Niwasini Ambabai Mahalaxmi Kolhapur, including Kirnotsav, Navratri, Rathotsav, and Deepotsav.",
 };
 
-export default async function FestivalsPage() {
-  const { events } = await getServerContent();
-  
+export default function FestivalsPage() {
   const eventSchemas = [
     {
       "@context": "https://schema.org",
@@ -49,7 +46,7 @@ export default async function FestivalsPage() {
   return (
     <>
       <JsonLd data={eventSchemas} />
-      <FestivalsClient initialEvents={events} />
+      <FestivalsClient />
     </>
   );
 }

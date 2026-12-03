@@ -374,6 +374,9 @@ export interface EventItem {
   deity?: string;
   note?: string;
   highlights?: string[];
+  is_expired?: boolean;
+  start_datetime?: string | null;
+  end_datetime?: string | null;
 }
 
 export const contentApi = {
@@ -463,6 +466,7 @@ export const adminContentApi = {
     };
   },
 
+  getEvents: () => apiFetch<EventItem[]>('/admin/content/events'),
   createEvent: (data: any) => apiFetch<any>('/admin/content/events', { method: 'POST', body: data }),
   updateEvent: (id: string | number, data: any) => apiFetch<any>(`/admin/content/events/${id}`, { method: 'PUT', body: data }),
   deleteEvent: (id: string | number) => apiFetch<any>(`/admin/content/events/${id}`, { method: 'DELETE' }),
