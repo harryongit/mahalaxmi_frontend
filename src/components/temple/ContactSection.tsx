@@ -18,20 +18,11 @@ import {
 import { FaInstagram, FaFacebookF } from "react-icons/fa6";
 import { enquiryService } from "@/src/services/enquiryService";
 
-const SUBJECT_OPTIONS = [
-  "General Darshan Enquiry",
-  "Online Puja & Gotra Seva",
-  "Kirnotsav Festival Timings",
-  "Annadan & Seva Donation",
-  "Prasadam Courier Tracking",
-  "Other Temple Query",
-];
-
 export function ContactSection() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
-  const [subject, setSubject] = useState(SUBJECT_OPTIONS[0]);
+  const [subject, setSubject] = useState("");
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -50,6 +41,10 @@ export function ContactSection() {
     }
     if (!email.trim() || !email.includes("@")) {
       setError("Please enter a valid email address.");
+      return;
+    }
+    if (!subject.trim()) {
+      setError("Please enter a subject for your enquiry.");
       return;
     }
     if (!message.trim()) {
@@ -79,7 +74,7 @@ export function ContactSection() {
       setName("");
       setEmail("");
       setPhone("");
-      setSubject(SUBJECT_OPTIONS[0]);
+      setSubject("");
       setMessage("");
     } catch (err: any) {
       console.error("Enquiry submission error:", err);
@@ -332,17 +327,14 @@ export function ContactSection() {
                       <label className="block text-[11px] uppercase tracking-wider font-bold text-stone-500 mb-1.5">
                         Topic / Subject <span className="text-rose-500">*</span>
                       </label>
-                      <select
+                      <input
+                        type="text"
+                        required
                         value={subject}
                         onChange={(e) => setSubject(e.target.value)}
-                        className="w-full rounded-2xl border border-stone-200/90 bg-stone-50/60 focus:bg-white px-4 py-2.5 text-xs text-stone-800 font-semibold focus:outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-500/10 transition-all cursor-pointer"
-                      >
-                        {SUBJECT_OPTIONS.map((opt) => (
-                          <option key={opt} value={opt}>
-                            {opt}
-                          </option>
-                        ))}
-                      </select>
+                        placeholder="e.g. Lakshmi Puja Booking or Darshan Enquiry"
+                        className="w-full rounded-2xl border border-stone-200/90 bg-stone-50/60 focus:bg-white px-4 py-2.5 text-xs text-stone-800 placeholder:text-stone-400 focus:outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-500/10 transition-all"
+                      />
                     </div>
                   </div>
 
