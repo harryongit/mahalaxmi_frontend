@@ -17,7 +17,6 @@ import {
   Coins,
   Users,
   ShieldCheck,
-  TrendingUp,
   X,
   Printer,
   Calendar,
@@ -136,7 +135,6 @@ export default function DonationsAdminPage() {
   const totalAmount = useMemo(() => s.donations.reduce((sum, d) => sum + (d.amount || 0), 0), [s.donations]);
   const totalDonors = s.donations.length;
   const razorpayVerifiedCount = useMemo(() => s.donations.filter((d) => d.payment_id && d.payment_id.startsWith("pay_")).length, [s.donations]);
-  const avgDonation = totalDonors > 0 ? Math.round(totalAmount / totalDonors) : 0;
 
   // Unique purposes for filter
   const uniquePurposes = useMemo(() => {
@@ -219,7 +217,7 @@ export default function DonationsAdminPage() {
       />
 
       {/* Overview Stat Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
         <Card className="p-5">
           <div className="flex items-center justify-between">
             <span className="text-[11px] uppercase tracking-wider font-bold text-stone-400">Total Danam</span>
@@ -257,19 +255,6 @@ export default function DonationsAdminPage() {
             {razorpayVerifiedCount}
           </div>
           <p className="mt-1 text-[11px] text-stone-500 font-medium">Verified gateway payments</p>
-        </Card>
-
-        <Card className="p-5">
-          <div className="flex items-center justify-between">
-            <span className="text-[11px] uppercase tracking-wider font-bold text-stone-400">Avg. Danam</span>
-            <div className="size-8 rounded-full bg-purple-50 border border-purple-200 flex items-center justify-center text-purple-700">
-              <TrendingUp className="size-4" />
-            </div>
-          </div>
-          <div className="mt-2 text-2xl sm:text-3xl font-serif font-bold text-stone-800">
-            ₹{avgDonation.toLocaleString("en-IN")}
-          </div>
-          <p className="mt-1 text-[11px] text-stone-500 font-medium">Per sacred offering</p>
         </Card>
       </div>
 
