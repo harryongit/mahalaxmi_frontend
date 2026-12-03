@@ -695,3 +695,37 @@ export const adminWhatsAppApi = {
   getOverview: () => apiFetch<WhatsAppOverviewResponse>('/admin/whatsapp/overview'),
 };
 
+export interface AdminNotificationItem {
+  key: string;
+  category: 'booking' | 'testimonial' | 'enquiry' | 'donation' | 'whatsapp' | string;
+  title: string;
+  message: string;
+  href: string;
+  severity: 'info' | 'success' | 'warning' | 'error' | string;
+  timestamp_label: string;
+  is_read: boolean;
+  action_required: boolean;
+}
+
+export interface AdminNotificationsResponse {
+  unread_count: number;
+  total_count: number;
+  pending_testimonials: number;
+  open_enquiries: number;
+  whatsapp_failures: number;
+  items: AdminNotificationItem[];
+}
+
+export const adminNotificationsApi = {
+  getAll: () => apiFetch<AdminNotificationsResponse>('/admin/notifications'),
+  markRead: (keys: string[]) =>
+    apiFetch<AdminNotificationsResponse>('/admin/notifications/read', {
+      method: 'POST',
+      body: { keys },
+    }),
+  markAllRead: () =>
+    apiFetch<AdminNotificationsResponse>('/admin/notifications/read-all', {
+      method: 'POST',
+    }),
+};
+

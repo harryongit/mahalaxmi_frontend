@@ -12,7 +12,6 @@ import {
   HiOutlineChatAlt2,
   HiOutlineMail,
   HiOutlineUserGroup,
-  HiOutlineBell,
   HiOutlineExternalLink,
   HiOutlineLogout,
   HiOutlineChartBar,
@@ -23,6 +22,7 @@ import { MessageCircle } from "lucide-react";
 import { AdminProvider, useAdmin } from "./admin-context";
 import { clearAdminSession } from "@/src/lib/storage";
 import { AdminSessionModal } from "./AdminSessionModal";
+import { AdminNotificationBell } from "./AdminNotificationBell";
 
 const TABS = [
   { href: "/admin", label: "Overview", icon: HiOutlineChartPie },
@@ -147,9 +147,7 @@ function AdminSidebarContent({
 }
 
 function AdminHeader({ onOpenMobile }: { onOpenMobile: () => void }) {
-  const { s } = useAdmin();
   const router = useRouter();
-  const unreadCount = s.messages.filter((m) => !m.read).length;
 
   const handleLogout = () => {
     clearAdminSession();
@@ -182,16 +180,7 @@ function AdminHeader({ onOpenMobile }: { onOpenMobile: () => void }) {
 
       {/* Right: Notifications & Logout */}
       <div className="flex items-center gap-2 sm:gap-3 shrink-0">
-        <Link
-          href="/admin/messages"
-          className="relative grid size-9 sm:size-10 place-items-center rounded-full bg-white border border-stone-200 text-stone-600 hover:text-[#380D12] hover:border-amber-400 shadow-xs transition-all"
-          title="Devotee Enquiries"
-        >
-          <HiOutlineBell className="text-base sm:text-lg" />
-          {unreadCount > 0 && (
-            <span className="absolute top-1 right-1 sm:top-1.5 sm:right-1.5 size-2 sm:size-2.5 rounded-full bg-rose-500 ring-2 ring-white" />
-          )}
-        </Link>
+        <AdminNotificationBell />
 
         {/* Logout Button */}
         <button
