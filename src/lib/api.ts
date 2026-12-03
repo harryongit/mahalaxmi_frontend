@@ -437,10 +437,10 @@ export const enquiryApi = {
 
 export const ALLOWED_IMAGE_EXTENSIONS = ["jpg", "jpeg", "png", "webp"];
 export const ALLOWED_IMAGE_MIME_TYPES = ["image/jpeg", "image/png", "image/webp"];
-export const MAX_IMAGE_UPLOAD_MB = 1;
+export const MAX_IMAGE_UPLOAD_MB = 3;
 export const MAX_IMAGE_UPLOAD_BYTES = MAX_IMAGE_UPLOAD_MB * 1024 * 1024;
 export const IMAGE_UPLOAD_HINT =
-  "Allowed formats: JPG, JPEG, PNG, WEBP · Max size: 1 MB per image";
+  "Allowed formats: JPG, JPEG, PNG, WEBP · Max size: 3 MB per image";
 
 function validateImageFile(file: File): void {
   const ext = (file.name.split(".").pop() || "").toLowerCase();
