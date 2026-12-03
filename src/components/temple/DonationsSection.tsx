@@ -19,7 +19,6 @@ import {
   RefreshCw,
   Landmark,
   Phone,
-  Mail,
   X,
   Download,
   FileText,
@@ -67,7 +66,6 @@ export function DonationsSection({ isStandalonePage = false }: { isStandalonePag
   const [name, setName] = useState("");
   const [isAnonymous, setIsAnonymous] = useState(false);
   const [phone, setPhone] = useState("");
-  const [email, setEmail] = useState("");
   const [gotra, setGotra] = useState("");
 
   const [loading, setLoading] = useState(false);
@@ -177,7 +175,6 @@ export function DonationsSection({ isStandalonePage = false }: { isStandalonePag
             amount: finalAmount,
             purpose: selectedCause.title,
             payment_id: paymentId,
-            email: email.trim() || undefined,
             phone: phone.trim() || undefined,
             date: new Date().toISOString().slice(0, 10),
           };
@@ -239,7 +236,6 @@ export function DonationsSection({ isStandalonePage = false }: { isStandalonePag
         prefill: {
           name: donorDisplayName,
           contact: phone || undefined,
-          email: email || undefined,
         },
         theme: {
           color: "#380D12",
@@ -464,7 +460,7 @@ export function DonationsSection({ isStandalonePage = false }: { isStandalonePag
                     </label>
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
                     <div>
                       <label className="block text-[10px] uppercase tracking-wider font-bold text-stone-400 mb-1">
                         Devotee Full Name
@@ -488,19 +484,6 @@ export function DonationsSection({ isStandalonePage = false }: { isStandalonePag
                         placeholder="e.g. +91 98765 43210"
                         value={phone}
                         onChange={(e) => setPhone(e.target.value)}
-                        className="w-full rounded-2xl border border-stone-200/90 bg-stone-50/60 focus:bg-white px-4 py-2.5 text-xs text-stone-800 placeholder:text-stone-400 focus:outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-500/10 transition-all font-sans"
-                      />
-                    </div>
-
-                    <div>
-                      <label className="block text-[10px] uppercase tracking-wider font-bold text-stone-400 mb-1">
-                        Email (For 80G Tax Receipt)
-                      </label>
-                      <input
-                        type="email"
-                        placeholder="e.g. devotee@example.com"
-                        value={email}
-                        onChange={(e) => setEmail(e.target.value)}
                         className="w-full rounded-2xl border border-stone-200/90 bg-stone-50/60 focus:bg-white px-4 py-2.5 text-xs text-stone-800 placeholder:text-stone-400 focus:outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-500/10 transition-all font-sans"
                       />
                     </div>

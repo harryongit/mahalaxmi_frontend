@@ -346,7 +346,6 @@ export interface DonationItem {
   purpose: string | null;
   date: string | null;
   payment_id: string | null;
-  email: string | null;
   phone: string | null;
 }
 

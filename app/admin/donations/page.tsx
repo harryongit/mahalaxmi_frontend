@@ -25,7 +25,6 @@ import {
   Printer,
   Calendar,
   Phone,
-  Mail,
   Heart,
   Landmark,
   MessageSquare,
@@ -75,7 +74,6 @@ export default function DonationsAdminPage() {
     purpose: "Maha Annadanam",
     date: new Date().toISOString().slice(0, 10),
     payment_id: "",
-    email: "",
     phone: "",
   });
 
@@ -94,7 +92,6 @@ export default function DonationsAdminPage() {
             purpose: d.purpose || "General Seva",
             date: d.date || new Date().toISOString().slice(0, 10),
             payment_id: d.payment_id || null,
-            email: d.email || null,
             phone: d.phone || null,
           })),
         }));
@@ -150,7 +147,6 @@ export default function DonationsAdminPage() {
       purpose: d.purpose || "Maha Annadanam",
       date: d.date || new Date().toISOString().slice(0, 10),
       payment_id: d.payment_id || "",
-      email: d.email || "",
       phone: d.phone || "",
     });
     setIsAddModalOpen(true);
@@ -165,7 +161,6 @@ export default function DonationsAdminPage() {
       purpose: "Maha Annadanam",
       date: new Date().toISOString().slice(0, 10),
       payment_id: `CASH-${Math.random().toString(36).slice(2, 8).toUpperCase()}`,
-      email: "",
       phone: "",
     });
     setIsAddModalOpen(true);
@@ -189,7 +184,6 @@ export default function DonationsAdminPage() {
           purpose: formData.purpose,
           date: formData.date,
           payment_id: formData.payment_id.trim() || undefined,
-          email: formData.email.trim() || undefined,
           phone: formData.phone.trim() || undefined,
         };
 
@@ -215,7 +209,6 @@ export default function DonationsAdminPage() {
           purpose: formData.purpose,
           date: formData.date,
           payment_id: formData.payment_id.trim() || undefined,
-          email: formData.email.trim() || undefined,
           phone: formData.phone.trim() || undefined,
         };
 
@@ -249,7 +242,7 @@ export default function DonationsAdminPage() {
       return;
     }
 
-    const headers = ["ID", "Devotee Name", "Amount (INR)", "Purpose", "Date", "Payment ID", "Phone", "Email"];
+    const headers = ["ID", "Devotee Name", "Amount (INR)", "Purpose", "Date", "Payment ID", "Phone"];
     const rows = s.donations.map((d) => [
       d.id,
       `"${(d.name || "").replace(/"/g, '""')}"`,
@@ -258,7 +251,6 @@ export default function DonationsAdminPage() {
       d.date || "",
       `"${(d.payment_id || "").replace(/"/g, '""')}"`,
       `"${(d.phone || "").replace(/"/g, '""')}"`,
-      `"${(d.email || "").replace(/"/g, '""')}"`,
     ]);
 
     const csvContent = "data:text/csv;charset=utf-8," + [headers.join(","), ...rows.map((r) => r.join(","))].join("\n");
@@ -302,8 +294,7 @@ export default function DonationsAdminPage() {
           const matchPurpose = (d.purpose || "").toLowerCase().includes(q);
           const matchPayment = (d.payment_id || "").toLowerCase().includes(q);
           const matchPhone = (d.phone || "").toLowerCase().includes(q);
-          const matchEmail = (d.email || "").toLowerCase().includes(q);
-          if (!matchName && !matchPurpose && !matchPayment && !matchPhone && !matchEmail) {
+          if (!matchName && !matchPurpose && !matchPayment && !matchPhone) {
             return false;
           }
         }
@@ -429,7 +420,7 @@ export default function DonationsAdminPage() {
             <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 size-4 text-stone-400" />
             <input
               type="text"
-              placeholder="Search by devotee name, phone, email, purpose, or payment ID..."
+              placeholder="Search by devotee name, phone, purpose, or payment ID..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-stone-200 bg-stone-50/70 text-xs text-stone-800 placeholder:text-stone-400 focus:bg-white focus:border-amber-500 focus:outline-none transition-all"
@@ -541,14 +532,9 @@ export default function DonationsAdminPage() {
                           <Phone className="size-3 text-stone-400" />
                           <span>{d.phone}</span>
                         </div>
-                      ) : null}
-                      {d.email ? (
-                        <div className="flex items-center gap-1 text-[11px] text-stone-500 truncate max-w-[140px]">
-                          <Mail className="size-3 text-stone-400 shrink-0" />
-                          <span className="truncate">{d.email}</span>
-                        </div>
-                      ) : null}
-                      {!d.phone && !d.email && <span className="text-[11px] text-stone-400 italic">Not provided</span>}
+                      ) : (
+                        <span className="text-[11px] text-stone-400 italic">Not provided</span>
+                      )}
                     </td>
 
                     {/* Date */}
@@ -726,28 +712,15 @@ export default function DonationsAdminPage() {
                 </select>
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-bold text-stone-600 mb-1">Mobile (WhatsApp)</label>
-                  <input
-                    type="tel"
-                    placeholder="+91 98765 43210"
-                    value={formData.phone}
-                    onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 bg-stone-50 text-xs text-stone-800 font-medium focus:bg-white focus:border-amber-500 focus:outline-none"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-bold text-stone-600 mb-1">Email (For 80G)</label>
-                  <input
-                    type="email"
-                    placeholder="devotee@example.com"
-                    value={formData.email}
-                    onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 bg-stone-50 text-xs text-stone-800 font-medium focus:bg-white focus:border-amber-500 focus:outline-none"
-                  />
-                </div>
+              <div>
+                <label className="block text-xs font-bold text-stone-600 mb-1">Mobile (WhatsApp)</label>
+                <input
+                  type="tel"
+                  placeholder="+91 98765 43210"
+                  value={formData.phone}
+                  onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 bg-stone-50 text-xs text-stone-800 font-medium focus:bg-white focus:border-amber-500 focus:outline-none"
+                />
               </div>
 
               <div>
@@ -842,13 +815,6 @@ export default function DonationsAdminPage() {
                 <div className="flex justify-between">
                   <span className="text-stone-500">Contact Mobile:</span>
                   <span className="font-medium text-stone-800">{receiptDonation.phone}</span>
-                </div>
-              )}
-
-              {receiptDonation.email && (
-                <div className="flex justify-between">
-                  <span className="text-stone-500">Email:</span>
-                  <span className="font-medium text-stone-800">{receiptDonation.email}</span>
                 </div>
               )}
             </div>
