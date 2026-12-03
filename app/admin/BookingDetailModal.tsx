@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import {
   X,
   Copy,
@@ -15,7 +15,10 @@ import {
   CreditCard,
   Users,
   Heart,
+  ExternalLink,
+  RefreshCw,
 } from "lucide-react";
+import { adminCalendarApi } from "@/src/lib/api";
 import { toast } from "sonner";
 import type { SevaBooking } from "./admin-context";
 
@@ -75,6 +78,8 @@ export function BookingDetailModal({
   onClose,
   onUpdateStatus,
 }: BookingDetailModalProps) {
+  const [syncingCal, setSyncingCal] = useState(false);
+
   if (!booking) return null;
 
   const cleanMobile = (booking.mobile || "").replace(/\D/g, "").slice(-10);
@@ -326,6 +331,55 @@ export function BookingDetailModal({
                 <span className="font-bold text-emerald-400">{booking.paymentStatus || "—"}</span>
               </div>
             </div>
+          </div>
+
+          {/* 5. Google Calendar Sync Status */}
+          <div className="p-4 rounded-2xl bg-amber-50/60 border border-amber-200 flex flex-wrap items-center justify-between gap-3">
+            <div className="space-y-0.5">
+              <div className="flex items-center gap-2 text-amber-950 font-bold text-[11px] uppercase tracking-wider">
+                <Calendar className="size-3.5 text-amber-800" />
+                <span>Google Calendar Event Sync</span>
+              </div>
+              <p className="text-xs text-stone-600">
+                {booking.calendar_sync_status === "synced"
+                  ? "Scheduled automatically on connected Google Calendar."
+                  : booking.calendar_sync_status === "failed"
+                  ? booking.calendar_sync_error || "Google Calendar sync failed."
+                  : "Not synced to Google Calendar yet."}
+              </p>
+            </div>
+
+            {booking.calendar_sync_status === "synced" && booking.google_event_link ? (
+              <a
+                href={booking.google_event_link}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs inline-flex items-center gap-1.5 shadow-xs transition-colors"
+              >
+                <span>Open in Google Calendar</span>
+                <ExternalLink className="size-3.5" />
+              </a>
+            ) : (
+              <button
+                type="button"
+                disabled={syncingCal}
+                onClick={async () => {
+                  setSyncingCal(true);
+                  try {
+                    await adminCalendarApi.syncBooking(booking.bookingRef);
+                    toast.success(`Synced ${booking.bookingRef} to Google Calendar!`);
+                  } catch (err: any) {
+                    toast.error(err?.message || "Failed syncing booking to Google Calendar.");
+                  } finally {
+                    setSyncingCal(false);
+                  }
+                }}
+                className="px-3.5 py-2 rounded-xl bg-[#380D12] hover:bg-[#4D1624] text-amber-200 font-bold text-xs inline-flex items-center gap-1.5 shadow-xs transition-colors disabled:opacity-60 cursor-pointer"
+              >
+                <RefreshCw className={`size-3.5 ${syncingCal ? "animate-spin" : ""}`} />
+                <span>{syncingCal ? "Syncing..." : "Sync Now"}</span>
+              </button>
+            )}
           </div>
         </div>
 

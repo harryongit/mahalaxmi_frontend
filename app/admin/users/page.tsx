@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useAdmin, SevaBooking, DevoteeUser } from "../admin-context";
 import { Head, Card, upd } from "../admin-ui";
@@ -23,6 +23,9 @@ import {
   Receipt,
   Check,
   Filter,
+  Calendar,
+  Table2,
+  CheckCircle2,
 } from "lucide-react";
 import { adminBookingApi, adminUserApi } from "@/src/lib/api";
 import { toast } from "sonner";
@@ -31,14 +34,36 @@ import {
   BookingStatusBadge,
   formatBookingDate,
 } from "../BookingDetailModal";
+import { BookingCalendarView } from "../BookingCalendarView";
 
 export default function AdminUsersPage() {
   const { s, setS } = useAdmin();
   const [activeTab, setActiveTab] = useState<"bookings" | "users">("users");
+  const [bookingView, setBookingView] = useState<"table" | "calendar">("table");
   const [search, setSearch] = useState("");
   const [filterStatus, setFilterStatus] = useState<string>("All");
   const [filterDevotee, setFilterDevotee] = useState<string>("All");
   const [selectedBooking, setSelectedBooking] = useState<SevaBooking | null>(null);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const params = new URLSearchParams(window.location.search);
+    const tab = params.get("tab");
+    const view = params.get("view");
+    const gcal = params.get("gcal");
+    const reason = params.get("reason");
+
+    if (tab === "bookings") setActiveTab("bookings");
+    if (view === "calendar") {
+      setActiveTab("bookings");
+      setBookingView("calendar");
+    }
+    if (gcal === "connected") {
+      toast.success("Google Calendar connected and bookings synced!");
+    } else if (gcal === "error") {
+      toast.error(reason ? `Google Calendar connection error: ${reason}` : "Google Calendar authorization failed.");
+    }
+  }, []);
 
   // Live real-time devotees fetch from database (refetches every 5s)
   const {
@@ -343,113 +368,160 @@ export default function AdminUsersPage() {
                 </select>
               </div>
 
-
+              {/* Table View vs Date Calendar View Switcher */}
+              <div className="inline-flex rounded-xl border border-stone-200 bg-white p-0.5 shadow-2xs">
+                <button
+                  type="button"
+                  onClick={() => setBookingView("table")}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer ${
+                    bookingView === "table"
+                      ? "bg-[#3C0F1A] text-amber-200"
+                      : "text-stone-600 hover:text-stone-900"
+                  }`}
+                >
+                  <Table2 className="size-3.5" />
+                  <span>Table View</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setBookingView("calendar")}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer ${
+                    bookingView === "calendar"
+                      ? "bg-[#3C0F1A] text-amber-200"
+                      : "text-stone-600 hover:text-stone-900"
+                  }`}
+                >
+                  <Calendar className="size-3.5" />
+                  <span>Calendar View</span>
+                </button>
+              </div>
             </div>
           </div>
 
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs min-w-[780px] border-collapse">
-              <thead>
-                <tr className="border-b border-stone-200 text-[10px] uppercase tracking-wider text-stone-500 font-bold bg-stone-50/90">
-                  <th className="py-3.5 pl-6 pr-3 whitespace-nowrap">Ref ID</th>
-                  <th className="py-3.5 px-3 whitespace-nowrap">Devotee</th>
-                  <th className="py-3.5 px-3 whitespace-nowrap">Puja / Seva</th>
-                  <th className="py-3.5 px-3 whitespace-nowrap">Slot Date</th>
-                  <th className="py-3.5 px-3 text-right whitespace-nowrap">Amount</th>
-                  <th className="py-3.5 px-3 text-center whitespace-nowrap">Status</th>
-                  <th className="py-3.5 pl-3 pr-6 text-right whitespace-nowrap">Actions</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-stone-100 bg-white">
-                {filteredBookings.length === 0 ? (
-                  <tr>
-                    <td colSpan={7} className="py-10 text-center text-stone-500 text-xs font-medium">
-                      No matching seva bookings found.
-                    </td>
-                  </tr>
-                ) : (
-                  filteredBookings.map((b) => {
-                    const cleanMob = (b.mobile || "").replace(/\D/g, "").slice(-10);
-                    return (
-                      <tr key={b.id} className="hover:bg-amber-50/40 transition-colors">
-                        <td className="py-3.5 pl-6 pr-3 whitespace-nowrap">
-                          <span className="font-mono text-[11px] font-bold text-amber-900 bg-amber-50 border border-amber-200/80 px-2 py-1 rounded-lg">
-                            {b.bookingRef}
-                          </span>
-                        </td>
-
-                        <td className="py-3.5 px-3 max-w-[190px]">
-                          <div className="font-bold text-stone-900 truncate">{b.userName || "Devotee"}</div>
-                          <div className="text-[11px] text-stone-500 font-mono truncate">
-                            {cleanMob ? `+91 ${cleanMob}` : b.mobile || "—"}
-                          </div>
-                        </td>
-
-                        <td className="py-3.5 px-3 max-w-[220px]">
-                          <div className="font-semibold text-[#3C0F1A] truncate" title={b.pujaTitle}>
-                            {b.pujaTitle || "Temple Seva"}
-                          </div>
-                        </td>
-
-                        <td className="py-3.5 px-3 text-stone-700 font-medium whitespace-nowrap">
-                          {formatBookingDate(b.pujaSlotDate)}
-                        </td>
-
-                        <td className="py-3.5 px-3 text-right font-serif font-bold text-sm text-amber-950 tabular-nums whitespace-nowrap">
-                          ₹{Number(b.amount || 0).toLocaleString("en-IN")}
-                        </td>
-
-                        <td className="py-3.5 px-3 text-center whitespace-nowrap">
-                          <BookingStatusBadge status={b.paymentStatus} />
-                        </td>
-
-                        <td className="py-3.5 pl-3 pr-6 text-right whitespace-nowrap">
-                          <div className="inline-flex items-center justify-end gap-1.5">
-                            {b.paymentStatus === "Pending Recitation" && (
-                              <button
-                                type="button"
-                                onClick={() => handleUpdateBookingStatus(b.id, b.bookingRef, "Paid & Confirmed")}
-                                className="px-2.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-amber-950 font-bold text-[11px] transition-colors cursor-pointer"
-                              >
-                                Confirm
-                              </button>
-                            )}
-                            {b.paymentStatus === "Paid & Confirmed" && (
-                              <button
-                                type="button"
-                                onClick={() => handleUpdateBookingStatus(b.id, b.bookingRef, "Completed")}
-                                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[11px] transition-colors cursor-pointer"
-                              >
-                                <Check className="size-3" />
-                                <span>Complete</span>
-                              </button>
-                            )}
-                            <button
-                              type="button"
-                              onClick={() => setSelectedBooking(b)}
-                              className="p-2 rounded-lg border border-stone-200 bg-white hover:bg-stone-50 text-stone-600 hover:text-[#380D12] transition-colors cursor-pointer"
-                              title="View Full Booking Details"
-                              aria-label="View Full Booking Details"
-                            >
-                              <HiOutlineEye className="size-4" />
-                            </button>
-                          </div>
+          {bookingView === "calendar" ? (
+            <div className="p-4 sm:p-6 bg-stone-50/40">
+              <BookingCalendarView
+                bookings={filteredBookings}
+                onSelectBooking={(booking) => setSelectedBooking(booking)}
+                onUpdateStatus={handleUpdateBookingStatus}
+                onRefreshBookings={() => {
+                  refetchLiveBookings();
+                }}
+              />
+            </div>
+          ) : (
+            <>
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-xs min-w-[780px] border-collapse">
+                  <thead>
+                    <tr className="border-b border-stone-200 text-[10px] uppercase tracking-wider text-stone-500 font-bold bg-stone-50/90">
+                      <th className="py-3.5 pl-6 pr-3 whitespace-nowrap">Ref ID</th>
+                      <th className="py-3.5 px-3 whitespace-nowrap">Devotee</th>
+                      <th className="py-3.5 px-3 whitespace-nowrap">Puja / Seva</th>
+                      <th className="py-3.5 px-3 whitespace-nowrap">Slot Date</th>
+                      <th className="py-3.5 px-3 text-right whitespace-nowrap">Amount</th>
+                      <th className="py-3.5 px-3 text-center whitespace-nowrap">Status</th>
+                      <th className="py-3.5 pl-3 pr-6 text-right whitespace-nowrap">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-stone-100 bg-white">
+                    {filteredBookings.length === 0 ? (
+                      <tr>
+                        <td colSpan={7} className="py-10 text-center text-stone-500 text-xs font-medium">
+                          No matching seva bookings found.
                         </td>
                       </tr>
-                    );
-                  })
-                )}
-              </tbody>
-            </table>
-          </div>
+                    ) : (
+                      filteredBookings.map((b) => {
+                        const cleanMob = (b.mobile || "").replace(/\D/g, "").slice(-10);
+                        return (
+                          <tr key={b.id} className="hover:bg-amber-50/40 transition-colors">
+                            <td className="py-3.5 pl-6 pr-3 whitespace-nowrap">
+                              <span className="font-mono text-[11px] font-bold text-amber-900 bg-amber-50 border border-amber-200/80 px-2 py-1 rounded-lg">
+                                {b.bookingRef}
+                              </span>
+                            </td>
 
-          <div className="px-6 py-3 border-t border-stone-100 bg-stone-50/60 flex flex-wrap items-center justify-between gap-2 text-[11px] text-stone-500 font-medium">
-            <span>
-              Showing <strong className="text-stone-700">{filteredBookings.length}</strong> of{" "}
-              <strong className="text-stone-700">{allBookings.length}</strong> bookings
-            </span>
-            <span>Open View Details for Gotra, Sankalpa, Offerings &amp; Delivery Address</span>
-          </div>
+                            <td className="py-3.5 px-3 max-w-[190px]">
+                              <div className="font-bold text-stone-900 truncate">{b.userName || "Devotee"}</div>
+                              <div className="text-[11px] text-stone-500 font-mono truncate">
+                                {cleanMob ? `+91 ${cleanMob}` : b.mobile || "—"}
+                              </div>
+                            </td>
+
+                            <td className="py-3.5 px-3 max-w-[220px]">
+                              <div className="font-semibold text-[#3C0F1A] truncate" title={b.pujaTitle}>
+                                {b.pujaTitle || "Temple Seva"}
+                              </div>
+                              {b.calendar_sync_status === "synced" && (
+                                <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-emerald-700 mt-0.5">
+                                  <CheckCircle2 className="size-3" />
+                                  <span>Google Calendar Synced</span>
+                                </span>
+                              )}
+                            </td>
+
+                            <td className="py-3.5 px-3 text-stone-700 font-medium whitespace-nowrap">
+                              {formatBookingDate(b.pujaSlotDate)}
+                            </td>
+
+                            <td className="py-3.5 px-3 text-right font-serif font-bold text-sm text-amber-950 tabular-nums whitespace-nowrap">
+                              ₹{Number(b.amount || 0).toLocaleString("en-IN")}
+                            </td>
+
+                            <td className="py-3.5 px-3 text-center whitespace-nowrap">
+                              <BookingStatusBadge status={b.paymentStatus} />
+                            </td>
+
+                            <td className="py-3.5 pl-3 pr-6 text-right whitespace-nowrap">
+                              <div className="inline-flex items-center justify-end gap-1.5">
+                                {b.paymentStatus === "Pending Recitation" && (
+                                  <button
+                                    type="button"
+                                    onClick={() => handleUpdateBookingStatus(b.id, b.bookingRef, "Paid & Confirmed")}
+                                    className="px-2.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-amber-950 font-bold text-[11px] transition-colors cursor-pointer"
+                                  >
+                                    Confirm
+                                  </button>
+                                )}
+                                {b.paymentStatus === "Paid & Confirmed" && (
+                                  <button
+                                    type="button"
+                                    onClick={() => handleUpdateBookingStatus(b.id, b.bookingRef, "Completed")}
+                                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[11px] transition-colors cursor-pointer"
+                                  >
+                                    <Check className="size-3" />
+                                    <span>Complete</span>
+                                  </button>
+                                )}
+                                <button
+                                  type="button"
+                                  onClick={() => setSelectedBooking(b)}
+                                  className="p-2 rounded-lg border border-stone-200 bg-white hover:bg-stone-50 text-stone-600 hover:text-[#380D12] transition-colors cursor-pointer"
+                                  title="View Full Booking Details"
+                                  aria-label="View Full Booking Details"
+                                >
+                                  <HiOutlineEye className="size-4" />
+                                </button>
+                              </div>
+                            </td>
+                          </tr>
+                        );
+                      })
+                    )}
+                  </tbody>
+                </table>
+              </div>
+
+              <div className="px-6 py-3 border-t border-stone-100 bg-stone-50/60 flex flex-wrap items-center justify-between gap-2 text-[11px] text-stone-500 font-medium">
+                <span>
+                  Showing <strong className="text-stone-700">{filteredBookings.length}</strong> of{" "}
+                  <strong className="text-stone-700">{allBookings.length}</strong> bookings
+                </span>
+                <span>Open View Details for Gotra, Sankalpa, Offerings &amp; Delivery Address</span>
+              </div>
+            </>
+          )}
         </Card>
       )}
 
