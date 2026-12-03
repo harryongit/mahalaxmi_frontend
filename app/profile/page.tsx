@@ -12,6 +12,21 @@ import { formatDate } from "@/src/lib/utils";
 import { useAuth } from "@/src/context/AuthContext";
 import { toast } from "sonner";
 
+const GOTRA_OPTIONS = [
+  "Kashyapa",
+  "Atri",
+  "Bharadvaja",
+  "Bhrigu",
+  "Gautama",
+  "Jamadagni",
+  "Vasishta",
+  "Vishvamitra",
+  "Agastya",
+  "Angirasa",
+  "Parashara",
+  "Shandilya",
+];
+
 export default function ProfilePage() {
   const queryClient = useQueryClient();
   const { user: authUser, isLoggedIn, isLoading: authLoading, openLoginModal, updateUserLocal } = useAuth();
@@ -252,17 +267,7 @@ export default function ProfilePage() {
                       </div>
                     </div>
 
-                    <div>
-                      <span className="text-xs text-stone-500 font-semibold block">City &amp; Pincode</span>
-                      <div className="flex items-center gap-2 mt-0.5">
-                        <MapPin className="size-3.5 text-amber-800 shrink-0" />
-                        <span className="text-stone-800 font-semibold">
-                          {[activeDevotee?.city?.trim(), activeDevotee?.pin_code?.trim()]
-                            .filter(Boolean)
-                            .join(" - ") || "-"}
-                        </span>
-                      </div>
-                    </div>
+
                   </div>
                 </motion.div>
 
@@ -282,13 +287,21 @@ export default function ProfilePage() {
                     <div>
                       <span className="text-xs text-stone-500 font-semibold block">Gotra (Ancestral Lineage)</span>
                       {isEditing ? (
-                        <input
-                          type="text"
+                        <select
                           value={editForm.gotra}
                           onChange={(e) => setEditForm({ ...editForm, gotra: e.target.value })}
-                          placeholder="e.g. Kashyapa, Bharadwaja"
-                          className="mt-1 w-full p-2 border border-stone-300 rounded-lg text-stone-900 bg-white focus:outline-none focus:border-amber-500"
-                        />
+                          className="mt-1 w-full p-2.5 border border-stone-300 rounded-lg text-stone-900 bg-white focus:outline-none focus:border-amber-500 cursor-pointer"
+                        >
+                          <option value="">Select Gotra</option>
+                          {editForm.gotra && !GOTRA_OPTIONS.includes(editForm.gotra) && (
+                            <option value={editForm.gotra}>{editForm.gotra}</option>
+                          )}
+                          {GOTRA_OPTIONS.map((g) => (
+                            <option key={g} value={g}>
+                              {g === "Kashyapa" ? "Kashyapa (Default / Universal Gotra)" : g}
+                            </option>
+                          ))}
+                        </select>
                       ) : (
                         <span className="text-stone-800 font-semibold">
                           {activeDevotee?.gotra && activeDevotee.gotra.trim() ? activeDevotee.gotra : "-"}
@@ -483,10 +496,10 @@ export default function ProfilePage() {
                           <div className="text-[11px] text-stone-500 mt-1.5 flex items-center gap-2">
                             <span
                               className={`px-2.5 py-0.5 rounded-md font-bold ${booking.paymentStatus === "Completed"
-                                  ? "bg-emerald-100 text-emerald-800 border border-emerald-200"
-                                  : booking.paymentStatus === "Paid & Confirmed"
-                                    ? "bg-amber-100 text-amber-800 border border-amber-200"
-                                    : "bg-blue-100 text-blue-800 border border-blue-200"
+                                ? "bg-emerald-100 text-emerald-800 border border-emerald-200"
+                                : booking.paymentStatus === "Paid & Confirmed"
+                                  ? "bg-amber-100 text-amber-800 border border-amber-200"
+                                  : "bg-blue-100 text-blue-800 border border-blue-200"
                                 }`}
                             >
                               {booking.paymentStatus}
