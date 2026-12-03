@@ -724,7 +724,7 @@ export default function EventsAdminPage() {
             </div>
 
             {/* Modal Body */}
-            <div className="p-6 space-y-5 overflow-y-auto">
+            <div data-lenis-prevent className="p-6 space-y-5 overflow-y-auto overscroll-contain flex-1 min-h-0">
               {/* Banner Photo Showcase */}
               <div className="space-y-2.5">
                 <div className="relative aspect-[16/9] w-full rounded-2xl overflow-hidden border border-stone-200 bg-stone-100">
@@ -869,24 +869,29 @@ export default function EventsAdminPage() {
       {/* CREATE / EDIT FESTIVAL MODAL */}
       {isFormModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
-          <div className="w-full max-w-xl max-h-[92vh] overflow-y-auto rounded-3xl border border-amber-900/20 bg-white p-6 shadow-2xl">
-            <div className="flex items-center justify-between pb-4 border-b border-stone-200">
-              <div className="flex items-center gap-2">
-                <Sparkles className="size-4 text-amber-700" />
-                <h3 className="font-serif text-xl font-bold text-[#380D12]">
+          <div className="w-full max-w-xl max-h-[90vh] flex flex-col rounded-3xl border border-amber-900/20 bg-white shadow-2xl overflow-hidden">
+            {/* Pinned Modal Header */}
+            <div className="px-6 py-4 border-b border-stone-200 bg-stone-50/70 flex items-center justify-between shrink-0">
+              <div className="flex items-center gap-2.5">
+                <div className="size-8 rounded-xl bg-[#380D12] text-amber-300 flex items-center justify-center shrink-0">
+                  <Sparkles className="size-4" />
+                </div>
+                <h3 className="font-serif text-lg sm:text-xl font-bold text-[#380D12]">
                   {editingEvent ? "Update Festival" : "Create New Festival"}
                 </h3>
               </div>
               <button
                 type="button"
                 onClick={() => setIsFormModalOpen(false)}
-                className="p-1.5 rounded-full text-stone-400 hover:bg-stone-100 transition-colors cursor-pointer"
+                className="p-1.5 rounded-full text-stone-400 hover:bg-stone-200/70 hover:text-stone-700 transition-colors cursor-pointer"
               >
                 <X className="size-5" />
               </button>
             </div>
 
-            <form onSubmit={handleSave} className="mt-5 space-y-4">
+            <form onSubmit={handleSave} className="flex flex-col flex-1 min-h-0 overflow-hidden">
+              {/* Scrollable Form Fields */}
+              <div data-lenis-prevent className="flex-1 overflow-y-auto overscroll-contain p-6 space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div className="sm:col-span-2">
                   <label className="block text-xs font-bold text-stone-600 mb-1">
@@ -1030,7 +1035,7 @@ export default function EventsAdminPage() {
                 {formData.images.length === 0 ? (
                   <div className="rounded-xl border border-dashed border-rose-200 bg-rose-50/40 py-5 text-center text-xs text-rose-700">
                     <ImageIcon className="size-5 mx-auto mb-1 text-rose-400" />
-                    Please upload or add at least one festival image.
+                    Please upload at least one festival image.
                   </div>
                 ) : (
                   <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 pt-1">
@@ -1072,19 +1077,21 @@ export default function EventsAdminPage() {
                   </div>
                 )}
               </div>
+              </div>
 
-              <div className="pt-4 border-t border-stone-200 flex justify-end gap-2.5">
+              {/* Pinned Modal Footer */}
+              <div className="px-6 py-4 border-t border-stone-200 bg-stone-50/80 flex justify-end gap-2.5 shrink-0">
                 <button
                   type="button"
                   onClick={() => setIsFormModalOpen(false)}
-                  className="px-4 py-2 rounded-xl border border-stone-200 text-stone-600 hover:bg-stone-50 text-xs font-semibold cursor-pointer"
+                  className="px-4 py-2 rounded-xl border border-stone-200 bg-white text-stone-600 hover:bg-stone-100 text-xs font-semibold cursor-pointer transition-colors"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={saving || uploading}
-                  className="px-5 py-2 rounded-xl bg-[#380D12] text-amber-200 hover:bg-[#4A151C] hover:text-white text-xs font-bold shadow-md flex items-center gap-1.5 disabled:opacity-50 cursor-pointer"
+                  className="px-5 py-2 rounded-xl bg-[#380D12] text-amber-200 hover:bg-[#4A151C] hover:text-white text-xs font-bold shadow-md flex items-center gap-1.5 disabled:opacity-50 cursor-pointer transition-colors"
                 >
                   {saving && <Loader2 className="size-3.5 animate-spin" />}
                   <span>{editingEvent ? "Update Festival" : "Create Festival"}</span>
