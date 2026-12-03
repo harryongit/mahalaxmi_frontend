@@ -366,6 +366,18 @@ export function BookingDetailModal({
                 onClick={async () => {
                   setSyncingCal(true);
                   try {
+                    const status = await adminCalendarApi.getStatus(
+                      typeof window !== "undefined" ? `${window.location.origin}/admin/users` : undefined
+                    );
+                    if (!status?.connected) {
+                      toast.info("Google Calendar is not authorized yet. Redirecting to connect...");
+                      if (status?.auth_url) {
+                        window.location.href = status.auth_url;
+                      } else {
+                        toast.error("Please configure Google Client JSON in Seva Bookings → Calendar View first.");
+                      }
+                      return;
+                    }
                     await adminCalendarApi.syncBooking(booking.bookingRef);
                     toast.success(`Synced ${booking.bookingRef} to Google Calendar!`);
                   } catch (err: any) {

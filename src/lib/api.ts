@@ -753,6 +753,11 @@ export const adminCalendarApi = {
       '/admin/calendar/exchange-code',
       { method: 'POST', body: { code, redirect_uri } }
     ),
+  configure: (payload: { client_json?: string; client_id?: string; client_secret?: string; redirect_uri?: string }, returnTo?: string) =>
+    apiFetch<{ configured: boolean; auth_url?: string | null }>(
+      returnTo ? `/admin/calendar/configure?return_to=${encodeURIComponent(returnTo)}` : '/admin/calendar/configure',
+      { method: 'POST', body: payload }
+    ),
   syncAll: () =>
     apiFetch<{ synced: number; failed: number; skipped: number }>('/admin/calendar/sync-all', {
       method: 'POST',

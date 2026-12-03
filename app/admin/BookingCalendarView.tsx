@@ -3,6 +3,7 @@
 import React, { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import {
+  AlertCircle,
   Calendar,
   Check,
   CheckCircle2,
@@ -10,10 +11,11 @@ import {
   ChevronRight,
   Clock,
   ExternalLink,
+  KeyRound,
   RefreshCw,
   Sparkles,
   Unlink,
-  AlertCircle,
+  Upload,
 } from "lucide-react";
 import { HiOutlineEye } from "react-icons/hi";
 import { adminCalendarApi } from "@/src/lib/api";
@@ -54,7 +56,6 @@ export function parseBookingDateKey(
     const s = String(raw).trim();
     if (!s) continue;
 
-    // 1. ISO YYYY-MM-DD or YYYY-MM-DDTHH:mm...
     const iso = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
     if (iso) {
       const y = Number(iso[1]);
@@ -65,7 +66,6 @@ export function parseBookingDateKey(
       }
     }
 
-    // 2. DD/MM/YYYY or DD-MM-YYYY
     const dmy = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
     if (dmy) {
       const day = Number(dmy[1]);
@@ -76,7 +76,6 @@ export function parseBookingDateKey(
       }
     }
 
-    // 3. DD MMM YYYY (e.g., 03 Dec 2026)
     const dMonY = s.match(/^(\d{1,2})\s+([A-Za-z]{3,})\s+(\d{4})$/);
     if (dMonY) {
       const day = Number(dMonY[1]);
@@ -87,7 +86,6 @@ export function parseBookingDateKey(
       }
     }
 
-    // 4. Native JS Date parse fallback
     const parsed = new Date(s);
     if (!Number.isNaN(parsed.getTime())) {
       return toIsoDateKey(parsed);
@@ -122,6 +120,11 @@ export function BookingCalendarView({
   const [syncingAll, setSyncingAll] = useState(false);
   const [syncingRef, setSyncingRef] = useState<string | null>(null);
 
+  // Client Secret Setup state (helpful when .env.production on VPS wasn't configured yet)
+  const [showSetupBox, setShowSetupBox] = useState(false);
+  const [clientJsonInput, setClientJsonInput] = useState("");
+  const [savingConfig, setSavingConfig] = useState(false);
+
   const returnToUrl =
     typeof window !== "undefined" ? `${window.location.origin}/admin/users` : undefined;
 
@@ -135,7 +138,9 @@ export function BookingCalendarView({
     staleTime: 10000,
   });
 
-  // Group filtered bookings by YYYY-MM-DD date key
+  const isConnected = Boolean(calStatus?.connected);
+  const isConfigured = Boolean(calStatus?.configured);
+
   const { byDate, unscheduled } = useMemo(() => {
     const map = new Map<string, SevaBooking[]>();
     const unsched: SevaBooking[] = [];
@@ -152,7 +157,6 @@ export function BookingCalendarView({
     return { byDate: map, unscheduled: unsched };
   }, [bookings]);
 
-  // Build 42-cell month grid (6 weeks x 7 days)
   const calendarCells = useMemo(() => {
     const year = cursorDate.getFullYear();
     const month = cursorDate.getMonth();
@@ -207,13 +211,56 @@ export function BookingCalendarView({
 
   const handleConnectGoogle = () => {
     if (!calStatus?.auth_url) {
-      toast.error("Google Calendar OAuth client credentials are missing on the backend.");
+      setShowSetupBox(true);
+      toast.info("Paste or upload your Google client_secret JSON first to enable OAuth authorization.");
       return;
     }
     window.location.href = calStatus.auth_url;
   };
 
+  const handleSaveClientJson = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!clientJsonInput.trim()) {
+      toast.error("Please paste or select your Google client_secret JSON file.");
+      return;
+    }
+    setSavingConfig(true);
+    try {
+      const res = await adminCalendarApi.configure(
+        { client_json: clientJsonInput.trim() },
+        returnToUrl
+      );
+      toast.success("Google OAuth credentials saved! Click 'Connect Google Calendar' next.");
+      setShowSetupBox(false);
+      setClientJsonInput("");
+      await refetchCalStatus();
+      if (res?.auth_url) {
+        window.location.href = res.auth_url;
+      }
+    } catch (err: any) {
+      toast.error(err?.message || "Invalid Google client secret JSON.");
+    } finally {
+      setSavingConfig(false);
+    }
+  };
+
+  const handleJsonFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === "string") {
+        setClientJsonInput(reader.result);
+      }
+    };
+    reader.readAsText(file);
+  };
+
   const handleSyncAll = async () => {
+    if (!isConnected) {
+      handleConnectGoogle();
+      return;
+    }
     setSyncingAll(true);
     try {
       const res = await adminCalendarApi.syncAll();
@@ -232,6 +279,11 @@ export function BookingCalendarView({
   };
 
   const handleSyncSingle = async (bookingRef: string) => {
+    if (!isConnected) {
+      toast.info("Please connect Google Calendar at the top first to sync bookings.");
+      handleConnectGoogle();
+      return;
+    }
     setSyncingRef(bookingRef);
     try {
       await adminCalendarApi.syncBooking(bookingRef);
@@ -267,313 +319,424 @@ export function BookingCalendarView({
   };
 
   return (
-    <div className="space-y-4">
-      {/* Google Calendar Auto-Sync Control Strip */}
-      <div className="rounded-2xl border border-amber-200/90 bg-gradient-to-r from-[#380D12] via-[#4A151C] to-[#2B0A12] text-white p-4 sm:p-5 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-        <div className="flex items-start gap-3">
-          <div className="size-10 rounded-xl bg-amber-400/15 border border-amber-300/35 text-amber-300 flex items-center justify-center shrink-0 mt-0.5">
-            <Calendar className="size-5" />
-          </div>
-          <div className="space-y-1">
-            <div className="flex flex-wrap items-center gap-2">
-              <h4 className="font-serif text-base font-bold text-amber-100">
-                Google Calendar Integration
-              </h4>
-              {calStatus?.connected ? (
-                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 text-[10px] font-bold uppercase tracking-wider">
-                  <span className="size-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                  <span>Connected</span>
-                </span>
-              ) : (
-                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-200 text-[10px] font-bold uppercase tracking-wider">
-                  <span>Authorization Needed</span>
-                </span>
-              )}
+    <div className="space-y-5">
+      {/* 1. Google Calendar Auto-Sync Control Strip */}
+      <div className="rounded-2xl border border-amber-300/60 bg-gradient-to-r from-[#380D12] via-[#4A151C] to-[#2B0A12] text-white p-4 sm:p-5 shadow-md">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div className="flex items-start gap-3.5 min-w-0">
+            <div className="size-10 rounded-xl bg-amber-400/15 border border-amber-300/35 text-amber-300 flex items-center justify-center shrink-0 mt-0.5">
+              <Calendar className="size-5" />
             </div>
-            <p className="text-xs text-amber-100/80 leading-relaxed">
-              {calStatus?.connected ? (
-                <>
-                  Auto-creating temple calendar events on{" "}
-                  <strong className="text-white">
-                    {calStatus.connected_email || "Primary Google Calendar"}
-                  </strong>
-                  {" • "}
-                  <span>{calStatus.synced_count} synced bookings</span>
-                </>
-              ) : (
-                "Connect your Google Calendar once so every confirmed puja booking automatically creates a scheduled event."
-              )}
-            </p>
+            <div className="space-y-1 min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <h4 className="font-serif text-base font-bold text-amber-100">
+                  Google Calendar Auto-Sync
+                </h4>
+                {isConnected ? (
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 text-[10px] font-bold uppercase tracking-wider">
+                    <span className="size-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                    <span>Connected</span>
+                  </span>
+                ) : (
+                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-200 text-[10px] font-bold uppercase tracking-wider">
+                    <span>Authorization Needed</span>
+                  </span>
+                )}
+              </div>
+              <p className="text-xs text-amber-100/80 leading-relaxed">
+                {isConnected ? (
+                  <>
+                    Automatically creating puja events on{" "}
+                    <strong className="text-white">
+                      {calStatus?.connected_email || "Primary Google Calendar"}
+                    </strong>{" "}
+                    • {calStatus?.synced_count || 0} bookings synced
+                  </>
+                ) : (
+                  "Step 1: Click 'Connect Google Calendar' below once to grant permission. Every new confirmed booking will then auto-create an event on your Google Calendar."
+                )}
+              </p>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            {!isConnected ? (
+              <>
+                <button
+                  type="button"
+                  onClick={() => setShowSetupBox((v) => !v)}
+                  className="px-3 py-2 rounded-full bg-white/10 hover:bg-white/20 text-amber-100 text-xs font-semibold border border-white/15 flex items-center gap-1.5 transition-colors cursor-pointer"
+                >
+                  <KeyRound className="size-3.5" />
+                  <span>{isConfigured ? "Client JSON" : "Setup Client JSON"}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={handleConnectGoogle}
+                  disabled={isLoadingCalStatus}
+                  className="px-4 py-2 rounded-full bg-gradient-to-r from-[var(--gold)] to-amber-300 text-[#2B0A12] font-bold text-xs shadow-md hover:brightness-105 transition-all flex items-center gap-1.5 cursor-pointer"
+                >
+                  <Calendar className="size-3.5" />
+                  <span>Connect Google Calendar</span>
+                </button>
+              </>
+            ) : (
+              <>
+                <button
+                  type="button"
+                  onClick={handleSyncAll}
+                  disabled={syncingAll}
+                  className="px-4 py-2 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs shadow-sm flex items-center gap-1.5 transition-colors disabled:opacity-60 cursor-pointer"
+                >
+                  <RefreshCw className={`size-3.5 ${syncingAll ? "animate-spin" : ""}`} />
+                  <span>
+                    {syncingAll
+                      ? "Syncing..."
+                      : `Sync Pending (${calStatus?.pending_sync_count || 0})`}
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  onClick={handleConnectGoogle}
+                  className="px-3 py-2 rounded-full bg-white/10 hover:bg-white/20 text-amber-100 text-xs font-semibold border border-white/15 transition-colors cursor-pointer"
+                  title="Reconnect Google Account"
+                >
+                  Reconnect
+                </button>
+                <button
+                  type="button"
+                  onClick={handleDisconnect}
+                  className="p-2 rounded-full bg-rose-500/20 hover:bg-rose-500/35 text-rose-200 border border-rose-400/30 transition-colors cursor-pointer"
+                  title="Disconnect Google Calendar"
+                >
+                  <Unlink className="size-3.5" />
+                </button>
+              </>
+            )}
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 shrink-0">
-          {!calStatus?.connected ? (
-            <button
-              type="button"
-              onClick={handleConnectGoogle}
-              disabled={isLoadingCalStatus}
-              className="px-4 py-2 rounded-full bg-gradient-to-r from-[var(--gold)] to-amber-300 text-[#2B0A12] font-bold text-xs shadow-md hover:brightness-105 transition-all flex items-center gap-1.5 cursor-pointer"
-            >
-              <Calendar className="size-3.5" />
-              <span>Connect Google Calendar</span>
-            </button>
-          ) : (
-            <>
+        {/* Collapsible Google Client JSON Setup */}
+        {showSetupBox && !isConnected && (
+          <form
+            onSubmit={handleSaveClientJson}
+            className="mt-4 pt-4 border-t border-white/15 space-y-3"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="text-xs text-amber-100 font-medium">
+                Upload or paste your <code className="bg-black/30 px-1.5 py-0.5 rounded">client_secret_*.json</code> to enable OAuth authorization on this server:
+              </p>
+              <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-semibold cursor-pointer">
+                <Upload className="size-3.5" />
+                <span>Choose JSON File</span>
+                <input
+                  type="file"
+                  accept=".json,application/json"
+                  onChange={handleJsonFileUpload}
+                  className="hidden"
+                />
+              </label>
+            </div>
+            <textarea
+              rows={3}
+              value={clientJsonInput}
+              onChange={(e) => setClientJsonInput(e.target.value)}
+              placeholder='{"web":{"client_id":"...","client_secret":"...","redirect_uris":["https://server.ambabaimahalaxmi.com"]}}'
+              className="w-full rounded-xl bg-black/30 border border-white/20 p-3 text-xs font-mono text-amber-100 placeholder:text-amber-200/40 focus:outline-none focus:border-amber-300"
+            />
+            <div className="flex justify-end gap-2">
               <button
                 type="button"
-                onClick={handleSyncAll}
-                disabled={syncingAll}
-                className="px-4 py-2 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs shadow-sm flex items-center gap-1.5 transition-colors disabled:opacity-60 cursor-pointer"
+                onClick={() => setShowSetupBox(false)}
+                className="px-3.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold cursor-pointer"
               >
-                <RefreshCw className={`size-3.5 ${syncingAll ? "animate-spin" : ""}`} />
-                <span>
-                  {syncingAll
-                    ? "Syncing..."
-                    : `Sync Pending (${calStatus.pending_sync_count || 0})`}
-                </span>
+                Cancel
               </button>
               <button
-                type="button"
-                onClick={handleConnectGoogle}
-                className="px-3 py-2 rounded-full bg-white/10 hover:bg-white/20 text-amber-100 text-xs font-semibold border border-white/15 transition-colors cursor-pointer"
-                title="Switch Google Account"
+                type="submit"
+                disabled={savingConfig || !clientJsonInput.trim()}
+                className="px-4 py-1.5 rounded-xl bg-[var(--gold)] text-[#2B0A12] text-xs font-bold cursor-pointer disabled:opacity-50"
               >
-                Reconnect
+                {savingConfig ? "Saving..." : "Save & Connect"}
               </button>
-              <button
-                type="button"
-                onClick={handleDisconnect}
-                className="p-2 rounded-full bg-rose-500/20 hover:bg-rose-500/35 text-rose-200 border border-rose-400/30 transition-colors cursor-pointer"
-                title="Disconnect Google Calendar"
-              >
-                <Unlink className="size-3.5" />
-              </button>
-            </>
-          )}
-        </div>
+            </div>
+          </form>
+        )}
       </div>
 
-      {/* Main Calendar Grid + Selected Date Agenda */}
-      <div className="grid grid-cols-1 xl:grid-cols-[1.65fr_1fr] gap-5 items-start">
-        {/* Monthly Calendar Grid */}
-        <div className="rounded-3xl border border-stone-200 bg-white shadow-sm overflow-hidden">
-          {/* Calendar Toolbar */}
-          <div className="px-5 py-4 border-b border-stone-200 bg-stone-50/80 flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <h3 className="font-serif text-lg sm:text-xl font-bold text-[#3C0F1A]">
+      {/* 2. Clean Full-Width Monthly Calendar Grid */}
+      <div className="rounded-3xl border border-stone-200 bg-white shadow-sm overflow-hidden">
+        {/* Calendar Header Bar */}
+        <div className="px-5 py-4 border-b border-stone-200 bg-gradient-to-r from-stone-50 to-amber-50/40 flex flex-wrap items-center justify-between gap-4">
+          <div className="space-y-1">
+            <div className="flex flex-wrap items-center gap-3">
+              <h3 className="font-serif text-xl sm:text-2xl font-bold text-[#3C0F1A]">
                 {cursorDate.toLocaleDateString("en-IN", {
                   month: "long",
                   year: "numeric",
                 })}
               </h3>
-              <p className="text-[11px] text-stone-500 font-medium">
-                <strong>{monthStats.count}</strong> pujas scheduled • Revenue{" "}
-                <strong className="text-amber-900">
-                  ₹{monthStats.amount.toLocaleString("en-IN")}
-                </strong>
-                {monthStats.synced > 0 && ` • ${monthStats.synced} on Google Calendar`}
-              </p>
+              <span className="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-200 text-xs font-bold">
+                {monthStats.count} {monthStats.count === 1 ? "Puja" : "Pujas"}
+              </span>
+              <span className="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-bold">
+                ₹{monthStats.amount.toLocaleString("en-IN")}
+              </span>
             </div>
 
-            <div className="flex items-center gap-1.5">
-              <button
-                type="button"
-                onClick={() => goToMonth(-1)}
-                className="p-2 rounded-xl border border-stone-200 bg-white hover:bg-stone-100 text-stone-700 cursor-pointer"
-                aria-label="Previous month"
-              >
-                <ChevronLeft className="size-4" />
-              </button>
-              <button
-                type="button"
-                onClick={goToToday}
-                className="px-3.5 py-1.5 rounded-xl border border-stone-200 bg-white hover:bg-amber-50 text-xs font-bold text-[#3C0F1A] cursor-pointer"
-              >
-                Today
-              </button>
-              <button
-                type="button"
-                onClick={() => goToMonth(1)}
-                className="p-2 rounded-xl border border-stone-200 bg-white hover:bg-stone-100 text-stone-700 cursor-pointer"
-                aria-label="Next month"
-              >
-                <ChevronRight className="size-4" />
-              </button>
+            {/* Status Legend */}
+            <div className="flex flex-wrap items-center gap-3 text-[11px] font-medium text-stone-500 pt-0.5">
+              <span className="inline-flex items-center gap-1.5">
+                <span className="size-2 rounded-full bg-amber-500" /> Paid &amp; Confirmed
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <span className="size-2 rounded-full bg-emerald-500" /> Completed
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <span className="size-2 rounded-full bg-blue-500" /> Pending
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <span className="size-2 rounded-full bg-rose-500" /> Failed
+              </span>
             </div>
           </div>
 
-          {/* Weekday Headers */}
-          <div className="grid grid-cols-7 border-b border-stone-200 bg-stone-50/40 text-center">
-            {WEEKDAYS.map((day) => (
-              <div
-                key={day}
-                className="py-2 text-[10px] font-bold uppercase tracking-wider text-stone-500"
-              >
-                {day}
-              </div>
-            ))}
-          </div>
-
-          {/* 42 Day Cells */}
-          <div className="grid grid-cols-7 divide-x divide-y divide-stone-100">
-            {calendarCells.map((cell) => {
-              const dayBookings = byDate.get(cell.key) || [];
-              const isToday = cell.key === todayKey;
-              const isSelected = cell.key === selectedDayKey;
-
-              return (
-                <button
-                  key={cell.key}
-                  type="button"
-                  onClick={() => {
-                    setSelectedDayKey(cell.key);
-                    if (!cell.inCurrentMonth) {
-                      setCursorDate(
-                        new Date(cell.date.getFullYear(), cell.date.getMonth(), 1)
-                      );
-                    }
-                  }}
-                  className={`min-h-[82px] sm:min-h-[104px] p-1.5 sm:p-2 text-left flex flex-col justify-between transition-colors cursor-pointer relative ${
-                    isSelected
-                      ? "bg-amber-50/90 ring-2 ring-inset ring-[#3C0F1A]"
-                      : cell.inCurrentMonth
-                      ? "bg-white hover:bg-stone-50"
-                      : "bg-stone-50/60 text-stone-400 hover:bg-stone-100/70"
-                  }`}
-                >
-                  <div className="flex items-center justify-between gap-1 w-full">
-                    <span
-                      className={`inline-flex items-center justify-center size-6 rounded-full text-[11px] font-bold ${
-                        isToday
-                          ? "bg-[#3C0F1A] text-amber-200"
-                          : isSelected
-                          ? "bg-amber-200 text-[#3C0F1A]"
-                          : cell.inCurrentMonth
-                          ? "text-stone-800"
-                          : "text-stone-400"
-                      }`}
-                    >
-                      {cell.date.getDate()}
-                    </span>
-
-                    {dayBookings.length > 0 && (
-                      <span className="px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[9px] font-extrabold">
-                        {dayBookings.length}
-                      </span>
-                    )}
-                  </div>
-
-                  {/* Preview Pills */}
-                  <div className="mt-1 space-y-1 w-full overflow-hidden">
-                    {dayBookings.slice(0, 2).map((b) => {
-                      const lower = (b.paymentStatus || "").toLowerCase();
-                      const pillColor =
-                        b.paymentStatus === "Completed"
-                          ? "bg-emerald-100 text-emerald-900 border-emerald-200"
-                          : lower.includes("fail") || lower.includes("cancel")
-                          ? "bg-rose-100 text-rose-800 border-rose-200"
-                          : "bg-amber-100 text-amber-950 border-amber-200";
-                      return (
-                        <div
-                          key={b.id}
-                          className={`px-1.5 py-0.5 rounded text-[9px] font-bold border truncate flex items-center gap-1 ${pillColor}`}
-                          title={`${b.pujaTitle} — ${b.userName}`}
-                        >
-                          {b.calendar_sync_status === "synced" && (
-                            <span className="size-1.5 rounded-full bg-emerald-600 shrink-0" />
-                          )}
-                          <span className="truncate">{b.pujaTitle || b.userName}</span>
-                        </div>
-                      );
-                    })}
-                    {dayBookings.length > 2 && (
-                      <div className="text-[9px] font-bold text-[#3C0F1A] px-1">
-                        +{dayBookings.length - 2} more
-                      </div>
-                    )}
-                  </div>
-                </button>
-              );
-            })}
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => goToMonth(-1)}
+              className="p-2 rounded-xl border border-stone-200 bg-white hover:bg-stone-100 text-stone-700 shadow-2xs cursor-pointer"
+              aria-label="Previous month"
+            >
+              <ChevronLeft className="size-4" />
+            </button>
+            <button
+              type="button"
+              onClick={goToToday}
+              className="px-4 py-2 rounded-xl border border-stone-200 bg-white hover:bg-amber-50 text-xs font-bold text-[#3C0F1A] shadow-2xs cursor-pointer"
+            >
+              Today
+            </button>
+            <button
+              type="button"
+              onClick={() => goToMonth(1)}
+              className="p-2 rounded-xl border border-stone-200 bg-white hover:bg-stone-100 text-stone-700 shadow-2xs cursor-pointer"
+              aria-label="Next month"
+            >
+              <ChevronRight className="size-4" />
+            </button>
           </div>
         </div>
 
-        {/* Selected Date Agenda Panel */}
-        <div className="rounded-3xl border border-stone-200 bg-white shadow-sm overflow-hidden flex flex-col">
-          <div className="px-5 py-4 border-b border-stone-200 bg-stone-50/80 flex items-center justify-between gap-2">
+        {/* Horizontal scroll guard for very small mobile screens; crisp full 7-column grid on tablet/desktop */}
+        <div className="overflow-x-auto">
+          <div className="min-w-[640px]">
+            {/* Weekday Header Row */}
+            <div className="grid grid-cols-[repeat(7,minmax(0,1fr))] border-b border-stone-200 bg-stone-50">
+              {WEEKDAYS.map((day, idx) => (
+                <div
+                  key={day}
+                  className={`py-2.5 text-center text-[11px] font-bold uppercase tracking-wider text-stone-600 ${
+                    idx < 6 ? "border-r border-stone-200/70" : ""
+                  }`}
+                >
+                  {day}
+                </div>
+              ))}
+            </div>
+
+            {/* 6 Rows x 7 Columns = 42 Cells */}
+            <div className="grid grid-cols-[repeat(7,minmax(0,1fr))]">
+              {calendarCells.map((cell, idx) => {
+                const dayBookings = byDate.get(cell.key) || [];
+                const isToday = cell.key === todayKey;
+                const isSelected = cell.key === selectedDayKey;
+                const isLastCol = idx % 7 === 6;
+                const isLastRow = idx >= 35;
+
+                const dayTotal = dayBookings
+                  .filter((b) => b.paymentStatus !== "Payment Failed")
+                  .reduce((sum, b) => sum + Number(b.amount || 0), 0);
+
+                return (
+                  <button
+                    key={cell.key}
+                    type="button"
+                    onClick={() => {
+                      setSelectedDayKey(cell.key);
+                      if (!cell.inCurrentMonth) {
+                        setCursorDate(
+                          new Date(cell.date.getFullYear(), cell.date.getMonth(), 1)
+                        );
+                      }
+                    }}
+                    className={`h-[112px] sm:h-[124px] p-2 text-left flex flex-col justify-between transition-colors cursor-pointer min-w-0 relative ${
+                      !isLastCol ? "border-r border-stone-200/70" : ""
+                    } ${!isLastRow ? "border-b border-stone-200/70" : ""} ${
+                      isSelected
+                        ? "bg-amber-50/95 ring-2 ring-inset ring-[#3C0F1A] z-10"
+                        : cell.inCurrentMonth
+                        ? "bg-white hover:bg-stone-50/90"
+                        : "bg-stone-50/70 text-stone-400 hover:bg-stone-100/70"
+                    }`}
+                  >
+                    {/* Date Number + Count */}
+                    <div className="flex items-center justify-between gap-1 w-full">
+                      <span
+                        className={`inline-flex items-center justify-center size-6 rounded-full text-xs font-bold shrink-0 ${
+                          isToday
+                            ? "bg-[#3C0F1A] text-amber-200 shadow-xs"
+                            : isSelected
+                            ? "bg-amber-200 text-[#3C0F1A]"
+                            : cell.inCurrentMonth
+                            ? "text-stone-800"
+                            : "text-stone-400"
+                        }`}
+                      >
+                        {cell.date.getDate()}
+                      </span>
+
+                      {dayBookings.length > 0 && (
+                        <span className="px-1.5 py-0.5 rounded-full bg-amber-100 border border-amber-200 text-amber-900 text-[10px] font-extrabold leading-none shrink-0">
+                          {dayBookings.length}
+                        </span>
+                      )}
+                    </div>
+
+                    {/* Event Chips */}
+                    <div className="my-1 space-y-1 w-full min-w-0 overflow-hidden">
+                      {dayBookings.slice(0, 2).map((b) => {
+                        const lower = (b.paymentStatus || "").toLowerCase();
+                        const chipStyle =
+                          b.paymentStatus === "Completed"
+                            ? "bg-emerald-50 text-emerald-900 border-emerald-300"
+                            : lower.includes("fail") || lower.includes("cancel")
+                            ? "bg-rose-50 text-rose-800 border-rose-300"
+                            : b.paymentStatus === "Pending Recitation"
+                            ? "bg-blue-50 text-blue-900 border-blue-300"
+                            : "bg-amber-50 text-amber-950 border-amber-300";
+
+                        return (
+                          <div
+                            key={b.id}
+                            className={`px-1.5 py-0.5 rounded-md text-[10px] font-bold border truncate flex items-center gap-1 ${chipStyle}`}
+                            title={`${b.pujaTitle} — ${b.userName}`}
+                          >
+                            <span
+                              className={`size-1.5 rounded-full shrink-0 ${
+                                b.calendar_sync_status === "synced"
+                                  ? "bg-emerald-600"
+                                  : "bg-current opacity-60"
+                              }`}
+                            />
+                            <span className="truncate">{b.pujaTitle || b.userName}</span>
+                          </div>
+                        );
+                      })}
+                      {dayBookings.length > 2 && (
+                        <div className="text-[10px] font-bold text-[#3C0F1A] px-1 truncate">
+                          +{dayBookings.length - 2} more
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Daily Amount Footer */}
+                    <div className="h-3.5 flex items-center justify-end w-full">
+                      {dayTotal > 0 && (
+                        <span className="text-[10px] font-bold text-stone-500 tabular-nums">
+                          ₹{dayTotal.toLocaleString("en-IN")}
+                        </span>
+                      )}
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* 3. Selected Date Bookings Schedule Panel */}
+      <div className="rounded-3xl border border-stone-200 bg-white shadow-sm overflow-hidden">
+        <div className="px-5 py-4 border-b border-stone-200 bg-stone-50/80 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <div className="size-10 rounded-xl bg-[#3C0F1A] text-amber-200 flex items-center justify-center shrink-0">
+              <Calendar className="size-5" />
+            </div>
             <div>
               <span className="text-[10px] uppercase tracking-wider font-bold text-amber-800 block">
-                Selected Date Schedule
+                Selected Date Puja Schedule
               </span>
-              <h4 className="font-serif text-base sm:text-lg font-bold text-[#3C0F1A]">
+              <h4 className="font-serif text-lg font-bold text-[#3C0F1A]">
                 {formatBookingDate(selectedDayKey)}
               </h4>
             </div>
-            <div className="text-right">
-              <div className="text-xs font-bold text-stone-800">
-                {selectedDayBookings.length}{" "}
-                {selectedDayBookings.length === 1 ? "Puja" : "Pujas"}
-              </div>
-              <div className="text-[11px] font-bold text-amber-800">
-                ₹{selectedDayRevenue.toLocaleString("en-IN")}
-              </div>
-            </div>
           </div>
 
-          <div
-            data-lenis-prevent
-            className="p-4 space-y-3 max-h-[540px] overflow-y-auto overscroll-contain"
-          >
-            {selectedDayBookings.length === 0 ? (
-              <div className="py-12 text-center space-y-2 text-stone-500">
-                <Calendar className="size-8 mx-auto text-stone-300" />
-                <p className="font-serif text-sm font-bold text-stone-700">
-                  No Pujas Scheduled on This Date
-                </p>
-                <p className="text-[11px] text-stone-400">
-                  Select another highlighted date on the calendar to inspect its bookings.
-                </p>
-              </div>
-            ) : (
-              selectedDayBookings.map((b) => {
+          <div className="flex items-center gap-3">
+            <div className="px-3.5 py-1.5 rounded-xl bg-white border border-stone-200 text-xs font-bold text-stone-800">
+              {selectedDayBookings.length}{" "}
+              {selectedDayBookings.length === 1 ? "Booking" : "Bookings"}
+            </div>
+            <div className="px-3.5 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-xs font-bold text-amber-950">
+              ₹{selectedDayRevenue.toLocaleString("en-IN")}
+            </div>
+          </div>
+        </div>
+
+        <div className="p-5">
+          {selectedDayBookings.length === 0 ? (
+            <div className="py-10 text-center space-y-2 text-stone-500">
+              <Calendar className="size-8 mx-auto text-stone-300" />
+              <p className="font-serif text-base font-bold text-stone-700">
+                No Pujas Scheduled on {formatBookingDate(selectedDayKey)}
+              </p>
+              <p className="text-xs text-stone-400">
+                Click any date with booking badges on the calendar above to inspect its pujas.
+              </p>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {selectedDayBookings.map((b) => {
                 const isSynced = b.calendar_sync_status === "synced";
                 const isSyncFailed = b.calendar_sync_status === "failed";
                 return (
                   <div
                     key={b.id}
-                    className="p-3.5 rounded-2xl border border-stone-200 bg-stone-50/70 hover:bg-amber-50/35 hover:border-amber-300 transition-all space-y-2.5"
+                    className="p-4 rounded-2xl border border-stone-200 bg-stone-50/70 hover:bg-amber-50/35 hover:border-amber-300 transition-all flex flex-col justify-between gap-3"
                   >
-                    <div className="flex items-start justify-between gap-2">
-                      <div className="min-w-0">
-                        <div className="flex flex-wrap items-center gap-1.5 mb-1">
-                          <span className="font-mono text-[10px] font-bold text-amber-900 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded">
-                            {b.bookingRef}
-                          </span>
-                          <BookingStatusBadge status={b.paymentStatus} />
+                    <div className="space-y-2">
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="min-w-0">
+                          <div className="flex flex-wrap items-center gap-1.5 mb-1.5">
+                            <span className="font-mono text-[10px] font-bold text-amber-900 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-md">
+                              {b.bookingRef}
+                            </span>
+                            <BookingStatusBadge status={b.paymentStatus} />
+                          </div>
+                          <h5 className="font-serif font-bold text-base text-[#3C0F1A] truncate">
+                            {b.pujaTitle || "Temple Seva"}
+                          </h5>
                         </div>
-                        <h5 className="font-serif font-bold text-sm text-[#3C0F1A] truncate">
-                          {b.pujaTitle || "Temple Seva"}
-                        </h5>
+                        <div className="font-serif font-bold text-base text-amber-950 shrink-0">
+                          ₹{Number(b.amount || 0).toLocaleString("en-IN")}
+                        </div>
                       </div>
-                      <div className="font-serif font-bold text-sm text-amber-950 shrink-0">
-                        ₹{Number(b.amount || 0).toLocaleString("en-IN")}
+
+                      <div className="text-xs text-stone-600 space-y-1">
+                        <div>
+                          <strong className="text-stone-800">{b.userName || "Devotee"}</strong>
+                          {b.mobile ? ` • ${b.mobile}` : ""}
+                        </div>
+                        <div className="text-[11px]">
+                          Gotra: <strong>{b.gotra || "Kashyapa"}</strong>
+                          {b.addons ? ` • ${b.addons}` : ""}
+                        </div>
                       </div>
                     </div>
 
-                    <div className="text-[11px] text-stone-600 space-y-0.5">
-                      <div>
-                        <strong className="text-stone-800">{b.userName || "Devotee"}</strong>
-                        {b.mobile ? ` • ${b.mobile}` : ""}
-                      </div>
-                      <div>
-                        Gotra: <strong>{b.gotra || "Kashyapa"}</strong>
-                        {b.addons ? ` • ${b.addons}` : ""}
-                      </div>
-                    </div>
-
-                    {/* Google Calendar Sync Row */}
-                    <div className="pt-2 border-t border-stone-200/70 flex flex-wrap items-center justify-between gap-2">
+                    {/* Footer Actions */}
+                    <div className="pt-3 border-t border-stone-200/80 flex flex-wrap items-center justify-between gap-2">
                       <div className="flex items-center gap-1.5">
                         {isSynced ? (
                           b.google_event_link ? (
@@ -581,24 +744,33 @@ export function BookingCalendarView({
                               href={b.google_event_link}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-1 rounded-lg hover:bg-emerald-100"
+                              className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-lg hover:bg-emerald-100"
                             >
-                              <CheckCircle2 className="size-3" />
-                              <span>On Google Calendar</span>
-                              <ExternalLink className="size-2.5" />
+                              <CheckCircle2 className="size-3.5" />
+                              <span>Google Calendar</span>
+                              <ExternalLink className="size-3" />
                             </a>
                           ) : (
-                            <span className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-1 rounded-lg">
-                              <CheckCircle2 className="size-3" />
+                            <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-lg">
+                              <CheckCircle2 className="size-3.5" />
                               <span>Synced</span>
                             </span>
                           )
+                        ) : !isConnected ? (
+                          <button
+                            type="button"
+                            onClick={handleConnectGoogle}
+                            className="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-1 rounded-lg bg-amber-50 text-amber-900 border border-amber-300 hover:bg-amber-100 transition-colors cursor-pointer"
+                          >
+                            <Calendar className="size-3.5" />
+                            <span>Authorize Google First</span>
+                          </button>
                         ) : (
                           <button
                             type="button"
                             onClick={() => handleSyncSingle(b.bookingRef)}
                             disabled={syncingRef === b.bookingRef}
-                            className={`inline-flex items-center gap-1 text-[10px] font-bold px-2.5 py-1 rounded-lg border transition-colors cursor-pointer ${
+                            className={`inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-1 rounded-lg border transition-colors cursor-pointer ${
                               isSyncFailed
                                 ? "bg-rose-50 text-rose-700 border-rose-200 hover:bg-rose-100"
                                 : "bg-white text-stone-700 border-stone-200 hover:bg-amber-50 hover:border-amber-300"
@@ -606,11 +778,11 @@ export function BookingCalendarView({
                             title={b.calendar_sync_error || "Push event to Google Calendar"}
                           >
                             {syncingRef === b.bookingRef ? (
-                              <RefreshCw className="size-3 animate-spin" />
+                              <RefreshCw className="size-3.5 animate-spin" />
                             ) : isSyncFailed ? (
-                              <AlertCircle className="size-3" />
+                              <AlertCircle className="size-3.5" />
                             ) : (
-                              <Calendar className="size-3 text-amber-700" />
+                              <Calendar className="size-3.5 text-amber-700" />
                             )}
                             <span>{isSyncFailed ? "Retry Sync" : "Sync Calendar"}</span>
                           </button>
@@ -624,7 +796,7 @@ export function BookingCalendarView({
                             onClick={() =>
                               onUpdateStatus(b.id, b.bookingRef, "Completed")
                             }
-                            className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[10px] cursor-pointer"
+                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[11px] cursor-pointer"
                           >
                             <Check className="size-3" />
                             <span>Complete</span>
@@ -633,22 +805,22 @@ export function BookingCalendarView({
                         <button
                           type="button"
                           onClick={() => onSelectBooking(b)}
-                          className="inline-flex items-center gap-1 px-2 py-1 rounded-lg border border-stone-200 bg-white hover:bg-stone-100 text-stone-700 font-bold text-[10px] cursor-pointer"
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-stone-200 bg-white hover:bg-stone-100 text-stone-700 font-bold text-[11px] cursor-pointer"
                         >
-                          <HiOutlineEye className="size-3" />
+                          <HiOutlineEye className="size-3.5" />
                           <span>Details</span>
                         </button>
                       </div>
                     </div>
                   </div>
                 );
-              })
-            )}
-          </div>
+              })}
+            </div>
+          )}
         </div>
       </div>
 
-      {/* Any bookings with missing/custom date string */}
+      {/* 4. Unscheduled / Custom Dates fallback */}
       {unscheduled.length > 0 && (
         <div className="rounded-2xl border border-stone-200 bg-white p-4 space-y-2">
           <div className="flex items-center gap-2 text-xs font-bold text-stone-700">
