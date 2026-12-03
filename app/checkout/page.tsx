@@ -106,7 +106,6 @@ function CheckoutForm({ dbService }: { dbService: any }) {
   const [sankalp, setSankalp] = useState("Family Health, Prosperity & Well-being");
   const [customSankalp, setCustomSankalp] = useState("");
   const [participatingMembers, setParticipatingMembers] = useState("");
-  const [email, setEmail] = useState("");
 
   // Payment & Booking Reference State
   const [isPaying, setIsPaying] = useState(false);
@@ -139,7 +138,6 @@ function CheckoutForm({ dbService }: { dbService: any }) {
     hasPrefilledUserRef.current = true;
 
     const cleanUserName = user.name && !String(user.name).startsWith("gAAAAA") ? String(user.name).trim() : "";
-    const cleanUserEmail = user.email && !String(user.email).startsWith("gAAAAA") ? String(user.email).trim() : "";
     const cleanUserMobile = (user.mobile || "").replace(/\D/g, "").slice(-10);
 
     if (cleanUserName) setName((prev) => prev || cleanUserName);
@@ -147,7 +145,6 @@ function CheckoutForm({ dbService }: { dbService: any }) {
       setMobile((prev) => prev || cleanUserMobile);
       setWhatsapp((prev) => prev || cleanUserMobile);
     }
-    if (cleanUserEmail) setEmail((prev) => prev || cleanUserEmail);
     if (user.gotra && String(user.gotra).trim()) {
       setGotra(String(user.gotra).trim());
     }
@@ -194,10 +191,6 @@ function CheckoutForm({ dbService }: { dbService: any }) {
     }
     if (cleanMobile.length < 10) {
       toast.error("Please enter a valid 10-digit Mobile Number");
-      return;
-    }
-    if (!email.trim() || !email.includes("@")) {
-      toast.error("Please enter a valid Email Address for receipt delivery");
       return;
     }
     if (cleanWhatsapp.length < 10) {
@@ -293,7 +286,6 @@ function CheckoutForm({ dbService }: { dbService: any }) {
               const payload = {
                 userName: name.trim(),
                 mobile: mobile.replace(/\D/g, ""),
-                email: email.trim(),
                 whatsapp: whatsapp.replace(/\D/g, ""),
                 gotra: finalGotra,
                 familyMembers: participatingMembers.trim() || undefined,
@@ -328,7 +320,6 @@ function CheckoutForm({ dbService }: { dbService: any }) {
         prefill: {
           name: name.trim(),
           contact: mobile.replace(/\D/g, ""),
-          email: email.trim(),
         },
         theme: {
           color: "#3C0F1A",
@@ -341,7 +332,6 @@ function CheckoutForm({ dbService }: { dbService: any }) {
               const cancelPayload = {
                 userName: name.trim(),
                 mobile: mobile.replace(/\D/g, ""),
-                email: email.trim(),
                 whatsapp: whatsapp.replace(/\D/g, ""),
                 gotra: finalGotra,
                 familyMembers: participatingMembers.trim() || undefined,
@@ -378,7 +368,6 @@ function CheckoutForm({ dbService }: { dbService: any }) {
             const failPayload = {
               userName: name.trim(),
               mobile: mobile.replace(/\D/g, ""),
-              email: email.trim(),
               whatsapp: whatsapp.replace(/\D/g, ""),
               gotra: finalGotra,
               familyMembers: participatingMembers.trim() || undefined,
@@ -892,18 +881,6 @@ function CheckoutForm({ dbService }: { dbService: any }) {
                   </div>
                 </div>
 
-                <div>
-                  <label className="block text-sm font-medium text-stone-700 mb-2">Email Address *</label>
-                  <input
-                    type="email"
-                    required
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder="For invoice delivery"
-                    className="w-full px-4 py-3 rounded-xl border border-stone-200 focus:ring-2 focus:ring-[var(--gold)]/20 focus:border-[var(--gold)] outline-none transition-all"
-                  />
-                </div>
-
                 <div className="space-y-1 pt-1">
                   <div className="flex items-center justify-between">
                     <label className="font-bold text-stone-800 flex items-center gap-1.5">
@@ -1317,7 +1294,6 @@ function CheckoutForm({ dbService }: { dbService: any }) {
                     <div>Phone: <strong>+91 {mobile}</strong></div>
                     <div>WhatsApp: <strong>+91 {whatsapp}</strong></div>
                     <div>Gotra: <strong>{dontKnowGotra ? "Kashyapa" : (gotra || "Kashyapa")}</strong></div>
-                    <div className="col-span-2">Email: <strong>{email}</strong></div>
                     <div className="col-span-2 bg-amber-50 p-2 rounded-lg border border-amber-200 text-amber-950">
                       Sankalpa: <strong>"{customSankalp || sankalp}"</strong>
                     </div>
