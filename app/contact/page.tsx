@@ -8,14 +8,12 @@ import { PageHero } from "@/src/components/temple/PageHero";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   MapPin,
-  Clock,
   Phone,
   Mail,
   Send,
   CheckCircle2,
   AlertCircle,
   Loader2,
-  ShieldCheck,
   Train,
   Plane,
   Bus,
@@ -113,97 +111,7 @@ export default function ContactPage() {
 
       <main className="flex-1 py-12 px-4 sm:px-6 space-y-16 max-w-6xl mx-auto w-full">
 
-        {/* TOP QUICK CONTACT INFO CARDS (4 CARDS GRID) */}
-        <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-          <motion.div
-            whileHover={{ y: -4, scale: 1.01 }}
-            className="p-6 rounded-3xl border-2 border-amber-200/90 bg-gradient-to-br from-white via-amber-50/40 to-amber-100/30 shadow-md hover:border-amber-400 hover:shadow-xl transition-all duration-300 space-y-3"
-          >
-            <div className="size-12 rounded-2xl bg-[#3C0F1A] text-[var(--gold)] flex items-center justify-center font-bold shadow-md border border-[var(--gold)]/30">
-              <MapPin className="size-6" />
-            </div>
-            <strong className="font-serif text-lg font-bold text-stone-900 block">Our Address</strong>
-            <p className="text-xs text-stone-600 leading-relaxed font-normal">
-              Shri Ambabai Temple, Kolhapur, Bhavani Mandap, Mahadwar Rd, B Ward, C Ward, Kolhapur, Maharashtra 416012
-            </p>
-            <a
-              href="https://www.google.com/maps/place/Shri+Ambabai+Temple,+Kolhapur/@17.6389066,72.7138336,8z/data=!4m22!1m15!4m14!1m6!1m2!1s0x3bc2b8c684c414d3:0x4756a62035babeb2!2sPimple+Gurav,+Pimpri-Chinchwad,+Maharashtra!2m2!1d73.8134424!2d18.5865962!1m6!1m2!1s0x3bc0555a31825e95:0x48d3dac4a165bedf!2sShri+Ambabai+Temple,+Kolhapur,+Bhavani+Mandap,+Mahadwar+Rd,+B+Ward,+C+Ward,+Kolhapur,+Maharashtra+416012!2m2!1d74.2226431!2d16.6948594!3m5!1s0x3bc0555a31825e95:0x48d3dac4a165bedf!8m2!3d16.6948594!4d74.2226431!16zL20vMDZqczNz?entry=ttu&g_ep=EgoyMDI2MTEyMy4wIKXMDSoASAFQAw%3D%3D"
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center gap-1 text-xs font-bold text-amber-800 hover:text-amber-950 pt-1 underline decoration-amber-500/60"
-            >
-              <span>Get Directions</span>
-              <span>→</span>
-            </a>
-          </motion.div>
-
-          <motion.div
-            whileHover={{ y: -4, scale: 1.01 }}
-            className="p-6 rounded-3xl border-2 border-amber-200/90 bg-gradient-to-br from-white via-amber-50/40 to-amber-100/30 shadow-md hover:border-amber-400 hover:shadow-xl transition-all duration-300 space-y-3"
-          >
-            <div className="size-12 rounded-2xl bg-[#3C0F1A] text-[var(--gold)] flex items-center justify-center font-bold shadow-md border border-[var(--gold)]/30">
-              <Phone className="size-6" />
-            </div>
-            <strong className="font-serif text-lg font-bold text-stone-900 block">Helpline Numbers</strong>
-            <p className="text-xs text-stone-600 leading-relaxed font-normal">
-              <a href="tel:+919371623260" className="hover:text-amber-800 transition-colors font-bold text-sm">
-                +91 96995 88995
-              </a>
-              <span className="block text-[11px] text-stone-500 mt-1">Available 9:00 AM – 9:00 PM for Devotee Assistance</span>
-            </p>
-          </motion.div>
-
-          <motion.div
-            whileHover={{ y: -4, scale: 1.01 }}
-            className="p-6 rounded-3xl border-2 border-amber-200/90 bg-gradient-to-br from-white via-amber-50/40 to-amber-100/30 shadow-md hover:border-amber-400 hover:shadow-xl transition-all duration-300 space-y-3"
-          >
-            <div className="size-12 rounded-2xl bg-[#3C0F1A] text-[var(--gold)] flex items-center justify-center font-bold shadow-md border border-[var(--gold)]/30">
-              <Mail className="size-6" />
-            </div>
-            <strong className="font-serif text-lg font-bold text-stone-900 block">Email Inquiries</strong>
-            <p className="text-xs text-stone-600 leading-relaxed font-normal">
-              <a href="mailto:contact@ambabaimahalaxmi.com" className="hover:text-amber-800 transition-colors block font-medium">
-                contact@ambabaimahalaxmi.com
-              </a>
-              <span className="block text-[11px] text-stone-500 mt-1">Dedicated Official Support Desk</span>
-            </p>
-          </motion.div>
-
-          <motion.div
-            whileHover={{ y: -4, scale: 1.01 }}
-            className="p-6 rounded-3xl border-2 border-amber-200/90 bg-gradient-to-br from-white via-amber-50/40 to-amber-100/30 shadow-md hover:border-amber-400 hover:shadow-xl transition-all duration-300 space-y-3"
-          >
-            <div className="size-12 rounded-2xl bg-[#3C0F1A] text-[var(--gold)] flex items-center justify-center font-bold shadow-md border border-[var(--gold)]/30">
-              <Share2 className="size-6" />
-            </div>
-            <strong className="font-serif text-lg font-bold text-stone-900 block">Social Channels</strong>
-            <p className="text-xs text-stone-600 leading-relaxed font-normal">
-              Connect with official darshan feeds & daily updates.
-            </p>
-            <div className="flex flex-wrap items-center gap-2 pt-1">
-              <a
-                href="https://www.facebook.com/people/Ambabai-Mahalaxmi/61595450204771/"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-amber-300/80 bg-white hover:bg-amber-100/80 text-xs font-bold text-stone-800 hover:text-amber-950 transition-colors shadow-xs"
-              >
-                <FaFacebookF className="size-3.5 text-[#1877F2]" />
-                <span>Facebook</span>
-              </a>
-              <a
-                href="https://www.instagram.com/ambabaimahalaxmi/"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-amber-300/80 bg-white hover:bg-amber-100/80 text-xs font-bold text-stone-800 hover:text-amber-950 transition-colors shadow-xs"
-              >
-                <FaInstagram className="size-3.5 text-[#E1306C]" />
-                <span>Instagram</span>
-              </a>
-            </div>
-          </motion.div>
-        </section>
-
-        {/* TWO COLUMN CONTACT FORM & MAP LOCATION SECTION */}
+        {/* TWO COLUMN CONTACT FORM & TEMPLE INFO / MAP SECTION */}
         <section className="grid lg:grid-cols-2 gap-8 items-start">
 
           {/* Left Column — Send Us a Message Form */}
@@ -334,25 +242,140 @@ export default function ContactPage() {
             )}
           </div>
 
-          {/* Right Column — Map Banner & Devotee Helpline Card */}
+          {/* Right Column — Temple Office Contact Details & Map Banner */}
           <div className="space-y-6">
 
+            {/* Unified Contact Details Card */}
+            <div className="rounded-3xl border-2 border-amber-300/80 bg-white p-6 sm:p-7 shadow-xl space-y-5">
+              <div className="border-b border-stone-200 pb-3">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-amber-800 bg-amber-100 px-3 py-1 rounded-full border border-amber-300">
+                  Mandir Sansthan Desk
+                </span>
+                <h3 className="font-serif text-xl sm:text-2xl font-bold text-stone-900 mt-2">
+                  Temple Office &amp; Helpline
+                </h3>
+                <p className="text-xs text-stone-500 mt-0.5">
+                  Reach out directly for darshan guidance, sevas, or official enquiries.
+                </p>
+              </div>
+
+              <div className="space-y-4">
+                {/* Address */}
+                <div className="flex items-start gap-3.5">
+                  <div className="size-10 rounded-2xl bg-[#3C0F1A] text-[var(--gold)] flex items-center justify-center shrink-0 shadow-sm border border-[var(--gold)]/30">
+                    <MapPin className="size-4" />
+                  </div>
+                  <div>
+                    <span className="text-[11px] uppercase tracking-wider text-stone-400 font-bold block">
+                      Our Address
+                    </span>
+                    <p className="text-xs font-medium text-stone-700 leading-relaxed mt-0.5">
+                      Shri Ambabai Temple, Kolhapur, Bhavani Mandap, Mahadwar Rd, B Ward, C Ward, Kolhapur, Maharashtra 416012
+                    </p>
+                    <a
+                      href="https://www.google.com/maps/place/Shri+Ambabai+Temple,+Kolhapur/@17.6389066,72.7138336,8z/data=!4m22!1m15!4m14!1m6!1m2!1s0x3bc2b8c684c414d3:0x4756a62035babeb2!2sPimple+Gurav,+Pimpri-Chinchwad,+Maharashtra!2m2!1d73.8134424!2d18.5865962!1m6!1m2!1s0x3bc0555a31825e95:0x48d3dac4a165bedf!2sShri+Ambabai+Temple,+Kolhapur,+Bhavani+Mandap,+Mahadwar+Rd,+B+Ward,+C+Ward,+Kolhapur,+Maharashtra+416012!2m2!1d74.2226431!2d16.6948594!3m5!1s0x3bc0555a31825e95:0x48d3dac4a165bedf!8m2!3d16.6948594!4d74.2226431!16zL20vMDZqczNz?entry=ttu&g_ep=EgoyMDI2MTEyMy4wIKXMDSoASAFQAw%3D%3D"
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-1 text-xs font-bold text-amber-800 hover:text-amber-950 mt-1 underline decoration-amber-500/60"
+                    >
+                      <span>Get Directions</span>
+                      <span>→</span>
+                    </a>
+                  </div>
+                </div>
+
+                {/* Helpline Numbers */}
+                <div className="flex items-start gap-3.5">
+                  <div className="size-10 rounded-2xl bg-[#3C0F1A] text-[var(--gold)] flex items-center justify-center shrink-0 shadow-sm border border-[var(--gold)]/30">
+                    <Phone className="size-4" />
+                  </div>
+                  <div>
+                    <span className="text-[11px] uppercase tracking-wider text-stone-400 font-bold block">
+                      Helpline Numbers
+                    </span>
+                    <a href="tel:+919699588995" className="text-sm font-bold text-stone-900 hover:text-amber-800 transition-colors">
+                      +91 96995 88995
+                    </a>
+                    <span className="block text-[11px] text-stone-500 mt-0.5">
+                      Available 9:00 AM – 9:00 PM for Devotee Assistance
+                    </span>
+                  </div>
+                </div>
+
+                {/* Email Inquiries */}
+                <div className="flex items-start gap-3.5">
+                  <div className="size-10 rounded-2xl bg-[#3C0F1A] text-[var(--gold)] flex items-center justify-center shrink-0 shadow-sm border border-[var(--gold)]/30">
+                    <Mail className="size-4" />
+                  </div>
+                  <div>
+                    <span className="text-[11px] uppercase tracking-wider text-stone-400 font-bold block">
+                      Email Inquiries
+                    </span>
+                    <a
+                      href="mailto:contact@ambabaimahalaxmi.com"
+                      className="text-xs font-bold text-stone-900 hover:text-amber-800 transition-colors block"
+                    >
+                      contact@ambabaimahalaxmi.com
+                    </a>
+                    <span className="block text-[11px] text-stone-500 mt-0.5">
+                      Dedicated Official Support Desk
+                    </span>
+                  </div>
+                </div>
+
+                {/* Social Channels */}
+                <div className="flex items-start gap-3.5 pt-3 border-t border-stone-200/80">
+                  <div className="size-10 rounded-2xl bg-[#3C0F1A] text-[var(--gold)] flex items-center justify-center shrink-0 shadow-sm border border-[var(--gold)]/30">
+                    <Share2 className="size-4" />
+                  </div>
+                  <div>
+                    <span className="text-[11px] uppercase tracking-wider text-stone-400 font-bold block">
+                      Social Channels
+                    </span>
+                    <p className="text-[11px] text-stone-500 mt-0.5 mb-2">
+                      Connect with official darshan feeds &amp; daily updates.
+                    </p>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <a
+                        href="https://www.facebook.com/people/Ambabai-Mahalaxmi/61595450204771/"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-amber-300/80 bg-amber-50/40 hover:bg-amber-100/80 text-xs font-bold text-stone-800 hover:text-amber-950 transition-colors shadow-xs"
+                      >
+                        <FaFacebookF className="size-3.5 text-[#1877F2]" />
+                        <span>Facebook</span>
+                      </a>
+                      <a
+                        href="https://www.instagram.com/ambabaimahalaxmi/"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-amber-300/80 bg-amber-50/40 hover:bg-amber-100/80 text-xs font-bold text-stone-800 hover:text-amber-950 transition-colors shadow-xs"
+                      >
+                        <FaInstagram className="size-3.5 text-[#E1306C]" />
+                        <span>Instagram</span>
+                      </a>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
             {/* Map Visual Banner */}
-            <div className="rounded-3xl border-2 border-amber-300/80 bg-white overflow-hidden shadow-xl relative aspect-[16/10]">
+            <div className="rounded-3xl border-2 border-amber-300/80 bg-white overflow-hidden shadow-xl relative aspect-[16/9]">
               <img
-                src={IMG.location}
+                src={IMG.contact}
                 alt="Kolhapur Mahalaxmi Temple Map Location"
                 className="size-full object-cover"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
 
-              <div className="absolute bottom-4 left-4 right-4 p-4 rounded-2xl bg-black/60 backdrop-blur-md border border-white/20 text-white flex items-center justify-between">
+              <div className="absolute bottom-4 left-4 right-4 p-4 rounded-2xl bg-black/60 backdrop-blur-md border border-white/20 text-white flex items-center justify-between gap-3">
                 <div>
                   <strong className="font-serif text-base font-bold text-amber-300 block">
                     Shri Mahalaxmi Mandir, Kolhapur
                   </strong>
                   <span className="text-[11px] text-white/80 block max-w-xs leading-tight">
-                    Shri Ambabai Temple, Kolhapur, Bhavani Mandap, Mahadwar Rd, B Ward, C Ward, Kolhapur, Maharashtra 416012
+                    Bhavani Mandap, Mahadwar Rd, Kolhapur, Maharashtra 416012
                   </span>
                 </div>
 
@@ -364,23 +387,6 @@ export default function ContactPage() {
                 >
                   Get Directions →
                 </a>
-              </div>
-            </div>
-
-            {/* Devotee Assistance Box */}
-            <div className="rounded-3xl border-2 border-amber-300/80 bg-gradient-to-r from-[#3C0F1A] via-[#4D1624] to-[#2B0A12] text-white p-6 shadow-xl space-y-3">
-              <div className="flex items-center gap-2">
-                <ShieldCheck className="size-5 text-[var(--gold)]" />
-                <h4 className="font-serif text-lg font-bold text-gradient-gold">
-                  Devotee Helpline & Assistance
-                </h4>
-              </div>
-              <p className="text-xs text-amber-100/80 leading-relaxed font-normal">
-                For urgent inquiries regarding online Puja bookings, Kirnotsav schedules, or Prasadam dispatch tracking, contact our helpline cell directly.
-              </p>
-              <div className="pt-2 flex items-center gap-3 text-xs font-bold text-[var(--gold)]">
-                <Phone className="size-4" />
-                <span>Call Center: +91 96995 88995 (09:00 AM – 09:00 PM)</span>
               </div>
             </div>
 
