@@ -71,7 +71,7 @@ export function PujaTestimonialModal({
       });
       toast.success(
         res?.message ||
-          "Thank you! Your testimonial has been submitted for admin approval."
+        "Thank you! Your testimonial has been submitted for admin approval."
       );
       onSuccess?.();
       onClose();
@@ -158,11 +158,10 @@ export function PujaTestimonialModal({
                         aria-label={`Rate ${star} stars`}
                       >
                         <Star
-                          className={`size-6 transition-colors ${
-                            star <= rating
+                          className={`size-6 transition-colors ${star <= rating
                               ? "text-amber-500 fill-amber-400"
                               : "text-stone-300"
-                          }`}
+                            }`}
                         />
                       </button>
                     ))}
@@ -212,9 +211,7 @@ export function PujaTestimonialModal({
                     placeholder={`Share how you felt after completing ${booking.pujaTitle}...`}
                     className="w-full px-3.5 py-2.5 rounded-xl bg-stone-50 border border-stone-200 text-xs text-stone-800 focus:bg-white focus:border-amber-500 focus:outline-none resize-none"
                   />
-                  <p className="text-[11px] text-stone-500 mt-1.5">
-                    Note: After admin approval, your testimonial will be displayed on the temple landing page and puja reviews.
-                  </p>
+
                 </div>
               </div>
 
@@ -243,3 +240,4 @@ export function PujaTestimonialModal({
     </AnimatePresence>
   );
 }
+

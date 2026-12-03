@@ -8,6 +8,8 @@ export const IMG = {
   festival: "/assets/gallery/IMG-20261007-WA0091.jpg",
   darshan: "/assets/gallery/IMG-20261007-WA0037.jpg",
   location: "/assets/gallery/IMG-20261007-WA0040.jpg",
+  contact: "/assets/gallery/IMG-20261009-WA0011.jpg",
+
   gallery: [
     "/assets/gallery/IMG-20261009-WA0014.jpg",
     "/assets/gallery/IMG-20261010-WA0057.jpg",

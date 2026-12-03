@@ -70,9 +70,9 @@ function SharedTestimonialModal({
     const firstCompleted = completedUnreviewed[0];
     setName(
       userName ||
-        (firstCompleted?.userName && firstCompleted.userName !== "Devotee"
-          ? String(firstCompleted.userName).trim()
-          : "")
+      (firstCompleted?.userName && firstCompleted.userName !== "Devotee"
+        ? String(firstCompleted.userName).trim()
+        : "")
     );
     setRole(user?.city && String(user.city).trim() ? `Devotee, ${String(user.city).trim()}` : "");
 
@@ -315,11 +315,10 @@ function SharedTestimonialModal({
                           aria-label={`Rate ${star} stars`}
                         >
                           <Star
-                            className={`size-6 transition-colors ${
-                              star <= rating
+                            className={`size-6 transition-colors ${star <= rating
                                 ? "text-amber-500 fill-amber-400"
                                 : "text-stone-300"
-                            }`}
+                              }`}
                           />
                         </button>
                       ))}
@@ -369,9 +368,7 @@ function SharedTestimonialModal({
                       rows={4}
                       className="w-full px-3.5 py-3 rounded-xl bg-white border border-stone-300 text-xs focus:border-amber-500 focus:outline-none resize-none"
                     />
-                    <p className="text-[11px] text-stone-500 mt-1">
-                      Submitted testimonials are reviewed by the temple admin before publishing on the website.
-                    </p>
+
                   </div>
                 </div>
 

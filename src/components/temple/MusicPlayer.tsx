@@ -86,7 +86,7 @@ export function MusicPlayer() {
             setIsPlaying(true);
             cleanupUnlockListeners();
           })
-          .catch(() => {});
+          .catch(() => { });
       }
     };
 
@@ -223,7 +223,7 @@ export function MusicPlayer() {
     if (audio.paused) {
       try {
         localStorage.removeItem("mahalaxmi_music_disabled");
-      } catch {}
+      } catch { }
       audio
         .play()
         .then(() => setIsPlaying(true))
@@ -233,7 +233,7 @@ export function MusicPlayer() {
     } else {
       try {
         localStorage.setItem("mahalaxmi_music_disabled", "true");
-      } catch {}
+      } catch { }
       audio.pause();
       setIsPlaying(false);
     }
@@ -259,40 +259,31 @@ export function MusicPlayer() {
             ? { left: `${position.x}px`, top: `${position.y}px` }
             : undefined
         }
-        className={`fixed z-40 flex items-center select-none touch-none ${
-          position ? "" : "bottom-5 right-5 sm:bottom-6 sm:right-6"
-        } ${isDragging ? "cursor-grabbing scale-[1.03] transition-transform duration-75" : "cursor-grab"}`}
+        className={`fixed z-40 flex items-center select-none touch-none ${position ? "" : "bottom-5 right-5 sm:bottom-6 sm:right-6"
+          } ${isDragging ? "cursor-grabbing scale-[1.03] transition-transform duration-75" : "cursor-grab"}`}
         title="Drag to move anywhere • Click to play or pause chants"
       >
         <button
           type="button"
           onClick={togglePlayback}
           aria-label={isPlaying ? "Pause temple chants" : "Play temple chants"}
-          className={`group relative flex items-center gap-2.5 sm:gap-3 px-3 py-2.5 sm:px-3.5 sm:py-3 rounded-full border transition-all duration-300 shadow-xl ${
-            isDragging ? "cursor-grabbing ring-2 ring-amber-400/70" : "cursor-pointer"
-          } ${
-            isPlaying
+          className={`group relative flex items-center gap-2.5 sm:gap-3 px-3 py-2.5 sm:px-3.5 sm:py-3 rounded-full border transition-all duration-300 shadow-xl ${isDragging ? "cursor-grabbing ring-2 ring-amber-400/70" : "cursor-pointer"
+            } ${isPlaying
               ? "bg-gradient-to-r from-[#2B0812] via-[#1A040A] to-[#2B0812] border-amber-400/60 shadow-[0_10px_25px_-5px_rgba(180,83,9,0.4)] text-amber-200"
-              : `bg-stone-900/95 hover:bg-stone-900 border-amber-500/50 text-stone-200 shadow-2xl ${
-                  isDragging ? "" : "animate-bounce-subtle"
-                }`
-          }`}
+              : `bg-stone-900/95 hover:bg-stone-900 border-amber-500/50 text-stone-200 shadow-2xl ${isDragging ? "" : "animate-bounce-subtle"
+              }`
+            }`}
         >
           {/* Animated Glowing Ring */}
           <span
             aria-hidden
-            className={`absolute -inset-0.5 rounded-full blur-xs pointer-events-none transition-opacity duration-300 ${
-              isPlaying
+            className={`absolute -inset-0.5 rounded-full blur-xs pointer-events-none transition-opacity duration-300 ${isPlaying
                 ? "bg-gradient-to-r from-amber-400/40 via-yellow-400/20 to-amber-500/40 animate-pulse opacity-100"
                 : "bg-amber-400/30 opacity-75"
-            }`}
+              }`}
           />
 
-          {/* Drag Grip Handle Indicator */}
-          <GripVertical
-            aria-hidden
-            className="relative z-10 size-3.5 text-amber-300/60 group-hover:text-amber-200 transition-colors shrink-0 -mr-1"
-          />
+
 
           {/* Icon / Sound Visualizer Bars */}
           <div className="relative z-10 flex items-center justify-center size-7 rounded-full bg-amber-400/15 border border-amber-400/30 text-amber-300 shrink-0">
