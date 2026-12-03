@@ -162,9 +162,11 @@ function CheckoutForm({ dbService }: { dbService: any }) {
     });
   };
 
+  const AASHIRWAD_BOX_PRICE = 120;
   const sevasTotal = selectedPuja.price;
   const addonsTotal = Object.values(selectedAddons).reduce((a, b) => a + b, 0);
-  const totalAmount = sevasTotal + addonsTotal;
+  const aashirwadBoxTotal = wantAashirwadBox === "yes" ? AASHIRWAD_BOX_PRICE : 0;
+  const totalAmount = sevasTotal + addonsTotal + aashirwadBoxTotal;
 
   const matchedOccasion = festivalDates?.find((d: any) => d.date === selectedDate)?.occasion;
 
@@ -257,9 +259,11 @@ function CheckoutForm({ dbService }: { dbService: any }) {
 
       // Build offerings summary string
       const selectedAddonsList = allOfferings.filter((a: any) => selectedAddons[a.id]);
-      const addonsSummary = selectedAddonsList.length > 0
-        ? selectedAddonsList.map((a: any) => `${a.title} (₹${a.price})`).join(", ")
-        : "";
+      const addonParts = selectedAddonsList.map((a: any) => `${a.title} (₹${a.price})`);
+      if (wantAashirwadBox === "yes") {
+        addonParts.push(`Aashirwad Box (₹${AASHIRWAD_BOX_PRICE})`);
+      }
+      const addonsSummary = addonParts.join(", ");
 
       // Build delivery address string
       const deliveryAddress = wantAashirwadBox === "yes"
@@ -1039,32 +1043,37 @@ function CheckoutForm({ dbService }: { dbService: any }) {
 
                 {/* Aashirwad Box Toggle & Address */}
                 <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200 space-y-3">
-                  <div className="flex items-center justify-between">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div>
-                      <h4 className="font-bold text-amber-950 flex items-center gap-1.5">
+                      <h4 className="font-bold text-amber-950 flex flex-wrap items-center gap-1.5">
                         <Package className="size-4 text-amber-800" />
                         <span>Would you like to receive the Aashirwad box?</span>
+                        <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-200/80 text-amber-950 border border-amber-300">
+                          +₹{AASHIRWAD_BOX_PRICE}
+                        </span>
                       </h4>
-                      <p className="text-[11px] text-stone-600">Contains Ganga Jal and sacred Tirth elements.</p>
+                      <p className="text-[11px] text-stone-600">
+                        Contains Ganga Jal and sacred Tirth elements (courier charges: ₹{AASHIRWAD_BOX_PRICE}).
+                      </p>
                     </div>
 
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-2 shrink-0">
                       <button
                         type="button"
                         onClick={() => setWantAashirwadBox("yes")}
-                        className={`px-5 py-2 rounded-xl font-bold text-xs transition-all ${wantAashirwadBox === "yes"
+                        className={`px-4 py-2 rounded-xl font-bold text-xs transition-all cursor-pointer ${wantAashirwadBox === "yes"
                           ? "bg-amber-800 text-white shadow-md"
-                          : "bg-white text-stone-700 border border-stone-300"
+                          : "bg-white text-stone-700 border border-stone-300 hover:border-amber-400"
                           }`}
                       >
-                        Yes
+                        Yes (+₹{AASHIRWAD_BOX_PRICE})
                       </button>
                       <button
                         type="button"
                         onClick={() => setWantAashirwadBox("no")}
-                        className={`px-5 py-2 rounded-xl font-bold text-xs transition-all ${wantAashirwadBox === "no"
+                        className={`px-5 py-2 rounded-xl font-bold text-xs transition-all cursor-pointer ${wantAashirwadBox === "no"
                           ? "bg-stone-800 text-white shadow-md"
-                          : "bg-white text-stone-700 border border-stone-300"
+                          : "bg-white text-stone-700 border border-stone-300 hover:border-stone-400"
                           }`}
                       >
                         No
@@ -1136,12 +1145,17 @@ function CheckoutForm({ dbService }: { dbService: any }) {
                   )}
                 </div>
 
-                <div className="p-5 rounded-3xl bg-[#3C0F1A] text-white flex items-center justify-between shadow-xl">
+                <div className="p-5 rounded-3xl bg-[#3C0F1A] text-white flex items-center justify-between shadow-xl gap-3">
                   <div>
                     <span className="text-[9px] text-amber-200 uppercase block font-semibold">Total Dakshina</span>
                     <span className="font-serif text-3xl font-bold text-[var(--gold)]">
                       ₹{totalAmount}
                     </span>
+                    {aashirwadBoxTotal > 0 && (
+                      <span className="block text-[10px] text-amber-200/90 mt-0.5">
+                        Includes Aashirwad Box (+₹{AASHIRWAD_BOX_PRICE})
+                      </span>
+                    )}
                   </div>
 
                   <button
@@ -1316,8 +1330,14 @@ function CheckoutForm({ dbService }: { dbService: any }) {
                 </div>
 
                 {wantAashirwadBox === "yes" && (
-                  <div className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-[11px] text-stone-800">
-                    <strong>Aashirwad Box Address:</strong> {houseNo}, {roadArea}, {cityName}, {stateName} - {pincode}
+                  <div className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-[11px] text-stone-800 space-y-1">
+                    <div className="flex items-center justify-between font-bold text-amber-950">
+                      <span>Aashirwad Box (Ganga Jal &amp; Sacred Tirth)</span>
+                      <span>+₹{AASHIRWAD_BOX_PRICE}</span>
+                    </div>
+                    <div>
+                      <strong>Delivery Address:</strong> {houseNo}, {roadArea}, {landmark ? `${landmark}, ` : ""}{cityName}, {stateName} - {pincode}
+                    </div>
                   </div>
                 )}
 
