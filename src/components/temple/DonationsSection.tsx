@@ -147,6 +147,7 @@ export function DonationsSection({ isStandalonePage = false }: { isStandalonePag
   const handleDonateSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMsg(null);
+    setWhatsappSentStatus(null);
 
     const finalAmount = typeof amount === "number" ? amount : parseInt(customAmount, 10);
     if (!finalAmount || finalAmount < 1) {
@@ -211,7 +212,9 @@ export function DonationsSection({ isStandalonePage = false }: { isStandalonePag
             } catch (waErr: any) {
               waStatus = {
                 dispatched: false,
-                message: `Automatic WhatsApp dispatch pending (${waErr?.message || "use PDF download below"}).`,
+                message:
+                  waErr?.message ||
+                  "WhatsApp receipt could not be dispatched. Please use the 80G PDF download below.",
               };
             }
           }
