@@ -3,7 +3,7 @@
 import { Navbar } from "@/src/components/temple/Navbar";
 import { Footer } from "@/src/components/temple/Footer";
 import { PageHero } from "@/src/components/temple/PageHero";
-import { User, Phone, Mail, MapPin, ShieldCheck, Sparkles, Edit3, Check, X, LogIn } from "lucide-react";
+import { User, Phone, MapPin, ShieldCheck, Sparkles, Edit3, Check, X, LogIn } from "lucide-react";
 import { motion } from "framer-motion";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { userApi, bookingApi } from "@/src/lib/api";
@@ -48,7 +48,6 @@ export default function ProfilePage() {
 
   const [editForm, setEditForm] = useState({
     name: "",
-    email: "",
     mobile: "",
     gotra: "",
     city: "",
@@ -62,7 +61,6 @@ export default function ProfilePage() {
       const isCustomName = currentName && currentName !== "Devotee" && !currentName.startsWith("gAAAAA") && currentName.length <= 60;
       setEditForm({
         name: isCustomName ? currentName : "",
-        email: activeUser.email || "",
         mobile: activeUser.mobile && !activeUser.mobile.startsWith("gAAAAA") ? activeUser.mobile : "",
         gotra: activeUser.gotra || "",
         city: activeUser.city || "",
@@ -228,23 +226,6 @@ export default function ProfilePage() {
                           {activeDevotee?.mobile && !activeDevotee.mobile.startsWith("gAAAAA") ? activeDevotee.mobile : "N/A"}
                         </span>
                       </div>
-                    </div>
-
-                    <div>
-                      <span className="text-xs text-stone-500 font-semibold block">Email Address</span>
-                      {isEditing ? (
-                        <input
-                          type="email"
-                          value={editForm.email}
-                          onChange={(e) => setEditForm({ ...editForm, email: e.target.value })}
-                          className="mt-1 w-full p-2 border border-stone-300 rounded-lg text-stone-900 bg-white focus:outline-none focus:border-amber-500"
-                        />
-                      ) : (
-                        <div className="flex items-center gap-2 mt-0.5">
-                          <Mail className="size-3.5 text-amber-800" />
-                          <span className="text-stone-800">{activeDevotee?.email || "Not provided"}</span>
-                        </div>
-                      )}
                     </div>
 
                     <div>

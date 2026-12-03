@@ -16,7 +16,6 @@ export interface DevoteeUser {
   id: number | string;
   name: string | null;
   mobile: string;
-  email: string | null;
   gotra?: string | null;
   gan?: string | null;
   address?: string | null;
@@ -40,7 +39,7 @@ interface AuthContextType {
   modalTab: "login" | "signup";
   openLoginModal: (tab?: "login" | "signup") => void;
   closeLoginModal: () => void;
-  login: (phone: string, otp?: string, name?: string, email?: string) => Promise<{ success: boolean; message: string; is_new_user?: boolean }>;
+  login: (phone: string, otp?: string, name?: string) => Promise<{ success: boolean; message: string; is_new_user?: boolean }>;
   requestOtp: (phone: string) => Promise<{ message: string; otp?: string }>;
   logout: () => void;
   refreshUser: () => Promise<void>;
@@ -149,12 +148,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const handleLogin = useCallback(
-    async (phone: string, otp?: string, name?: string, email?: string) => {
+    async (phone: string, otp?: string, name?: string) => {
       const trimmed = phone.trim();
       const cleanPhone = trimmed.startsWith("+")
         ? "+" + trimmed.slice(1).replace(/\D/g, "")
         : "+" + trimmed.replace(/\D/g, "");
-      const res = await authApi.login(cleanPhone, otp, name?.trim(), email?.trim());
+      const res = await authApi.login(cleanPhone, otp, name?.trim());
 
       // If backend returned user data directly, update context immediately
       if (res?.user) {

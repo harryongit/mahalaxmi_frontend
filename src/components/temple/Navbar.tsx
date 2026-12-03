@@ -247,7 +247,7 @@ export function Navbar() {
                             {displayName}
                           </h4>
                           <p className="text-[11px] text-amber-200/70">
-                            {user?.mobile && !user.mobile.startsWith("gAAAAA") ? user.mobile : (user?.email || "")}
+                            {user?.mobile && !user.mobile.startsWith("gAAAAA") ? user.mobile : ""}
                           </p>
                         </div>
                       </div>

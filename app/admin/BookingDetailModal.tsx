@@ -79,10 +79,6 @@ export function BookingDetailModal({
 
   const cleanMobile = (booking.mobile || "").replace(/\D/g, "").slice(-10);
   const cleanWhatsapp = (booking.whatsapp || booking.mobile || "").replace(/\D/g, "").slice(-10);
-  const hasEmail =
-    booking.email &&
-    String(booking.email).trim() &&
-    !String(booking.email).startsWith("gAAAAA");
 
   const addonItems = (booking.addons || "")
     .split(",")
@@ -220,13 +216,6 @@ export function BookingDetailModal({
                   </a>
                 )}
               </div>
-
-              {hasEmail && (
-                <div className="p-3 rounded-xl bg-white border border-stone-200/80 sm:col-span-2">
-                  <span className="text-[10px] text-stone-500 uppercase font-semibold block">Email Address</span>
-                  <span className="font-medium text-stone-900 block mt-0.5">{booking.email}</span>
-                </div>
-              )}
             </div>
           </div>
 

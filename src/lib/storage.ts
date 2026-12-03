@@ -32,7 +32,6 @@ export interface StoredUserDetails {
   id: number | string;
   name: string | null;
   mobile: string;
-  email?: string | null;
   city?: string | null;
   address?: string | null;
   gotra?: string | null;
@@ -69,7 +68,6 @@ export function saveUserSession(token: string, user: Partial<StoredUserDetails>)
     id: user.id ?? "",
     name: cleanName,
     mobile: user.mobile ?? "",
-    email: user.email ?? null,
     city: user.city ?? null,
     address: user.address ?? null,
     gotra: user.gotra ?? null,

@@ -14,7 +14,6 @@ export type DevoteeUser = {
   totalBookings: number;
   totalSpent: number;
   status?: string;
-  email?: string;
 };
 
 export type SevaBooking = {
@@ -22,7 +21,6 @@ export type SevaBooking = {
   bookingRef: string;
   userName: string;
   mobile: string;
-  email?: string;
   whatsapp?: string;
   gotra: string;
   familyMembers: string;

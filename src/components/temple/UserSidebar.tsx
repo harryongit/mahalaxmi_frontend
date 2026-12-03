@@ -26,7 +26,7 @@ interface UserSidebarProps {
 export function UserSidebar({ isOpen, onClose }: UserSidebarProps) {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [showLoginModal, setShowLoginModal] = useState(false);
-  const [localUser, setLocalUser] = useState<{ name: string; phone: string; email: string } | null>(null);
+  const [localUser, setLocalUser] = useState<{ name: string; phone: string } | null>(null);
 
   // Fetch real user data
   const { data: user } = useQuery({
@@ -41,7 +41,7 @@ export function UserSidebar({ isOpen, onClose }: UserSidebarProps) {
     enabled: isLoggedIn,
   });
 
-  const handleLoginSuccess = (userData: { name: string; phone: string; email: string }) => {
+  const handleLoginSuccess = (userData: { name: string; phone: string }) => {
     setLocalUser(userData);
     setIsLoggedIn(true);
     setShowLoginModal(false);
@@ -53,8 +53,6 @@ export function UserSidebar({ isOpen, onClose }: UserSidebarProps) {
   };
 
   const displayName = user?.name || localUser?.name || "Devotee";
-  
-  const displayEmail = user?.email || localUser?.email;
   const displayPhone = user?.mobile || localUser?.phone;
 
   return (
@@ -154,7 +152,7 @@ export function UserSidebar({ isOpen, onClose }: UserSidebarProps) {
                       </div>
                       <div>
                         <h4 className="font-semibold text-stone-900 text-sm">{displayName}</h4>
-                        <p className="text-xs text-stone-500">{displayPhone || displayEmail}</p>
+                        <p className="text-xs text-stone-500">{displayPhone || ""}</p>
                       </div>
                     </div>
                     <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-medium bg-emerald-100 text-emerald-800 border border-emerald-300">

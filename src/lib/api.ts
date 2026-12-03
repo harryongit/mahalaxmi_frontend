@@ -229,11 +229,10 @@ export const authApi = {
       method: 'POST',
       body: { phone_number: phoneNumber },
     }),
-  login: async (phoneNumber: string, otp?: string, name?: string, email?: string) => {
+  login: async (phoneNumber: string, otp?: string, name?: string) => {
     const payload: any = { phone_number: phoneNumber };
     if (otp && otp.trim()) payload.otp = otp.trim();
     if (name && name.trim()) payload.name = name.trim();
-    if (email && email.trim()) payload.email = email.trim();
 
     const data = await apiFetch<{
       message: string;
