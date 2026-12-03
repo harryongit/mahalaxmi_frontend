@@ -175,18 +175,45 @@ export function DonationsSection({ isStandalonePage = false }: { isStandalonePag
       // 1. Create Razorpay order on backend
       const order = await paymentApi.createOrder(finalAmount);
       const donorDisplayName = isAnonymous ? "Gupt Devotee (Anonymous)" : trimmedName;
+      let failedRecorded = false;
+
+      const recordFailedAttempt = async (failedPaymentId: string | undefined, reason: string) => {
+        if (failedRecorded) return;
+        failedRecorded = true;
+        try {
+          await contentApi.createDonation({
+            name: donorDisplayName,
+            amount: finalAmount,
+            purpose: selectedCause.title,
+            payment_id: failedPaymentId || order.order_id,
+            phone: cleanPhone,
+            date: new Date().toISOString().slice(0, 10),
+            status: "Failed",
+            failure_reason: reason.slice(0, 255),
+          });
+        } catch (logErr) {
+          console.warn("Could not record failed donation attempt:", logErr);
+        }
+      };
 
       // Helper to execute donation completion & auto-dispatch WhatsApp invoice
       const finalizeDonation = async (paymentId: string, orderId: string, signature?: string) => {
-        try {
-          if (signature) {
+        if (signature) {
+          try {
             await paymentApi.verifySignature({
               razorpay_order_id: orderId,
               razorpay_payment_id: paymentId,
               razorpay_signature: signature,
             });
+          } catch (verifyErr: any) {
+            const failMsg = verifyErr?.message || "Payment verification failed. Please retry.";
+            await recordFailedAttempt(paymentId, failMsg);
+            setErrorMsg(failMsg);
+            return;
           }
+        }
 
+        try {
           const donationPayload = {
             name: donorDisplayName,
             amount: finalAmount,
@@ -194,6 +221,7 @@ export function DonationsSection({ isStandalonePage = false }: { isStandalonePag
             payment_id: paymentId,
             phone: cleanPhone,
             date: new Date().toISOString().slice(0, 10),
+            status: "Success",
           };
 
           const savedDonation = await contentApi.createDonation(donationPayload);
@@ -301,8 +329,12 @@ export function DonationsSection({ isStandalonePage = false }: { isStandalonePag
         const RzpConstructor = (window as any).Razorpay || Razorpay;
         if (RzpConstructor) {
           const rzpayInstance = new RzpConstructor(options);
-          rzpayInstance.on("payment.failed", function (resp: any) {
-            setErrorMsg(resp?.error?.description || "Payment failed. Please retry.");
+          rzpayInstance.on("payment.failed", async function (resp: any) {
+            const failReason =
+              resp?.error?.description || resp?.error?.reason || "Payment failed. Please retry.";
+            const failedPaymentId = resp?.error?.metadata?.payment_id || order.order_id;
+            await recordFailedAttempt(failedPaymentId, failReason);
+            setErrorMsg(failReason);
             setLoading(false);
           });
           rzpayInstance.open();

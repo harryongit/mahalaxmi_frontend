@@ -25,6 +25,7 @@ import {
   Landmark,
   MessageSquare,
   Sparkles,
+  AlertTriangle,
 } from "lucide-react";
 
 export default function DonationsAdminPage() {
@@ -33,6 +34,7 @@ export default function DonationsAdminPage() {
   // Search, filter & sorting
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedPurpose, setSelectedPurpose] = useState("ALL");
+  const [selectedStatus, setSelectedStatus] = useState<"ALL" | "Success" | "Failed">("ALL");
   const [sortBy, setSortBy] = useState<"newest" | "oldest" | "amount_desc" | "amount_asc">("newest");
 
   // Loading & refresh state
@@ -41,6 +43,10 @@ export default function DonationsAdminPage() {
   const [sendingWhatsAppId, setSendingWhatsAppId] = useState<string | number | null>(null);
 
   const handleSendWhatsApp = async (donation: DonationItem) => {
+    if ((donation.status || "").toLowerCase() === "failed") {
+      toast.error("Cannot dispatch 80G WhatsApp receipt for a failed transaction.");
+      return;
+    }
     if (!donation.phone) {
       toast.error("This donation has no devotee phone / WhatsApp number on record.");
       return;
@@ -80,6 +86,8 @@ export default function DonationsAdminPage() {
             date: d.date || new Date().toISOString().slice(0, 10),
             payment_id: d.payment_id || null,
             phone: d.phone || null,
+            status: d.status || "Success",
+            failure_reason: d.failure_reason || null,
           })),
         }));
       }
@@ -110,7 +118,7 @@ export default function DonationsAdminPage() {
       return;
     }
 
-    const headers = ["ID", "Devotee Name", "Amount (INR)", "Purpose", "Date", "Payment ID", "Phone"];
+    const headers = ["ID", "Devotee Name", "Amount (INR)", "Purpose", "Date", "Payment ID", "Phone", "Status", "Failure Reason"];
     const rows = s.donations.map((d) => [
       d.id,
       `"${(d.name || "").replace(/"/g, '""')}"`,
@@ -119,6 +127,8 @@ export default function DonationsAdminPage() {
       d.date || "",
       `"${(d.payment_id || "").replace(/"/g, '""')}"`,
       `"${(d.phone || "").replace(/"/g, '""')}"`,
+      `"${(d.status || "Success").replace(/"/g, '""')}"`,
+      `"${(d.failure_reason || "").replace(/"/g, '""')}"`,
     ]);
 
     const csvContent = "data:text/csv;charset=utf-8," + [headers.join(","), ...rows.map((r) => r.join(","))].join("\n");
@@ -131,10 +141,18 @@ export default function DonationsAdminPage() {
     document.body.removeChild(link);
   };
 
-  // Computed summary metrics
-  const totalAmount = useMemo(() => s.donations.reduce((sum, d) => sum + (d.amount || 0), 0), [s.donations]);
-  const totalDonors = s.donations.length;
-  const razorpayVerifiedCount = useMemo(() => s.donations.filter((d) => d.payment_id && d.payment_id.startsWith("pay_")).length, [s.donations]);
+  // Computed summary metrics (only successful offerings count toward collected Danam)
+  const successfulDonations = useMemo(
+    () => s.donations.filter((d) => (d.status || "Success").toLowerCase() !== "failed"),
+    [s.donations]
+  );
+  const failedCount = s.donations.length - successfulDonations.length;
+  const totalAmount = useMemo(() => successfulDonations.reduce((sum, d) => sum + (d.amount || 0), 0), [successfulDonations]);
+  const totalDonors = successfulDonations.length;
+  const razorpayVerifiedCount = useMemo(
+    () => successfulDonations.filter((d) => d.payment_id && d.payment_id.startsWith("pay_")).length,
+    [successfulDonations]
+  );
 
   // Unique purposes for filter
   const uniquePurposes = useMemo(() => {
@@ -149,6 +167,14 @@ export default function DonationsAdminPage() {
   const filteredDonations = useMemo(() => {
     return s.donations
       .filter((d) => {
+        const isFailed = (d.status || "Success").toLowerCase() === "failed";
+        if (selectedStatus === "Success" && isFailed) {
+          return false;
+        }
+        if (selectedStatus === "Failed" && !isFailed) {
+          return false;
+        }
+
         // Purpose filter
         if (selectedPurpose !== "ALL" && d.purpose !== selectedPurpose) {
           return false;
@@ -161,7 +187,9 @@ export default function DonationsAdminPage() {
           const matchPurpose = (d.purpose || "").toLowerCase().includes(q);
           const matchPayment = (d.payment_id || "").toLowerCase().includes(q);
           const matchPhone = (d.phone || "").toLowerCase().includes(q);
-          if (!matchName && !matchPurpose && !matchPayment && !matchPhone) {
+          const matchStatus = (d.status || "Success").toLowerCase().includes(q);
+          const matchReason = (d.failure_reason || "").toLowerCase().includes(q);
+          if (!matchName && !matchPurpose && !matchPayment && !matchPhone && !matchStatus && !matchReason) {
             return false;
           }
         }
@@ -175,7 +203,7 @@ export default function DonationsAdminPage() {
         // newest default
         return (b.date || "").localeCompare(a.date || "") || Number(b.id) - Number(a.id);
       });
-  }, [s.donations, searchQuery, selectedPurpose, sortBy]);
+  }, [s.donations, searchQuery, selectedPurpose, selectedStatus, sortBy]);
 
   // Badge color helper for purpose
   const getPurposeBadgeClass = (purpose: string) => {
@@ -192,7 +220,7 @@ export default function DonationsAdminPage() {
       {/* Page Header */}
       <Head
         title="Donations & Danam"
-        sub={`Total Seva offerings received: ₹${totalAmount.toLocaleString("en-IN")} across ${totalDonors} offerings.`}
+        sub={`Total Seva offerings received: ₹${totalAmount.toLocaleString("en-IN")} across ${totalDonors} successful offerings${failedCount > 0 ? ` (${failedCount} failed)` : ""}.`}
         action={
           <div className="flex flex-wrap items-center gap-2.5">
             <button
@@ -254,7 +282,9 @@ export default function DonationsAdminPage() {
           <div className="mt-2 text-2xl sm:text-3xl font-serif font-bold text-emerald-700">
             {razorpayVerifiedCount}
           </div>
-          <p className="mt-1 text-[11px] text-stone-500 font-medium">Verified gateway payments</p>
+          <p className="mt-1 text-[11px] text-stone-500 font-medium">
+            Verified gateway payments{failedCount > 0 ? ` · ${failedCount} failed` : ""}
+          </p>
         </Card>
       </div>
 
@@ -295,6 +325,19 @@ export default function DonationsAdminPage() {
                   {p}
                 </option>
               ))}
+            </select>
+          </div>
+
+          {/* Status Filter Dropdown */}
+          <div>
+            <select
+              value={selectedStatus}
+              onChange={(e: any) => setSelectedStatus(e.target.value)}
+              className="rounded-xl border border-stone-200 bg-stone-50/70 px-3 py-2 text-xs text-stone-700 font-medium focus:bg-white focus:border-amber-500 focus:outline-none"
+            >
+              <option value="ALL">All Statuses</option>
+              <option value="Success">Success Only</option>
+              <option value="Failed">Failed Only</option>
             </select>
           </div>
 
@@ -340,9 +383,15 @@ export default function DonationsAdminPage() {
               </tr>
             ) : (
               filteredDonations.map((d) => {
-                const isRzp = d.payment_id && d.payment_id.startsWith("pay_");
+                const isFailed = (d.status || "Success").toLowerCase() === "failed";
+                const isRzp = !isFailed && d.payment_id && d.payment_id.startsWith("pay_");
                 return (
-                  <tr key={d.id} className="hover:bg-amber-50/30 transition-colors">
+                  <tr
+                    key={d.id}
+                    className={`transition-colors ${
+                      isFailed ? "bg-rose-50/35 hover:bg-rose-50/60" : "hover:bg-amber-50/30"
+                    }`}
+                  >
                     {/* Devotee */}
                     <td className="p-4 pl-6">
                       <div className="flex items-center gap-2.5">
@@ -421,15 +470,33 @@ export default function DonationsAdminPage() {
 
                     {/* Status */}
                     <td className="p-4 text-center">
-                      {isRzp ? (
+                      {isFailed ? (
+                        <div className="inline-flex flex-col items-center gap-0.5 max-w-[160px]">
+                          <span
+                            className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200"
+                            title={d.failure_reason || "Transaction failed"}
+                          >
+                            <AlertTriangle className="size-3 text-rose-600" />
+                            <span>Failed</span>
+                          </span>
+                          {d.failure_reason && (
+                            <span
+                              className="text-[10px] text-rose-700/80 truncate max-w-[155px]"
+                              title={d.failure_reason}
+                            >
+                              {d.failure_reason}
+                            </span>
+                          )}
+                        </div>
+                      ) : isRzp ? (
                         <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
                           <ShieldCheck className="size-3 text-emerald-600" />
-                          <span>Razorpay</span>
+                          <span>Success · Razorpay</span>
                         </span>
                       ) : (
                         <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200">
                           <Check className="size-3 text-blue-600" />
-                          <span>Verified</span>
+                          <span>Success</span>
                         </span>
                       )}
                     </td>
@@ -438,22 +505,33 @@ export default function DonationsAdminPage() {
                     <td className="p-4 pr-6 text-right whitespace-nowrap">
                       <div className="inline-flex items-center gap-1.5">
                         <button
-                          onClick={() => setReceiptDonation(d as any)}
-                          className="p-1.5 rounded-lg border border-stone-200 bg-white hover:bg-stone-50 text-stone-600 hover:text-[#380D12] transition-colors"
-                          title="View Official Receipt"
+                          onClick={() => !isFailed && setReceiptDonation(d as any)}
+                          disabled={isFailed}
+                          className={`p-1.5 rounded-lg border transition-colors ${
+                            isFailed
+                              ? "border-stone-200 bg-stone-50 text-stone-300 cursor-not-allowed"
+                              : "border-stone-200 bg-white hover:bg-stone-50 text-stone-600 hover:text-[#380D12] cursor-pointer"
+                          }`}
+                          title={isFailed ? "Receipt unavailable for failed transaction" : "View Official Receipt"}
                         >
                           <Eye className="size-3.5" />
                         </button>
 
                         <button
                           onClick={() => handleSendWhatsApp(d as any)}
-                          disabled={sendingWhatsAppId === d.id || !d.phone}
+                          disabled={isFailed || sendingWhatsAppId === d.id || !d.phone}
                           className={`p-1.5 rounded-lg border transition-colors ${
-                            !d.phone
+                            isFailed || !d.phone
                               ? "border-stone-200 bg-stone-50 text-stone-300 cursor-not-allowed"
                               : "border-emerald-200 bg-white hover:bg-emerald-50 text-emerald-700 cursor-pointer"
                           }`}
-                          title={d.phone ? `Send 80G PDF receipt to WhatsApp (${d.phone})` : "No phone number on record"}
+                          title={
+                            isFailed
+                              ? "WhatsApp receipt unavailable for failed transaction"
+                              : d.phone
+                              ? `Send 80G PDF receipt to WhatsApp (${d.phone})`
+                              : "No phone number on record"
+                          }
                         >
                           {sendingWhatsAppId === d.id ? (
                             <RefreshCw className="size-3.5 animate-spin text-emerald-700" />

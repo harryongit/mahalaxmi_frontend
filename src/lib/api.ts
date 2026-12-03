@@ -350,6 +350,8 @@ export interface DonationItem {
   date: string | null;
   payment_id: string | null;
   phone: string | null;
+  status?: string | null;
+  failure_reason?: string | null;
 }
 
 export interface DonationStats {

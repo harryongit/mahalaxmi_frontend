@@ -58,6 +58,8 @@ export type State = {
     date: string;
     payment_id?: string | null;
     phone?: string | null;
+    status?: string | null;
+    failure_reason?: string | null;
   }[];
   testimonials: { id: string; name: string; role: string; text: string; published: boolean }[];
   messages: { id: string; name: string; email: string; text: string; read: boolean }[];
