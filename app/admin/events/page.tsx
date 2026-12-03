@@ -21,6 +21,7 @@ import {
   CheckCircle2,
   AlertTriangle,
   Sparkles,
+  Star,
 } from "lucide-react";
 
 function toInputDate(raw?: string | null): string {
@@ -76,6 +77,15 @@ function formatTime24To12(hhmm: string): string {
   return `${String(h12).padStart(2, "0")}:${mStr} ${suffix}`;
 }
 
+function collectEventImages(ev: EventItem): string[] {
+  const list = Array.isArray(ev.images) ? ev.images : [];
+  const merged = [...list];
+  if (ev.image && !merged.includes(ev.image)) {
+    merged.unshift(ev.image);
+  }
+  return merged.map((u) => String(u || "").trim()).filter(Boolean);
+}
+
 export default function EventsAdminPage() {
   const { setS } = useAdmin();
 
@@ -91,8 +101,10 @@ export default function EventsAdminPage() {
 
   // Modals
   const [viewingEvent, setViewingEvent] = useState<EventItem | null>(null);
+  const [viewImageIdx, setViewImageIdx] = useState(0);
   const [isFormModalOpen, setIsFormModalOpen] = useState(false);
   const [editingEvent, setEditingEvent] = useState<EventItem | null>(null);
+  const [imageUrlInput, setImageUrlInput] = useState("");
 
   const [formData, setFormData] = useState({
     title: "",
@@ -102,7 +114,7 @@ export default function EventsAdminPage() {
     start_time: "",
     end_time: "",
     description: "",
-    image: "",
+    images: [] as string[],
   });
 
   const fetchEvents = async () => {
@@ -160,6 +172,7 @@ export default function EventsAdminPage() {
 
   const handleOpenCreate = () => {
     setEditingEvent(null);
+    setImageUrlInput("");
     setFormData({
       title: "",
       tag: "Major Utsav",
@@ -168,7 +181,7 @@ export default function EventsAdminPage() {
       start_time: "06:00",
       end_time: "21:00",
       description: "",
-      image: "",
+      images: [],
     });
     setIsFormModalOpen(true);
   };
@@ -176,6 +189,7 @@ export default function EventsAdminPage() {
   const handleOpenEdit = (ev: EventItem) => {
     const parsedTimes = parseTimeTokens(ev.time);
     setEditingEvent(ev);
+    setImageUrlInput("");
     setFormData({
       title: ev.title || ev.name || "",
       tag: ev.tag || "Festival",
@@ -184,26 +198,62 @@ export default function EventsAdminPage() {
       start_time: parsedTimes.startTime,
       end_time: parsedTimes.endTime,
       description: ev.description || ev.note || "",
-      image: ev.image || "",
+      images: collectEventImages(ev),
     });
     setIsFormModalOpen(true);
   };
 
-  const handleImageUpload = async (file: File) => {
+  const handleMultipleImageUpload = async (files: FileList) => {
+    if (!files || files.length === 0) return;
     setUploading(true);
+    const uploadedUrls: string[] = [];
     try {
-      const res = await adminContentApi.uploadImage(file);
-      if (res?.url) {
-        setFormData((prev) => ({ ...prev, image: res.url }));
-        toast.success(res.message || "Festival image uploaded successfully.");
+      for (const file of Array.from(files)) {
+        const res = await adminContentApi.uploadImage(file);
+        if (res?.url) {
+          uploadedUrls.push(res.url);
+        }
+      }
+      if (uploadedUrls.length > 0) {
+        setFormData((prev) => ({
+          ...prev,
+          images: Array.from(new Set([...prev.images, ...uploadedUrls])),
+        }));
+        toast.success(
+          `${uploadedUrls.length} festival ${uploadedUrls.length === 1 ? "image" : "images"} uploaded.`
+        );
       } else {
         throw new Error("No image URL returned from server.");
       }
     } catch (err: any) {
-      toast.error(err?.message || "Failed to upload festival image.");
+      toast.error(err?.message || "Failed to upload festival image(s).");
     } finally {
       setUploading(false);
     }
+  };
+
+  const handleAddImageUrl = () => {
+    const trimmed = imageUrlInput.trim();
+    if (!trimmed) return;
+    setFormData((prev) => ({
+      ...prev,
+      images: prev.images.includes(trimmed) ? prev.images : [...prev.images, trimmed],
+    }));
+    setImageUrlInput("");
+  };
+
+  const handleRemoveImage = (urlToRemove: string) => {
+    setFormData((prev) => ({
+      ...prev,
+      images: prev.images.filter((url) => url !== urlToRemove),
+    }));
+  };
+
+  const handleSetCoverImage = (urlToPromote: string) => {
+    setFormData((prev) => ({
+      ...prev,
+      images: [urlToPromote, ...prev.images.filter((url) => url !== urlToPromote)],
+    }));
   };
 
   const handleSave = async (e: React.FormEvent) => {
@@ -212,6 +262,7 @@ export default function EventsAdminPage() {
     const fromD = formData.from_date.trim();
     const toD = formData.to_date.trim();
     const desc = formData.description.trim();
+    const cleanedImages = formData.images.map((u) => u.trim()).filter(Boolean);
 
     if (!title) {
       toast.error("Please enter a festival title.");
@@ -227,6 +278,10 @@ export default function EventsAdminPage() {
     }
     if (!desc) {
       toast.error("Please enter a festival description.");
+      return;
+    }
+    if (cleanedImages.length === 0) {
+      toast.error("At least one festival image is mandatory.");
       return;
     }
 
@@ -249,7 +304,8 @@ export default function EventsAdminPage() {
       time: timeFormatted,
       description: desc,
       note: desc,
-      image: formData.image.trim(),
+      image: cleanedImages[0],
+      images: cleanedImages,
     };
 
     setSaving(true);
@@ -284,6 +340,8 @@ export default function EventsAdminPage() {
       setDeletingId(null);
     }
   };
+
+  const viewingImages = viewingEvent ? collectEventImages(viewingEvent) : [];
 
   return (
     <div className="space-y-6">
@@ -406,7 +464,8 @@ export default function EventsAdminPage() {
             ) : (
               filteredEvents.map((ev) => {
                 const isExpired = Boolean(ev.is_expired);
-                const imgUrl = getMediaUrl(ev.image);
+                const imagesList = collectEventImages(ev);
+                const primaryUrl = imagesList[0] ? getMediaUrl(imagesList[0]) : "";
                 const dateLabel =
                   ev.from_date && ev.to_date && ev.from_date !== ev.to_date
                     ? `${ev.from_date} – ${ev.to_date}`
@@ -422,15 +481,20 @@ export default function EventsAdminPage() {
                     {/* Festival Image & Title */}
                     <td className="p-4 pl-6">
                       <div className="flex items-center gap-3">
-                        <div className="size-12 rounded-xl overflow-hidden border border-stone-200 bg-stone-100 shrink-0 flex items-center justify-center">
-                          {imgUrl ? (
+                        <div className="relative size-12 rounded-xl overflow-hidden border border-stone-200 bg-stone-100 shrink-0 flex items-center justify-center">
+                          {primaryUrl ? (
                             <img
-                              src={imgUrl}
+                              src={primaryUrl}
                               alt={ev.title || ev.name || "Festival"}
                               className="size-full object-cover"
                             />
                           ) : (
                             <ImageIcon className="size-5 text-stone-300" />
+                          )}
+                          {imagesList.length > 1 && (
+                            <span className="absolute bottom-0.5 right-0.5 px-1 py-0.2 rounded bg-black/75 text-white text-[9px] font-bold">
+                              +{imagesList.length - 1}
+                            </span>
                           )}
                         </div>
                         <div className="min-w-0">
@@ -493,7 +557,10 @@ export default function EventsAdminPage() {
                       <div className="inline-flex items-center gap-1.5">
                         <button
                           type="button"
-                          onClick={() => setViewingEvent(ev)}
+                          onClick={() => {
+                            setViewImageIdx(0);
+                            setViewingEvent(ev);
+                          }}
                           className="p-1.5 rounded-lg border border-stone-200 bg-white hover:bg-stone-50 text-stone-600 hover:text-[#380D12] transition-colors cursor-pointer"
                           title="View Festival Details"
                         >
@@ -531,7 +598,7 @@ export default function EventsAdminPage() {
       {/* VIEW FESTIVAL MODAL */}
       {viewingEvent && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
-          <div className="w-full max-w-lg rounded-3xl border border-amber-900/20 bg-white overflow-hidden shadow-2xl relative text-stone-800">
+          <div className="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-3xl border border-amber-900/20 bg-white shadow-2xl relative text-stone-800">
             <button
               type="button"
               onClick={() => setViewingEvent(null)}
@@ -542,9 +609,9 @@ export default function EventsAdminPage() {
             </button>
 
             <div className="relative aspect-video w-full bg-stone-100">
-              {getMediaUrl(viewingEvent.image) ? (
+              {viewingImages[viewImageIdx] ? (
                 <img
-                  src={getMediaUrl(viewingEvent.image)}
+                  src={getMediaUrl(viewingImages[viewImageIdx])}
                   alt={viewingEvent.title || viewingEvent.name || "Festival"}
                   className="size-full object-cover"
                 />
@@ -571,6 +638,25 @@ export default function EventsAdminPage() {
                 )}
               </div>
             </div>
+
+            {viewingImages.length > 1 && (
+              <div className="px-6 pt-3 flex items-center gap-2 overflow-x-auto">
+                {viewingImages.map((imgUrl, idx) => (
+                  <button
+                    key={`${imgUrl}-${idx}`}
+                    type="button"
+                    onClick={() => setViewImageIdx(idx)}
+                    className={`size-12 rounded-xl overflow-hidden border-2 shrink-0 cursor-pointer transition-all ${
+                      idx === viewImageIdx
+                        ? "border-amber-600 scale-105"
+                        : "border-stone-200 opacity-70 hover:opacity-100"
+                    }`}
+                  >
+                    <img src={getMediaUrl(imgUrl)} alt="" className="size-full object-cover" />
+                  </button>
+                ))}
+              </div>
+            )}
 
             <div className="p-6 space-y-4">
               <div>
@@ -705,9 +791,7 @@ export default function EventsAdminPage() {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-bold text-stone-600 mb-1">
-                    Start Time
-                  </label>
+                  <label className="block text-xs font-bold text-stone-600 mb-1">Start Time</label>
                   <input
                     type="time"
                     value={formData.start_time}
@@ -743,56 +827,111 @@ export default function EventsAdminPage() {
                 />
               </div>
 
-              {/* Image Upload & URL */}
-              <div className="space-y-2">
-                <label className="block text-xs font-bold text-stone-600">
-                  Festival Image
-                </label>
+              {/* Multiple Images Upload & URL */}
+              <div className="space-y-2.5">
+                <div className="flex items-center justify-between">
+                  <label className="block text-xs font-bold text-stone-600">
+                    Festival Images <span className="text-rose-500">*</span>{" "}
+                    <span className="text-[11px] font-normal text-stone-400">
+                      (Multiple allowed, at least 1 required)
+                    </span>
+                  </label>
+                  <span className="text-[11px] font-semibold text-amber-800">
+                    {formData.images.length} selected
+                  </span>
+                </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
-                  <div className="sm:col-span-5 relative aspect-video rounded-xl overflow-hidden border border-stone-200 bg-stone-100 flex items-center justify-center">
-                    {getMediaUrl(formData.image) ? (
-                      <img
-                        src={getMediaUrl(formData.image)}
-                        alt="Festival Preview"
-                        className="size-full object-cover"
-                      />
+                {/* Upload & Add URL Controls */}
+                <div className="flex flex-col sm:flex-row gap-2">
+                  <label className="py-2 px-3.5 rounded-xl border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-900 font-bold text-xs flex items-center justify-center gap-1.5 cursor-pointer transition-colors shrink-0">
+                    {uploading ? (
+                      <Loader2 className="size-3.5 animate-spin" />
                     ) : (
-                      <div className="text-center text-stone-400">
-                        <ImageIcon className="size-6 mx-auto stroke-1" />
-                        <span className="text-[10px]">No Image</span>
-                      </div>
-                    )}
-                    {uploading && (
-                      <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
-                        <Loader2 className="size-5 animate-spin text-amber-300" />
-                      </div>
-                    )}
-                  </div>
-
-                  <div className="sm:col-span-7 space-y-2">
-                    <label className="w-full py-2 px-3 rounded-xl border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-900 font-bold text-xs flex items-center justify-center gap-1.5 cursor-pointer transition-colors">
                       <Upload className="size-3.5" />
-                      <span>Upload Banner Image</span>
-                      <input
-                        type="file"
-                        accept="image/*"
-                        className="hidden"
-                        onChange={(ev) => {
-                          const file = ev.target.files?.[0];
-                          if (file) handleImageUpload(file);
-                        }}
-                      />
-                    </label>
+                    )}
+                    <span>{uploading ? "Uploading..." : "Upload Image(s)"}</span>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      multiple
+                      disabled={uploading}
+                      className="hidden"
+                      onChange={(ev) => {
+                        if (ev.target.files) handleMultipleImageUpload(ev.target.files);
+                        ev.target.value = "";
+                      }}
+                    />
+                  </label>
+
+                  <div className="flex-1 flex gap-1.5">
                     <input
                       type="text"
                       placeholder="Or paste image URL (https://...)"
-                      value={formData.image}
-                      onChange={(e) => setFormData({ ...formData, image: e.target.value })}
-                      className="w-full px-3 py-2 rounded-xl border border-stone-200 bg-stone-50 text-[11px] text-stone-700 font-mono focus:bg-white focus:border-amber-500 focus:outline-none"
+                      value={imageUrlInput}
+                      onChange={(e) => setImageUrlInput(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter") {
+                          e.preventDefault();
+                          handleAddImageUrl();
+                        }
+                      }}
+                      className="flex-1 px-3 py-2 rounded-xl border border-stone-200 bg-stone-50 text-[11px] text-stone-700 font-mono focus:bg-white focus:border-amber-500 focus:outline-none"
                     />
+                    <button
+                      type="button"
+                      onClick={handleAddImageUrl}
+                      className="px-3 py-2 rounded-xl border border-stone-200 bg-white hover:bg-stone-50 text-stone-700 text-xs font-bold cursor-pointer shrink-0"
+                    >
+                      Add URL
+                    </button>
                   </div>
                 </div>
+
+                {/* Uploaded Images Preview Grid */}
+                {formData.images.length === 0 ? (
+                  <div className="rounded-xl border border-dashed border-rose-200 bg-rose-50/40 py-5 text-center text-xs text-rose-700">
+                    <ImageIcon className="size-5 mx-auto mb-1 text-rose-400" />
+                    Please upload or add at least one festival image.
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 pt-1">
+                    {formData.images.map((url, idx) => (
+                      <div
+                        key={`${url}-${idx}`}
+                        className="relative aspect-video rounded-xl overflow-hidden border border-stone-200 bg-stone-100 group"
+                      >
+                        <img
+                          src={getMediaUrl(url)}
+                          alt={`Festival photo ${idx + 1}`}
+                          className="size-full object-cover"
+                        />
+                        {idx === 0 ? (
+                          <span className="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded bg-amber-400 text-stone-950 text-[9px] font-bold uppercase tracking-wider flex items-center gap-0.5 shadow">
+                            <Star className="size-2.5 fill-current" />
+                            Cover
+                          </span>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => handleSetCoverImage(url)}
+                            className="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded bg-black/65 hover:bg-amber-500 hover:text-stone-950 text-white text-[9px] font-bold cursor-pointer transition-colors"
+                            title="Set as primary cover image"
+                          >
+                            Set Cover
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          onClick={() => handleRemoveImage(url)}
+                          aria-label={`Remove image ${idx + 1}`}
+                          className="absolute top-1.5 right-1.5 size-6 rounded-full bg-black/70 hover:bg-rose-600 text-white flex items-center justify-center transition-colors cursor-pointer"
+                        >
+                          <X className="size-3.5" />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
 
               <div className="pt-4 border-t border-stone-200 flex justify-end gap-2.5">

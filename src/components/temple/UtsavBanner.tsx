@@ -1,10 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { HiArrowRight } from "react-icons/hi";
 import { Calendar, Clock } from "lucide-react";
-import { IMG } from "./images";
 import { Reveal } from "./effects";
 import { useQuery } from "@tanstack/react-query";
 import { contentApi, EventItem, getMediaUrl } from "@/src/lib/api";
@@ -57,6 +56,26 @@ export function UtsavBanner({
   const nextEvent: EventItem | null =
     event !== undefined ? event : events.length > 0 ? events[0] : null;
 
+  const eventImages = useMemo(() => {
+    if (!nextEvent) return [];
+    const list = Array.isArray(nextEvent.images) ? nextEvent.images : [];
+    const merged = [...list];
+    if (nextEvent.image && !merged.includes(nextEvent.image)) {
+      merged.unshift(nextEvent.image);
+    }
+    return merged.map((u) => getMediaUrl(u)).filter(Boolean);
+  }, [nextEvent]);
+
+  const [activeImageIdx, setActiveImageIdx] = useState(0);
+  useEffect(() => {
+    setActiveImageIdx(0);
+    if (eventImages.length <= 1) return;
+    const interval = setInterval(() => {
+      setActiveImageIdx((prev) => (prev + 1) % eventImages.length);
+    }, 4500);
+    return () => clearInterval(interval);
+  }, [eventImages]);
+
   const [target, setTarget] = useState(0);
   const [isOngoing, setIsOngoing] = useState(false);
 
@@ -98,6 +117,7 @@ export function UtsavBanner({
     return null;
   }
 
+  const activeBannerUrl = eventImages[activeImageIdx] || "";
   const dateLabel =
     nextEvent.from_date && nextEvent.to_date && nextEvent.from_date !== nextEvent.to_date
       ? `${nextEvent.from_date} – ${nextEvent.to_date}`
@@ -114,13 +134,15 @@ export function UtsavBanner({
     <section id="utsav" className="relative py-4 md:py-6">
       <div className="container-temple max-w-6xl mx-auto">
         <Reveal>
-          <div className="relative overflow-hidden rounded-[32px] shadow-[0_40px_100px_-40px_rgba(80,30,0,0.55)]">
-            <img
-              src={getMediaUrl(nextEvent.image) || IMG.festival}
-              alt={nextEvent.title || nextEvent.name || "Upcoming Temple Utsav"}
-              loading="lazy"
-              className="absolute inset-0 size-full object-cover"
-            />
+          <div className="relative overflow-hidden rounded-[32px] bg-[#2D0811] shadow-[0_40px_100px_-40px_rgba(80,30,0,0.55)]">
+            {activeBannerUrl && (
+              <img
+                src={activeBannerUrl}
+                alt={nextEvent.title || nextEvent.name || "Upcoming Temple Utsav"}
+                loading="lazy"
+                className="absolute inset-0 size-full object-cover transition-opacity duration-700"
+              />
+            )}
             <div
               className="absolute inset-0"
               style={{
@@ -184,6 +206,26 @@ export function UtsavBanner({
                         {label}
                       </div>
                     </div>
+                  ))}
+                </div>
+              )}
+
+              {eventImages.length > 1 && (
+                <div className="mt-6 flex items-center gap-2">
+                  {eventImages.map((imgUrl, idx) => (
+                    <button
+                      key={`${imgUrl}-${idx}`}
+                      type="button"
+                      onClick={() => setActiveImageIdx(idx)}
+                      aria-label={`View banner photo ${idx + 1}`}
+                      className={`size-10 rounded-xl overflow-hidden border-2 transition-all cursor-pointer ${
+                        idx === activeImageIdx
+                          ? "border-[var(--gold)] scale-105 shadow-md"
+                          : "border-white/30 opacity-65 hover:opacity-100"
+                      }`}
+                    >
+                      <img src={imgUrl} alt="" className="size-full object-cover" />
+                    </button>
                   ))}
                 </div>
               )}

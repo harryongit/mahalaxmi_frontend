@@ -7,7 +7,6 @@ import { Navbar } from "@/src/components/temple/Navbar";
 import { Footer } from "@/src/components/temple/Footer";
 import { PageHero } from "@/src/components/temple/PageHero";
 import { UtsavBanner } from "@/src/components/temple/UtsavBanner";
-import { IMG } from "@/src/components/temple/images";
 import { useLenis } from "@/src/lib/use-lenis";
 import { contentApi, EventItem, getMediaUrl } from "@/src/lib/api";
 
@@ -30,6 +29,15 @@ function isEventExpiredNow(ev: EventItem, nowMs: number): boolean {
     if (!isNaN(endMs)) return nowMs > endMs;
   }
   return false;
+}
+
+function getEventImages(ev: EventItem): string[] {
+  const list = Array.isArray(ev.images) ? ev.images : [];
+  const merged = [...list];
+  if (ev.image && !merged.includes(ev.image)) {
+    merged.unshift(ev.image);
+  }
+  return merged.map((u) => getMediaUrl(u)).filter(Boolean);
 }
 
 export function FestivalsClient() {
@@ -118,7 +126,7 @@ export function FestivalsClient() {
                         ? `${item.from_date} – ${item.to_date}`
                         : item.date || item.from_date || "Upcoming Date";
                     const descText = item.description || item.note || "";
-                    const thumb = getMediaUrl(item.image) || IMG.festival;
+                    const itemImages = getEventImages(item);
 
                     return (
                       <div
@@ -126,11 +134,28 @@ export function FestivalsClient() {
                         className="p-4 rounded-2xl bg-white/10 backdrop-blur-md border border-[var(--gold)]/30 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4"
                       >
                         <div className="flex items-start gap-3.5 min-w-0">
-                          <img
-                            src={thumb}
-                            alt={item.title || item.name || "Festival"}
-                            className="size-16 sm:size-18 rounded-xl object-cover border border-amber-300/30 shrink-0 bg-stone-900"
-                          />
+                          {itemImages.length > 0 && (
+                            <div className="flex items-center gap-1.5 shrink-0">
+                              <img
+                                src={itemImages[0]}
+                                alt={item.title || item.name || "Festival"}
+                                className="size-16 sm:size-18 rounded-xl object-cover border border-amber-300/30 bg-stone-900"
+                              />
+                              {itemImages.length > 1 && (
+                                <div className="flex flex-col gap-1">
+                                  {itemImages.slice(1, 3).map((extraImg, i) => (
+                                    <img
+                                      key={`${extraImg}-${i}`}
+                                      src={extraImg}
+                                      alt=""
+                                      className="size-7 sm:size-8 rounded-lg object-cover border border-amber-300/30 bg-stone-900"
+                                    />
+                                  ))}
+                                </div>
+                              )}
+                            </div>
+                          )}
+
                           <div className="min-w-0">
                             <div className="flex flex-wrap items-center gap-2">
                               <h3 className="font-serif text-base sm:text-lg font-bold text-amber-200">

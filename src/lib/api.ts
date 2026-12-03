@@ -370,6 +370,7 @@ export interface EventItem {
   time?: string;
   description?: string;
   image?: string;
+  images?: string[] | null;
   tag?: string;
   deity?: string;
   note?: string;
