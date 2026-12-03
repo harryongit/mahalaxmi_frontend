@@ -19,6 +19,7 @@ import {
   UserCheck,
   ShieldCheck,
   RefreshCw,
+  User,
   Users,
   Receipt,
   Check,
@@ -37,6 +38,7 @@ export default function AdminUsersPage() {
   const [activeTab, setActiveTab] = useState<"bookings" | "users">("users");
   const [search, setSearch] = useState("");
   const [filterStatus, setFilterStatus] = useState<string>("All");
+  const [filterDevotee, setFilterDevotee] = useState<string>("All");
   const [selectedBooking, setSelectedBooking] = useState<SevaBooking | null>(null);
 
   // Live real-time devotees fetch from database (refetches every 5s)
@@ -54,8 +56,8 @@ export default function AdminUsersPage() {
   const liveUsers: DevoteeUser[] = Array.isArray(dbDevoteesData)
     ? dbDevoteesData
     : Array.isArray((dbDevoteesData as any)?.data)
-    ? (dbDevoteesData as any).data
-    : [];
+      ? (dbDevoteesData as any).data
+      : [];
 
   const allUsers: DevoteeUser[] = liveUsers.length > 0 ? liveUsers : (s.users || []);
 
@@ -74,8 +76,8 @@ export default function AdminUsersPage() {
   const liveBookings: SevaBooking[] = Array.isArray(dbBookingsData)
     ? dbBookingsData
     : Array.isArray((dbBookingsData as any)?.data)
-    ? (dbBookingsData as any).data
-    : [];
+      ? (dbBookingsData as any).data
+      : [];
 
   const allBookings: SevaBooking[] = liveBookings.length > 0 ? liveBookings : (s.bookings || []);
 
@@ -91,6 +93,34 @@ export default function AdminUsersPage() {
     (b) => b.paymentStatus === "Payment Failed" || b.paymentStatus?.toLowerCase().includes("fail")
   ).length;
 
+  const getBookingDevoteeKey = (b: SevaBooking) => {
+    const cleanMob = (b.mobile || "").replace(/\D/g, "").slice(-10);
+    if (cleanMob) return `mob:${cleanMob}`;
+    return `name:${(b.userName || "Devotee").trim().toLowerCase()}`;
+  };
+
+  const devoteeOptions = Array.from(
+    allBookings
+      .reduce((map, b) => {
+        const key = getBookingDevoteeKey(b);
+        const name = (b.userName || "Devotee").trim();
+        const cleanMob = (b.mobile || "").replace(/\D/g, "").slice(-10);
+        const existing = map.get(key);
+        if (existing) {
+          existing.count += 1;
+        } else {
+          map.set(key, {
+            key,
+            name,
+            mobile: cleanMob,
+            count: 1,
+          });
+        }
+        return map;
+      }, new Map<string, { key: string; name: string; mobile: string; count: number }>())
+      .values()
+  ).sort((a, b) => a.name.localeCompare(b.name));
+
   const filteredBookings = allBookings.filter((b) => {
     const matchesSearch =
       (b.userName || "").toLowerCase().includes(search.toLowerCase()) ||
@@ -98,7 +128,8 @@ export default function AdminUsersPage() {
       (b.mobile || "").includes(search) ||
       (b.pujaTitle || "").toLowerCase().includes(search.toLowerCase());
     const matchesFilter = filterStatus === "All" || b.paymentStatus === filterStatus;
-    return matchesSearch && matchesFilter;
+    const matchesDevotee = filterDevotee === "All" || getBookingDevoteeKey(b) === filterDevotee;
+    return matchesSearch && matchesFilter && matchesDevotee;
   });
 
   const filteredUsers = allUsers.filter((u) => {
@@ -140,9 +171,8 @@ export default function AdminUsersPage() {
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Card
           onClick={() => setActiveTab("users")}
-          className={`p-4 sm:p-5 rounded-2xl relative overflow-hidden cursor-pointer transition-all ${
-            activeTab === "users" ? "border-amber-500 ring-2 ring-amber-400/30 bg-amber-50/40" : "border-stone-200/90 hover:border-amber-400 bg-white"
-          }`}
+          className={`p-4 sm:p-5 rounded-2xl relative overflow-hidden cursor-pointer transition-all ${activeTab === "users" ? "border-amber-500 ring-2 ring-amber-400/30 bg-amber-50/40" : "border-stone-200/90 hover:border-amber-400 bg-white"
+            }`}
         >
           <div className="flex items-center justify-between">
             <span className="text-xs uppercase tracking-wider text-stone-500 font-bold">
@@ -162,9 +192,8 @@ export default function AdminUsersPage() {
 
         <Card
           onClick={() => setActiveTab("bookings")}
-          className={`p-4 sm:p-5 rounded-2xl relative overflow-hidden cursor-pointer transition-all ${
-            activeTab === "bookings" ? "border-amber-500 ring-2 ring-amber-400/30 bg-amber-50/40" : "border-stone-200/90 hover:border-amber-400 bg-white"
-          }`}
+          className={`p-4 sm:p-5 rounded-2xl relative overflow-hidden cursor-pointer transition-all ${activeTab === "bookings" ? "border-amber-500 ring-2 ring-amber-400/30 bg-amber-50/40" : "border-stone-200/90 hover:border-amber-400 bg-white"
+            }`}
         >
           <div className="flex items-center justify-between">
             <span className="text-xs uppercase tracking-wider text-stone-500 font-bold">
@@ -227,11 +256,10 @@ export default function AdminUsersPage() {
         <div className="inline-flex p-1 rounded-lg bg-stone-100 border border-stone-200">
           <button
             onClick={() => setActiveTab("users")}
-            className={`px-3 py-1.5 rounded-md text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
-              activeTab === "users"
+            className={`px-3 py-1.5 rounded-md text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${activeTab === "users"
                 ? "bg-[#3C0F1A] text-white shadow-xs"
                 : "text-stone-700 hover:text-stone-900"
-            }`}
+              }`}
           >
             <Users className="size-3.5" />
             <span>Devotees ({allUsers.length})</span>
@@ -239,11 +267,10 @@ export default function AdminUsersPage() {
 
           <button
             onClick={() => setActiveTab("bookings")}
-            className={`px-3 py-1.5 rounded-md text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
-              activeTab === "bookings"
+            className={`px-3 py-1.5 rounded-md text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${activeTab === "bookings"
                 ? "bg-[#3C0F1A] text-white shadow-xs"
                 : "text-stone-700 hover:text-stone-900"
-            }`}
+              }`}
           >
             <Receipt className="size-3.5" />
             <span>Seva Bookings ({allBookings.length})</span>
@@ -293,8 +320,28 @@ export default function AdminUsersPage() {
               </p>
             </div>
 
-            {/* Status Dropdown Filter & Real-time Refresh */}
-            <div className="flex flex-wrap items-center gap-2 text-xs">
+            {/* Devotee Dropdown, Status Dropdown Filter & Real-time Refresh */}
+            <div className="flex flex-wrap items-center gap-2.5 text-xs">
+              <div className="flex items-center gap-2">
+                <User className="size-3.5 text-stone-400" />
+                <label htmlFor="booking-devotee-filter" className="text-stone-500 font-medium">
+                  Devotee:
+                </label>
+                <select
+                  id="booking-devotee-filter"
+                  value={filterDevotee}
+                  onChange={(e) => setFilterDevotee(e.target.value)}
+                  className="max-w-[210px] rounded-xl border border-stone-200 bg-white px-3 py-1.5 text-xs text-stone-700 font-medium focus:border-amber-500 focus:outline-none cursor-pointer"
+                >
+                  <option value="All">All Devotees ({devoteeOptions.length})</option>
+                  {devoteeOptions.map((d) => (
+                    <option key={d.key} value={d.key}>
+                      {d.name}{d.mobile ? ` (${d.mobile})` : ""} — {d.count}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
               <div className="flex items-center gap-2">
                 <Filter className="size-3.5 text-stone-400" />
                 <label htmlFor="booking-status-filter" className="text-stone-500 font-medium">
