@@ -8,7 +8,6 @@ import {
   HiOutlineUserGroup,
   HiOutlineCreditCard,
   HiOutlineCheckCircle,
-  HiOutlineClock,
   HiOutlinePhone,
   HiOutlineFilter,
   HiOutlineSearch,
@@ -167,8 +166,8 @@ export default function AdminUsersPage() {
         sub="Monitor registered devotees, payment flows, and Gotra recitation bookings."
       />
 
-      {/* 4 Overview Statistics Cards - Balanced, spacious executive cards */}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      {/* 3 Overview Statistics Cards - Balanced, spacious executive cards */}
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <Card
           onClick={() => setActiveTab("users")}
           className={`p-4 sm:p-5 rounded-2xl relative overflow-hidden cursor-pointer transition-all ${activeTab === "users" ? "border-amber-500 ring-2 ring-amber-400/30 bg-amber-50/40" : "border-stone-200/90 hover:border-amber-400 bg-white"
@@ -211,7 +210,7 @@ export default function AdminUsersPage() {
             {failedBookingsCount > 0 && (
               <span className="px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 font-bold text-[11px]">{failedBookingsCount} Failed</span>
             )}
-            <span className="ml-auto text-amber-800 font-semibold">{activeTab === "bookings" ? "Viewing ↓" : "View →"}</span>
+            <span className="ml-auto text-amber-800 font-semibold">{activeTab === "bookings" ? "View ↓" : "View →"}</span>
           </div>
         </Card>
 
@@ -228,24 +227,7 @@ export default function AdminUsersPage() {
             ₹{totalBookedAmount > 0 ? totalBookedAmount.toLocaleString("en-IN") : s.summary.total_revenue.toLocaleString("en-IN")}
           </div>
           <div className="mt-2.5 pt-2.5 border-t border-stone-100 text-xs text-stone-500">
-            Dakshina via UPI & Gateway
-          </div>
-        </Card>
-
-        <Card className="p-4 sm:p-5 rounded-2xl relative overflow-hidden border-stone-200/90 hover:border-amber-400 transition-all bg-white">
-          <div className="flex items-center justify-between">
-            <span className="text-xs uppercase tracking-wider text-stone-500 font-bold">
-              Gotra Recitations
-            </span>
-            <div className="size-8.5 rounded-xl bg-amber-500/10 text-amber-700 flex items-center justify-center text-base shrink-0">
-              <HiOutlineClock />
-            </div>
-          </div>
-          <div className="font-serif mt-2 text-3xl font-bold text-[#3C0F1A]">
-            {allBookings.filter((b) => b.paymentStatus === "Paid & Confirmed" || b.paymentStatus === "Pending Recitation").length || 0} <span className="text-xs font-sans font-semibold text-stone-600">Pending</span>
-          </div>
-          <div className="mt-2.5 pt-2.5 border-t border-stone-100 text-xs text-amber-700 font-medium">
-            Ready for Panditji recitation
+            Dakshina via UPI &amp; Gateway
           </div>
         </Card>
       </div>
@@ -257,8 +239,8 @@ export default function AdminUsersPage() {
           <button
             onClick={() => setActiveTab("users")}
             className={`px-3 py-1.5 rounded-md text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${activeTab === "users"
-                ? "bg-[#3C0F1A] text-white shadow-xs"
-                : "text-stone-700 hover:text-stone-900"
+              ? "bg-[#3C0F1A] text-white shadow-xs"
+              : "text-stone-700 hover:text-stone-900"
               }`}
           >
             <Users className="size-3.5" />
@@ -268,8 +250,8 @@ export default function AdminUsersPage() {
           <button
             onClick={() => setActiveTab("bookings")}
             className={`px-3 py-1.5 rounded-md text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${activeTab === "bookings"
-                ? "bg-[#3C0F1A] text-white shadow-xs"
-                : "text-stone-700 hover:text-stone-900"
+              ? "bg-[#3C0F1A] text-white shadow-xs"
+              : "text-stone-700 hover:text-stone-900"
               }`}
           >
             <Receipt className="size-3.5" />
@@ -361,18 +343,7 @@ export default function AdminUsersPage() {
                 </select>
               </div>
 
-              <button
-                type="button"
-                onClick={() => {
-                  refetchLiveBookings();
-                  toast.success("Bookings refreshed from database");
-                }}
-                className="px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-900 font-bold text-xs flex items-center gap-1.5 transition-colors cursor-pointer"
-                title="Refresh live bookings from database"
-              >
-                <RefreshCw className={`size-3.5 ${isRefreshingBookings ? "animate-spin" : ""}`} />
-                <span>Refresh Live</span>
-              </button>
+
             </div>
           </div>
 
