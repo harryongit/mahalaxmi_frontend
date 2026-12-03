@@ -272,15 +272,6 @@ export default function ContactPage() {
                     <p className="text-xs font-medium text-stone-700 leading-relaxed mt-0.5">
                       Shri Ambabai Temple, Kolhapur, Bhavani Mandap, Mahadwar Rd, B Ward, C Ward, Kolhapur, Maharashtra 416012
                     </p>
-                    <a
-                      href="https://www.google.com/maps/place/Shri+Ambabai+Temple,+Kolhapur/@17.6389066,72.7138336,8z/data=!4m22!1m15!4m14!1m6!1m2!1s0x3bc2b8c684c414d3:0x4756a62035babeb2!2sPimple+Gurav,+Pimpri-Chinchwad,+Maharashtra!2m2!1d73.8134424!2d18.5865962!1m6!1m2!1s0x3bc0555a31825e95:0x48d3dac4a165bedf!2sShri+Ambabai+Temple,+Kolhapur,+Bhavani+Mandap,+Mahadwar+Rd,+B+Ward,+C+Ward,+Kolhapur,+Maharashtra+416012!2m2!1d74.2226431!2d16.6948594!3m5!1s0x3bc0555a31825e95:0x48d3dac4a165bedf!8m2!3d16.6948594!4d74.2226431!16zL20vMDZqczNz?entry=ttu&g_ep=EgoyMDI2MTEyMy4wIKXMDSoASAFQAw%3D%3D"
-                      target="_blank"
-                      rel="noreferrer"
-                      className="inline-flex items-center gap-1 text-xs font-bold text-amber-800 hover:text-amber-950 mt-1 underline decoration-amber-500/60"
-                    >
-                      <span>Get Directions</span>
-                      <span>→</span>
-                    </a>
                   </div>
                 </div>
 
@@ -335,24 +326,26 @@ export default function ContactPage() {
                     <p className="text-[11px] text-stone-500 mt-0.5 mb-2">
                       Connect with official darshan feeds &amp; daily updates.
                     </p>
-                    <div className="flex flex-wrap items-center gap-2">
+                    <div className="flex items-center gap-2.5">
                       <a
                         href="https://www.facebook.com/people/Ambabai-Mahalaxmi/61595450204771/"
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-amber-300/80 bg-amber-50/40 hover:bg-amber-100/80 text-xs font-bold text-stone-800 hover:text-amber-950 transition-colors shadow-xs"
+                        aria-label="Facebook"
+                        title="Facebook"
+                        className="size-9 rounded-full border border-amber-300/80 bg-amber-50/50 hover:bg-amber-100 flex items-center justify-center transition-colors shadow-xs"
                       >
-                        <FaFacebookF className="size-3.5 text-[#1877F2]" />
-                        <span>Facebook</span>
+                        <FaFacebookF className="size-4 text-[#1877F2]" />
                       </a>
                       <a
                         href="https://www.instagram.com/ambabaimahalaxmi/"
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-amber-300/80 bg-amber-50/40 hover:bg-amber-100/80 text-xs font-bold text-stone-800 hover:text-amber-950 transition-colors shadow-xs"
+                        aria-label="Instagram"
+                        title="Instagram"
+                        className="size-9 rounded-full border border-amber-300/80 bg-amber-50/50 hover:bg-amber-100 flex items-center justify-center transition-colors shadow-xs"
                       >
-                        <FaInstagram className="size-3.5 text-[#E1306C]" />
-                        <span>Instagram</span>
+                        <FaInstagram className="size-4 text-[#E1306C]" />
                       </a>
                     </div>
                   </div>
