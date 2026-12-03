@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { HiArrowRight } from "react-icons/hi";
 import { Calendar, Clock } from "lucide-react";
+import { AnimatePresence, motion } from "framer-motion";
 import { Reveal } from "./effects";
 import { useQuery } from "@tanstack/react-query";
 import { contentApi, EventItem, getMediaUrl } from "@/src/lib/api";
@@ -135,13 +136,27 @@ export function UtsavBanner({
       <div className="container-temple max-w-6xl mx-auto">
         <Reveal>
           <div className="relative overflow-hidden rounded-[32px] bg-[#2D0811] shadow-[0_40px_100px_-40px_rgba(80,30,0,0.55)]">
-            {activeBannerUrl && (
+            {eventImages.length === 1 && (
               <img
-                src={activeBannerUrl}
+                src={eventImages[0]}
                 alt={nextEvent.title || nextEvent.name || "Upcoming Temple Utsav"}
                 loading="lazy"
-                className="absolute inset-0 size-full object-cover transition-opacity duration-700"
+                className="absolute inset-0 size-full object-cover"
               />
+            )}
+            {eventImages.length > 1 && (
+              <AnimatePresence initial={false} mode="sync">
+                <motion.img
+                  key={`${activeBannerUrl}-${activeImageIdx}`}
+                  src={activeBannerUrl}
+                  alt={nextEvent.title || nextEvent.name || "Upcoming Temple Utsav"}
+                  initial={{ x: "100%", opacity: 0.7 }}
+                  animate={{ x: 0, opacity: 1 }}
+                  exit={{ x: "-100%", opacity: 0.7 }}
+                  transition={{ duration: 0.75, ease: "easeInOut" }}
+                  className="absolute inset-0 size-full object-cover"
+                />
+              </AnimatePresence>
             )}
             <div
               className="absolute inset-0"
@@ -206,26 +221,6 @@ export function UtsavBanner({
                         {label}
                       </div>
                     </div>
-                  ))}
-                </div>
-              )}
-
-              {eventImages.length > 1 && (
-                <div className="mt-6 flex items-center gap-2">
-                  {eventImages.map((imgUrl, idx) => (
-                    <button
-                      key={`${imgUrl}-${idx}`}
-                      type="button"
-                      onClick={() => setActiveImageIdx(idx)}
-                      aria-label={`View banner photo ${idx + 1}`}
-                      className={`size-10 rounded-xl overflow-hidden border-2 transition-all cursor-pointer ${
-                        idx === activeImageIdx
-                          ? "border-[var(--gold)] scale-105 shadow-md"
-                          : "border-white/30 opacity-65 hover:opacity-100"
-                      }`}
-                    >
-                      <img src={imgUrl} alt="" className="size-full object-cover" />
-                    </button>
                   ))}
                 </div>
               )}

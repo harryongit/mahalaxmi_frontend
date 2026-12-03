@@ -134,26 +134,12 @@ export function FestivalsClient() {
                         className="p-4 rounded-2xl bg-white/10 backdrop-blur-md border border-[var(--gold)]/30 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4"
                       >
                         <div className="flex items-start gap-3.5 min-w-0">
-                          {itemImages.length > 0 && (
-                            <div className="flex items-center gap-1.5 shrink-0">
-                              <img
-                                src={itemImages[0]}
-                                alt={item.title || item.name || "Festival"}
-                                className="size-16 sm:size-18 rounded-xl object-cover border border-amber-300/30 bg-stone-900"
-                              />
-                              {itemImages.length > 1 && (
-                                <div className="flex flex-col gap-1">
-                                  {itemImages.slice(1, 3).map((extraImg, i) => (
-                                    <img
-                                      key={`${extraImg}-${i}`}
-                                      src={extraImg}
-                                      alt=""
-                                      className="size-7 sm:size-8 rounded-lg object-cover border border-amber-300/30 bg-stone-900"
-                                    />
-                                  ))}
-                                </div>
-                              )}
-                            </div>
+                          {itemImages[0] && (
+                            <img
+                              src={itemImages[0]}
+                              alt={item.title || item.name || "Festival"}
+                              className="size-16 sm:size-18 rounded-xl object-cover border border-amber-300/30 bg-stone-900 shrink-0"
+                            />
                           )}
 
                           <div className="min-w-0">

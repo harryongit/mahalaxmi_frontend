@@ -104,7 +104,6 @@ export default function EventsAdminPage() {
   const [viewImageIdx, setViewImageIdx] = useState(0);
   const [isFormModalOpen, setIsFormModalOpen] = useState(false);
   const [editingEvent, setEditingEvent] = useState<EventItem | null>(null);
-  const [imageUrlInput, setImageUrlInput] = useState("");
   const [uploadError, setUploadError] = useState<string | null>(null);
 
   const [formData, setFormData] = useState({
@@ -173,7 +172,6 @@ export default function EventsAdminPage() {
 
   const handleOpenCreate = () => {
     setEditingEvent(null);
-    setImageUrlInput("");
     setUploadError(null);
     setFormData({
       title: "",
@@ -191,7 +189,6 @@ export default function EventsAdminPage() {
   const handleOpenEdit = (ev: EventItem) => {
     const parsedTimes = parseTimeTokens(ev.time);
     setEditingEvent(ev);
-    setImageUrlInput("");
     setUploadError(null);
     setFormData({
       title: ev.title || ev.name || "",
@@ -243,16 +240,6 @@ export default function EventsAdminPage() {
     }
 
     setUploading(false);
-  };
-
-  const handleAddImageUrl = () => {
-    const trimmed = imageUrlInput.trim();
-    if (!trimmed) return;
-    setFormData((prev) => ({
-      ...prev,
-      images: prev.images.includes(trimmed) ? prev.images : [...prev.images, trimmed],
-    }));
-    setImageUrlInput("");
   };
 
   const handleRemoveImage = (urlToRemove: string) => {
@@ -840,7 +827,7 @@ export default function EventsAdminPage() {
                 />
               </div>
 
-              {/* Multiple Images Upload & URL */}
+              {/* Multiple Images Upload */}
               <div className="space-y-2.5">
                 <div className="flex items-center justify-between">
                   <label className="block text-xs font-bold text-stone-600">
@@ -850,55 +837,30 @@ export default function EventsAdminPage() {
                     </span>
                   </label>
                   <span className="text-[11px] font-semibold text-amber-800">
-                    {formData.images.length} selected
+                    {formData.images.length} uploaded
                   </span>
                 </div>
 
-                {/* Upload & Add URL Controls */}
-                <div className="flex flex-col sm:flex-row gap-2">
-                  <label className="py-2 px-3.5 rounded-xl border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-900 font-bold text-xs flex items-center justify-center gap-1.5 cursor-pointer transition-colors shrink-0">
-                    {uploading ? (
-                      <Loader2 className="size-3.5 animate-spin" />
-                    ) : (
-                      <Upload className="size-3.5" />
-                    )}
-                    <span>{uploading ? "Uploading..." : "Upload Image(s)"}</span>
-                    <input
-                      type="file"
-                      accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
-                      multiple
-                      disabled={uploading}
-                      className="hidden"
-                      onChange={(ev) => {
-                        if (ev.target.files) handleMultipleImageUpload(ev.target.files);
-                        ev.target.value = "";
-                      }}
-                    />
-                  </label>
-
-                  <div className="flex-1 flex gap-1.5">
-                    <input
-                      type="text"
-                      placeholder="Or paste image URL (https://...)"
-                      value={imageUrlInput}
-                      onChange={(e) => setImageUrlInput(e.target.value)}
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter") {
-                          e.preventDefault();
-                          handleAddImageUrl();
-                        }
-                      }}
-                      className="flex-1 px-3 py-2 rounded-xl border border-stone-200 bg-stone-50 text-[11px] text-stone-700 font-mono focus:bg-white focus:border-amber-500 focus:outline-none"
-                    />
-                    <button
-                      type="button"
-                      onClick={handleAddImageUrl}
-                      className="px-3 py-2 rounded-xl border border-stone-200 bg-white hover:bg-stone-50 text-stone-700 text-xs font-bold cursor-pointer shrink-0"
-                    >
-                      Add URL
-                    </button>
-                  </div>
-                </div>
+                {/* Upload Control Only */}
+                <label className="w-full py-2.5 px-4 rounded-xl border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-900 font-bold text-xs flex items-center justify-center gap-2 cursor-pointer transition-colors">
+                  {uploading ? (
+                    <Loader2 className="size-3.5 animate-spin" />
+                  ) : (
+                    <Upload className="size-3.5" />
+                  )}
+                  <span>{uploading ? "Uploading Image(s)..." : "Upload Festival Image(s)"}</span>
+                  <input
+                    type="file"
+                    accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+                    multiple
+                    disabled={uploading}
+                    className="hidden"
+                    onChange={(ev) => {
+                      if (ev.target.files) handleMultipleImageUpload(ev.target.files);
+                      ev.target.value = "";
+                    }}
+                  />
+                </label>
 
                 <p className="text-[11px] text-stone-500 font-medium">
                   {IMAGE_UPLOAD_HINT}
