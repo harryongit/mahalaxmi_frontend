@@ -75,6 +75,17 @@ export default function ProfilePage() {
     updateMutation.mutate(editForm);
   };
 
+  const bookingsList: any[] = Array.isArray(bookings)
+    ? bookings
+    : Array.isArray((bookings as any)?.data)
+      ? (bookings as any).data
+      : [];
+  const hasLoadedBookings = Array.isArray(bookings) || Array.isArray((bookings as any)?.data);
+  const totalBookedCount = hasLoadedBookings ? bookingsList.length : (stats?.total_orders ?? 0);
+  const completedCount = hasLoadedBookings
+    ? bookingsList.filter((b: any) => String(b?.paymentStatus || "").trim() === "Completed").length
+    : (stats?.completed_orders ?? 0);
+
   const activeDevotee = user || authUser;
   const devoteeNameRaw = activeDevotee?.name ? String(activeDevotee.name).trim() : "";
   const devoteeDisplayName = devoteeNameRaw && !devoteeNameRaw.startsWith("gAAAAA") && devoteeNameRaw.length <= 60 ? devoteeNameRaw : "Devotee";
@@ -285,25 +296,12 @@ export default function ProfilePage() {
                       )}
                     </div>
 
-                    <div>
-                      <span className="text-xs text-stone-500 font-semibold block">Preferred Seva Types</span>
-                      <div className="flex flex-wrap gap-2 mt-2">
-                        <span className="px-3 py-1 rounded-lg bg-amber-100 text-amber-900 text-xs font-semibold border border-amber-300">
-                          Lakshmi Kuber Puja
-                        </span>
-                        <span className="px-3 py-1 rounded-lg bg-amber-100 text-amber-900 text-xs font-semibold border border-amber-300">
-                          Kumkumarchana
-                        </span>
-                        <span className="px-3 py-1 rounded-lg bg-amber-100 text-amber-900 text-xs font-semibold border border-amber-300">
-                          Abhishek Seva
-                        </span>
-                      </div>
-                    </div>
+
 
                     <div>
                       <span className="text-xs text-stone-500 font-semibold block">Devotee Activity Summary</span>
                       <p className="text-xs text-stone-600 mt-1 leading-relaxed">
-                        Total sevas booked: <strong>{stats?.total_orders ?? 0}</strong> • Completed: <strong>{stats?.completed_orders ?? 0}</strong>
+                        Total sevas booked: <strong>{totalBookedCount}</strong> • Completed: <strong>{completedCount}</strong>
                       </p>
                     </div>
                   </div>
@@ -351,13 +349,12 @@ export default function ProfilePage() {
                           </div>
                           <div className="text-[11px] text-stone-500 mt-1.5 flex items-center gap-2">
                             <span
-                              className={`px-2.5 py-0.5 rounded-md font-bold ${
-                                booking.paymentStatus === "Completed"
+                              className={`px-2.5 py-0.5 rounded-md font-bold ${booking.paymentStatus === "Completed"
                                   ? "bg-emerald-100 text-emerald-800 border border-emerald-200"
                                   : booking.paymentStatus === "Paid & Confirmed"
-                                  ? "bg-amber-100 text-amber-800 border border-amber-200"
-                                  : "bg-blue-100 text-blue-800 border border-blue-200"
-                              }`}
+                                    ? "bg-amber-100 text-amber-800 border border-amber-200"
+                                    : "bg-blue-100 text-blue-800 border border-blue-200"
+                                }`}
                             >
                               {booking.paymentStatus}
                             </span>
