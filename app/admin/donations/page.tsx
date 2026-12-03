@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useMemo } from "react";
-import { useAdmin, uid } from "../admin-context";
+import { useAdmin } from "../admin-context";
 import { Head, Card } from "../admin-ui";
 import { adminContentApi, API_BASE_URL, DonationItem } from "@/src/lib/api";
 import { toast } from "sonner";
@@ -10,9 +10,6 @@ import {
   Filter,
   RefreshCw,
   Download,
-  Plus,
-  Trash2,
-  Edit3,
   Eye,
   Copy,
   Check,
@@ -66,20 +63,7 @@ export default function DonationsAdminPage() {
   };
 
   // Modals
-  const [isAddModalOpen, setIsAddModalOpen] = useState(false);
-  const [editingDonation, setEditingDonation] = useState<DonationItem | null>(null);
   const [receiptDonation, setReceiptDonation] = useState<DonationItem | null>(null);
-  const [deletingId, setDeletingId] = useState<string | number | null>(null);
-
-  // Add/Edit Form State
-  const [formData, setFormData] = useState({
-    name: "",
-    amount: "",
-    purpose: "Maha Annadanam",
-    date: new Date().toISOString().slice(0, 10),
-    payment_id: "",
-    phone: "",
-  });
 
   // Fetch fresh donations from backend API
   const fetchDonations = async () => {
@@ -117,125 +101,6 @@ export default function DonationsAdminPage() {
       navigator.clipboard.writeText(text);
       setCopiedId(id);
       setTimeout(() => setCopiedId(null), 2000);
-    }
-  };
-
-  // Delete donation handler
-  const handleDelete = async (id: string | number) => {
-    if (!window.confirm("Are you sure you want to delete this donation record?")) return;
-    setDeletingId(id);
-    try {
-      let res: any;
-      if (typeof id === "number" || !isNaN(Number(id))) {
-        res = await adminContentApi.deleteDonation(id);
-      }
-      setS((prev) => ({
-        ...prev,
-        donations: prev.donations.filter((d) => d.id !== id),
-      }));
-      toast.success(res?.message || "Donation record deleted successfully.");
-    } catch (err: any) {
-      console.error("Failed to delete donation:", err);
-      toast.error(err?.message || "Failed to delete donation from backend.");
-    } finally {
-      setDeletingId(null);
-    }
-  };
-
-  // Open modal for editing
-  const handleOpenEdit = (d: any) => {
-    setEditingDonation(d);
-    setFormData({
-      name: d.name || "",
-      amount: String(d.amount || ""),
-      purpose: d.purpose || "Maha Annadanam",
-      date: d.date || new Date().toISOString().slice(0, 10),
-      payment_id: d.payment_id || "",
-      phone: d.phone || "",
-    });
-    setIsAddModalOpen(true);
-  };
-
-  // Open modal for adding
-  const handleOpenAdd = () => {
-    setEditingDonation(null);
-    setFormData({
-      name: "",
-      amount: "",
-      purpose: "Maha Annadanam",
-      date: new Date().toISOString().slice(0, 10),
-      payment_id: `CASH-${Math.random().toString(36).slice(2, 8).toUpperCase()}`,
-      phone: "",
-    });
-    setIsAddModalOpen(true);
-  };
-
-  // Save donation (create or update)
-  const handleSaveDonation = async (e: React.FormEvent) => {
-    e.preventDefault();
-    const parsedAmount = parseInt(formData.amount, 10);
-    if (isNaN(parsedAmount) || parsedAmount < 1) {
-      toast.error("Please enter a valid donation amount.");
-      return;
-    }
-
-    try {
-      if (editingDonation) {
-        // Update
-        const payload = {
-          name: formData.name.trim() || "Anonymous Devotee",
-          amount: parsedAmount,
-          purpose: formData.purpose,
-          date: formData.date,
-          payment_id: formData.payment_id.trim() || undefined,
-          phone: formData.phone.trim() || undefined,
-        };
-
-        let res: any;
-        if (typeof editingDonation.id === "number" || !isNaN(Number(editingDonation.id))) {
-          res = await adminContentApi.updateDonation(editingDonation.id, payload);
-        }
-
-        setS((prev) => ({
-          ...prev,
-          donations: prev.donations.map((d) =>
-            d.id === editingDonation.id
-              ? { ...d, ...payload }
-              : d
-          ),
-        }));
-        toast.success(res?.message || "Donation record updated successfully!");
-      } else {
-        // Create
-        const payload = {
-          name: formData.name.trim() || "Anonymous Devotee",
-          amount: parsedAmount,
-          purpose: formData.purpose,
-          date: formData.date,
-          payment_id: formData.payment_id.trim() || undefined,
-          phone: formData.phone.trim() || undefined,
-        };
-
-        const res = await adminContentApi.createDonation(payload);
-
-        setS((prev) => ({
-          ...prev,
-          donations: [
-            {
-              id: res?.id || uid(),
-              ...payload,
-            },
-            ...prev.donations,
-          ],
-        }));
-        toast.success((res as any)?.message || "Donation record created successfully!");
-      }
-
-      setIsAddModalOpen(false);
-      setEditingDonation(null);
-    } catch (err: any) {
-      console.error("Save donation error:", err);
-      toast.error(err?.message || "Failed to save donation.");
     }
   };
 
@@ -348,14 +213,6 @@ export default function DonationsAdminPage() {
             >
               <Download className="size-3.5" />
               <span>Export CSV</span>
-            </button>
-
-            <button
-              onClick={handleOpenAdd}
-              className="bg-[#380D12] text-amber-200 hover:bg-[#4A151C] hover:text-white font-semibold text-xs py-2.5 px-5 rounded-full shadow-md flex items-center gap-2 transition-all active:scale-95 cursor-pointer"
-            >
-              <Plus className="size-3.5 stroke-[3]" />
-              <span>Record Counter Donation</span>
             </button>
           </div>
         }
@@ -619,23 +476,6 @@ export default function DonationsAdminPage() {
                             <MessageSquare className="size-3.5" />
                           )}
                         </button>
-
-                        <button
-                          onClick={() => handleOpenEdit(d)}
-                          className="p-1.5 rounded-lg border border-stone-200 bg-white hover:bg-stone-50 text-stone-600 hover:text-amber-700 transition-colors"
-                          title="Edit Record"
-                        >
-                          <Edit3 className="size-3.5" />
-                        </button>
-
-                        <button
-                          onClick={() => handleDelete(d.id)}
-                          disabled={deletingId === d.id}
-                          className="p-1.5 rounded-lg border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-600 transition-colors disabled:opacity-50"
-                          title="Delete Record"
-                        >
-                          <Trash2 className="size-3.5" />
-                        </button>
                       </div>
                     </td>
                   </tr>
@@ -645,118 +485,6 @@ export default function DonationsAdminPage() {
           </tbody>
         </table>
       </Card>
-
-      {/* ADD / EDIT DONATION MODAL */}
-      {isAddModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
-          <div className="w-full max-w-lg rounded-3xl border border-amber-900/20 bg-white p-6 shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-150">
-            <div className="flex items-center justify-between pb-4 border-b border-stone-200">
-              <h3 className="font-serif text-xl font-bold text-[#380D12]">
-                {editingDonation ? "Edit Donation Record" : "Record Counter / Offline Donation"}
-              </h3>
-              <button
-                onClick={() => setIsAddModalOpen(false)}
-                className="p-1 rounded-full text-stone-400 hover:bg-stone-100 transition-colors"
-              >
-                <X className="size-5" />
-              </button>
-            </div>
-
-            <form onSubmit={handleSaveDonation} className="mt-5 space-y-4">
-              <div>
-                <label className="block text-xs font-bold text-stone-600 mb-1">Devotee Full Name</label>
-                <input
-                  type="text"
-                  placeholder="e.g. Ramesh Kulkarni (or leave blank for Anonymous)"
-                  value={formData.name}
-                  onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 bg-stone-50 text-xs text-stone-800 font-medium focus:bg-white focus:border-amber-500 focus:outline-none"
-                />
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-bold text-stone-600 mb-1">Amount (₹) *</label>
-                  <input
-                    type="number"
-                    required
-                    min="1"
-                    placeholder="1100"
-                    value={formData.amount}
-                    onChange={(e) => setFormData({ ...formData, amount: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 bg-stone-50 text-xs text-stone-800 font-bold focus:bg-white focus:border-amber-500 focus:outline-none"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-bold text-stone-600 mb-1">Date</label>
-                  <input
-                    type="date"
-                    required
-                    value={formData.date}
-                    onChange={(e) => setFormData({ ...formData, date: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 bg-stone-50 text-xs text-stone-800 font-medium focus:bg-white focus:border-amber-500 focus:outline-none"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold text-stone-600 mb-1">Seva Purpose</label>
-                <select
-                  value={formData.purpose}
-                  onChange={(e) => setFormData({ ...formData, purpose: e.target.value })}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 bg-stone-50 text-xs text-stone-800 font-medium focus:bg-white focus:border-amber-500 focus:outline-none"
-                >
-                  <option value="Maha Annadanam">Maha Annadanam (Pilgrim Meals)</option>
-                  <option value="Gou Seva & Fodder">Gou Seva & Fodder (Gaushala)</option>
-                  <option value="Akhand Deepam Jyot">Akhand Deepam Jyot (Eternal Lamp)</option>
-                  <option value="Mandir Jirnoddhar">Mandir Jirnoddhar (Stone Restoration)</option>
-                  <option value="Pushpalankar & Archana">Pushpalankar & Archana</option>
-                  <option value="General Temple Dan">General Temple Dan</option>
-                </select>
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold text-stone-600 mb-1">Mobile (WhatsApp)</label>
-                <input
-                  type="tel"
-                  placeholder="+91 98765 43210"
-                  value={formData.phone}
-                  onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 bg-stone-50 text-xs text-stone-800 font-medium focus:bg-white focus:border-amber-500 focus:outline-none"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold text-stone-600 mb-1">Payment ID / Receipt Ref</label>
-                <input
-                  type="text"
-                  placeholder="e.g. CASH-1204, NEFT-8392, or pay_..."
-                  value={formData.payment_id}
-                  onChange={(e) => setFormData({ ...formData, payment_id: e.target.value })}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 bg-stone-50 text-xs text-stone-800 font-medium focus:bg-white focus:border-amber-500 focus:outline-none"
-                />
-              </div>
-
-              <div className="pt-4 border-t border-stone-200 flex justify-end gap-2.5">
-                <button
-                  type="button"
-                  onClick={() => setIsAddModalOpen(false)}
-                  className="px-4 py-2 rounded-xl border border-stone-200 text-stone-600 hover:bg-stone-50 text-xs font-semibold"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  className="px-5 py-2 rounded-xl bg-[#380D12] text-amber-200 hover:bg-[#4A151C] hover:text-white text-xs font-bold shadow-md"
-                >
-                  {editingDonation ? "Save Changes" : "Record Donation"}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
 
       {/* OFFICIAL TEMPLE RECEIPT VIEW MODAL */}
       {receiptDonation && (
