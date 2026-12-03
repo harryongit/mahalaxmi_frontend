@@ -1273,11 +1273,9 @@ function CheckoutForm({ dbService }: { dbService: any }) {
                     <div className="col-span-2 bg-amber-50 p-2 rounded-lg border border-amber-200 text-amber-950">
                       Sankalpa: <strong>&ldquo;{customSankalp || sankalp}&rdquo;</strong>
                     </div>
-                    {participatingMembers && (
-                      <div className="col-span-2 text-stone-600">
-                        Family Members: <strong>{participatingMembers}</strong>
-                      </div>
-                    )}
+                    <div className="col-span-2 text-stone-600">
+                      Names for Chanting: <strong>{participatingMembers.trim() || "Not Provided"}</strong>
+                    </div>
                   </div>
                 </div>
 

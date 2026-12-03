@@ -255,11 +255,10 @@ export default function BookingsPage() {
                           </div>
                         )}
 
-                        {b.familyMembers && (
-                          <div className="sm:col-span-2 text-stone-600">
-                            <strong className="text-stone-800 font-bold">Names for Recitation:</strong> {b.familyMembers}
-                          </div>
-                        )}
+                        <div className="sm:col-span-2 text-stone-600">
+                          <strong className="text-stone-800 font-bold">Names for Chanting:</strong>{" "}
+                          {b.familyMembers?.trim() || "Not Provided"}
+                        </div>
 
                         {b.addons && (
                           <div className="sm:col-span-2 text-stone-600">

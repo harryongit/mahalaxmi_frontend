@@ -249,7 +249,7 @@ export function BookingDetailModal({
                   <span>Participating Family Members</span>
                 </span>
                 <span className="text-stone-800 font-medium block mt-0.5">
-                  {booking.familyMembers?.trim() || "Self Only"}
+                  {booking.familyMembers?.trim() || "Not Provided"}
                 </span>
               </div>
 
