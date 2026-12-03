@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, Suspense } from "react";
+import { useState, useEffect, useRef, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { Navbar } from "@/src/components/temple/Navbar";
@@ -8,6 +8,7 @@ import { Footer } from "@/src/components/temple/Footer";
 import { PageHero } from "@/src/components/temple/PageHero";
 import { useQuery } from "@tanstack/react-query";
 import { serviceApi, paymentApi } from "@/src/lib/api";
+import { useAuth } from "@/src/context/AuthContext";
 import { useRazorpay } from "react-razorpay";
 import { motion, AnimatePresence } from "framer-motion";
 import { formatDate } from "@/src/lib/utils";
@@ -44,6 +45,8 @@ import {
 
 function CheckoutForm({ dbService }: { dbService: any }) {
   const searchParams = useSearchParams();
+  const { user, isLoggedIn } = useAuth();
+  const hasPrefilledUserRef = useRef(false);
 
   const initialName = searchParams.get("name") || "";
   const initialMobile = searchParams.get("mobile") || "";
@@ -129,6 +132,26 @@ function CheckoutForm({ dbService }: { dbService: any }) {
       if (!whatsapp) setWhatsapp(initialMobile);
     }
   }, [initialName, initialMobile]);
+
+  // Auto-fill devotee details from logged-in session when not already set
+  useEffect(() => {
+    if (!isLoggedIn || !user || hasPrefilledUserRef.current) return;
+    hasPrefilledUserRef.current = true;
+
+    const cleanUserName = user.name && !String(user.name).startsWith("gAAAAA") ? String(user.name).trim() : "";
+    const cleanUserEmail = user.email && !String(user.email).startsWith("gAAAAA") ? String(user.email).trim() : "";
+    const cleanUserMobile = (user.mobile || "").replace(/\D/g, "").slice(-10);
+
+    if (cleanUserName) setName((prev) => prev || cleanUserName);
+    if (cleanUserMobile) {
+      setMobile((prev) => prev || cleanUserMobile);
+      setWhatsapp((prev) => prev || cleanUserMobile);
+    }
+    if (cleanUserEmail) setEmail((prev) => prev || cleanUserEmail);
+    if (user.gotra && String(user.gotra).trim()) {
+      setGotra(String(user.gotra).trim());
+    }
+  }, [isLoggedIn, user]);
 
   const toggleAddon = (id: string, price: number) => {
     setSelectedAddons((prev) => {

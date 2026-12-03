@@ -1,19 +1,14 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
 import { useQuery } from "@tanstack/react-query";
 import {
   Sparkles,
   Clock,
   Flame,
-  X,
   ChevronRight,
-  User,
-  ArrowRight,
-  Loader2,
-  CheckCircle2,
   Package,
   HeartHandshake,
 } from "lucide-react";
@@ -43,13 +38,10 @@ function getOfferingLabel(seva: any): string {
 
 export function BookingWidget() {
   const router = useRouter();
-  const { user, isLoggedIn, login } = useAuth();
+  const { isLoggedIn, isLoginModalOpen, openLoginModal } = useAuth();
   const [activeTab, setActiveTab] = useState("Puja");
-  const [selectedPuja, setSelectedPuja] = useState<any>(null);
-  const [name, setName] = useState("");
-  const [mobile, setMobile] = useState("");
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [authError, setAuthError] = useState("");
+  const [pendingPujaSlug, setPendingPujaSlug] = useState<string | null>(null);
+  const modalSeenOpenRef = useRef(false);
 
   // PUBLIC UN-AUTHENTICATED FETCH: No login or Bearer token needed
   const { data: dbServices = [], isLoading } = useQuery({
@@ -97,83 +89,40 @@ export function BookingWidget() {
     return false;
   });
 
-  // Auto-fill user details if logged in, otherwise start empty
-  const handleCloseModal = () => {
-    setSelectedPuja(null);
-    setIsSubmitting(false);
-    setAuthError("");
-  };
-
   const handleSelectPujaCard = (seva: any) => {
-    setSelectedPuja(seva);
-    setIsSubmitting(false);
-    setAuthError("");
-    if (isLoggedIn && user) {
-      setName(user.name || "");
-      const rawMobile = user.mobile || "";
-      const digits = rawMobile.replace(/\D/g, "").slice(-10);
-      setMobile(digits);
-    } else {
-      setName("");
-      setMobile("");
+    const pujaIdentifier = String(seva?.slug || seva?.id || "").trim();
+    if (!pujaIdentifier) return;
+
+    if (isLoggedIn) {
+      router.push(`/checkout?puja=${encodeURIComponent(pujaIdentifier)}`);
+      return;
     }
+
+    setPendingPujaSlug(pujaIdentifier);
+    openLoginModal("login");
   };
 
-  // Keep synced if user session changes while modal is open
+  // Redirect directly to checkout once login succeeds inside the global LoginModal
   useEffect(() => {
-    if (selectedPuja) {
-      if (isLoggedIn && user) {
-        setName(user.name || "");
-        const rawMobile = user.mobile || "";
-        const digits = rawMobile.replace(/\D/g, "").slice(-10);
-        setMobile(digits);
-      } else {
-        setName("");
-        setMobile("");
-      }
-    }
-  }, [selectedPuja, isLoggedIn, user]);
-
-  const handleProceedToCheckoutPage = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setAuthError("");
-
-    const trimmedName = name.trim();
-    const cleanMobile = mobile.replace(/\D/g, "");
-
-    if (!trimmedName) {
-      setAuthError("Please enter your name.");
+    if (!pendingPujaSlug) {
+      modalSeenOpenRef.current = false;
       return;
     }
-    if (cleanMobile.length < 10) {
-      setAuthError("Please enter a valid 10-digit mobile number.");
+
+    if (isLoginModalOpen) {
+      modalSeenOpenRef.current = true;
       return;
     }
-    if (!selectedPuja) return;
 
-    setIsSubmitting(true);
-    try {
-      // If user is not logged in, hit login API without OTP
-      if (!isLoggedIn) {
-        const fullPhone = `+91${cleanMobile}`;
-        await login(fullPhone, undefined, trimmedName);
+    if (modalSeenOpenRef.current) {
+      const targetSlug = pendingPujaSlug;
+      setPendingPujaSlug(null);
+      modalSeenOpenRef.current = false;
+      if (isLoggedIn) {
+        router.push(`/checkout?puja=${encodeURIComponent(targetSlug)}`);
       }
-
-      const pujaIdentifier = selectedPuja.slug || selectedPuja.id;
-      router.push(
-        `/checkout?puja=${pujaIdentifier}&name=${encodeURIComponent(trimmedName)}&mobile=${cleanMobile}`
-      );
-    } catch (err: any) {
-      console.error("Booking sign-in failed:", err);
-      const errMsg =
-        err?.response?.data?.message ||
-        err?.detail ||
-        err?.message ||
-        "Could not verify details. Please try again.";
-      setAuthError(errMsg);
-      setIsSubmitting(false);
     }
-  };
+  }, [pendingPujaSlug, isLoginModalOpen, isLoggedIn, router]);
 
   return (
     <section id="book-puja" className="relative py-12 md:py-16 bg-[#FCF9F3] text-stone-900 border-t border-amber-200/80">
@@ -313,133 +262,6 @@ export function BookingWidget() {
           </div>
         )}
       </div>
-
-      {/* STEP 1 INITIAL MODAL POPUP (Name & Mobile Number) */}
-      <AnimatePresence>
-        {selectedPuja && (
-          <div className="fixed inset-0 z-[80] flex items-center justify-center p-4">
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={handleCloseModal}
-              className="fixed inset-0 bg-stone-950/70 backdrop-blur-xs"
-            />
-
-            <motion.div
-              initial={{ scale: 0.95, opacity: 0, y: 20 }}
-              animate={{ scale: 1, opacity: 1, y: 0 }}
-              exit={{ scale: 0.95, opacity: 0, y: 20 }}
-              transition={{ type: "spring", damping: 25, stiffness: 300 }}
-              className="relative w-full max-w-md overflow-hidden rounded-3xl border border-amber-200/90 bg-[#FAF8F5] text-stone-800 shadow-2xl z-10"
-            >
-              <button
-                onClick={handleCloseModal}
-                className="absolute top-4 right-4 size-8 rounded-full bg-white/20 hover:bg-white/40 text-white flex items-center justify-center transition-colors z-20 cursor-pointer"
-              >
-                <X className="size-4" />
-              </button>
-
-              <div className="p-6 bg-gradient-to-r from-[#3C0F1A] via-[#4D1624] to-[#2B0A12] text-white text-center relative">
-                <div className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-[var(--gold)]/15 border border-[var(--gold)]/30 text-[var(--gold)] text-xs font-semibold mb-2">
-                  <Sparkles className="size-3.5" />
-                  <span>Fast Puja Registration</span>
-                </div>
-                <h3 className="font-serif text-2xl font-bold text-gradient-gold">
-                  {selectedPuja.title}
-                </h3>
-                <p className="text-xs text-amber-100/70 mt-1">
-                  {getOfferingLabel(selectedPuja)}: <strong className="text-[var(--gold)]">₹{selectedPuja.price}</strong>
-                  {selectedPuja.time && ` • ${selectedPuja.time}`}
-                </p>
-              </div>
-
-              <form onSubmit={handleProceedToCheckoutPage} className="p-6 space-y-4">
-                {/* Logged in status or auto-login note */}
-                {isLoggedIn && user ? (
-                  <div className="flex items-center gap-2 p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs">
-                    <CheckCircle2 className="size-4 text-emerald-600 shrink-0" />
-                    <span className="truncate">
-                      Auto-filled for <strong>{user.name || "Logged-in Devotee"}</strong>
-                    </span>
-                  </div>
-                ) : (
-                  <div className="flex items-center gap-2 p-2.5 rounded-xl bg-amber-50/80 border border-amber-200/80 text-amber-900 text-xs">
-                    <Sparkles className="size-3.5 text-amber-700 shrink-0" />
-                    <span>Quick registration — instant sign in without OTP</span>
-                  </div>
-                )}
-
-                {authError && (
-                  <div className="p-3 bg-red-50 border border-red-200 rounded-xl text-red-700 text-xs font-semibold flex items-center gap-2">
-                    <X className="size-4 shrink-0 text-red-600" />
-                    <span>{authError}</span>
-                  </div>
-                )}
-
-                <div>
-                  <label className="block text-xs text-stone-700 font-bold mb-1">
-                    Your Name *
-                  </label>
-                  <div className="relative flex items-center">
-                    <User className="absolute left-3.5 size-4 text-stone-400" />
-                    <input
-                      type="text"
-                      required
-                      placeholder="e.g. Ananya Deshmukh"
-                      value={name}
-                      onChange={(e) => setName(e.target.value)}
-                      className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white border border-stone-300 text-xs text-stone-900 font-medium focus:border-amber-500 focus:outline-none"
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <label className="block text-xs text-stone-700 font-bold mb-1">
-                    Mobile Number *
-                  </label>
-                  <div className="relative flex items-center">
-                    <span className="absolute left-3.5 text-xs text-stone-600 font-bold border-r border-stone-300 pr-2.5">
-                      +91
-                    </span>
-                    <input
-                      type="tel"
-                      required
-                      maxLength={10}
-                      placeholder="98765 43210"
-                      value={mobile}
-                      onChange={(e) => setMobile(e.target.value.replace(/\D/g, ""))}
-                      className="w-full pl-16 pr-4 py-2.5 rounded-xl bg-white border border-stone-300 text-xs text-stone-900 font-medium focus:border-amber-500 focus:outline-none"
-                    />
-                  </div>
-                </div>
-
-                <button
-                  type="submit"
-                  disabled={isSubmitting || !name.trim() || mobile.length < 10}
-                  className={`w-full py-3.5 px-4 rounded-xl font-semibold text-xs transition-all shadow-md flex items-center justify-center gap-2 mt-2 ${
-                    !isSubmitting && name.trim() && mobile.length >= 10
-                      ? "bg-gradient-to-r from-[#4A1521] via-[#5C1A29] to-[#3B0E19] text-white hover:opacity-95 cursor-pointer"
-                      : "bg-stone-300 text-stone-500 cursor-not-allowed"
-                  }`}
-                >
-                  {isSubmitting ? (
-                    <>
-                      <Loader2 className="size-4 animate-spin text-[var(--gold)]" />
-                      <span>Loading Booking Details...</span>
-                    </>
-                  ) : (
-                    <>
-                      <span>Proceed to Booking Details Page</span>
-                      <ArrowRight className="size-4 text-[var(--gold)]" />
-                    </>
-                  )}
-                </button>
-              </form>
-            </motion.div>
-          </div>
-        )}
-      </AnimatePresence>
     </section>
   );
 }
