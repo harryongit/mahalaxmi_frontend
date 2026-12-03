@@ -1,10 +1,17 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { adminBookingApi, adminUserApi } from "@/src/lib/api";
-import { useAdmin } from "./admin-context";
+import { useAdmin, SevaBooking } from "./admin-context";
 import { Head, Card } from "./admin-ui";
+import { toast } from "sonner";
+import {
+  BookingDetailModal,
+  BookingStatusBadge,
+  formatBookingDate,
+} from "./BookingDetailModal";
 import {
   Sparkles,
   Flame,
@@ -12,6 +19,7 @@ import {
   UploadCloud,
   Coins,
   ArrowUpRight,
+  Eye,
 } from "lucide-react";
 import {
   HiOutlinePhotograph,
@@ -27,10 +35,11 @@ import {
 } from "react-icons/hi";
 
 export default function AdminOverviewPage() {
-  const { s } = useAdmin();
+  const { s, setS } = useAdmin();
+  const [selectedBooking, setSelectedBooking] = useState<SevaBooking | null>(null);
   const unreadCount = s.messages.filter((m) => !m.read).length;
 
-  const { data: dbBookingsData = [] } = useQuery({
+  const { data: dbBookingsData = [], refetch: refetchLiveBookings } = useQuery({
     queryKey: ["admin", "dashboardLiveBookings"],
     queryFn: adminBookingApi.getAllBookings,
     staleTime: 5000,
@@ -45,6 +54,27 @@ export default function AdminOverviewPage() {
   const allBookings = liveBookings.length > 0 ? liveBookings : (s.bookings || []);
   const confirmedCount = allBookings.filter((b) => b.paymentStatus === "Paid & Confirmed" || b.paymentStatus === "Completed").length;
   const failedCount = allBookings.filter((b) => b.paymentStatus === "Payment Failed" || b.paymentStatus?.toLowerCase().includes("fail")).length;
+
+  const handleUpdateBookingStatus = async (
+    bookingId: string,
+    bookingRef: string,
+    newStatus: SevaBooking["paymentStatus"]
+  ) => {
+    try {
+      const updated = allBookings.map((b) =>
+        b.id === bookingId ? { ...b, paymentStatus: newStatus } : b
+      );
+      setS({ ...s, bookings: updated });
+      setSelectedBooking((prev) =>
+        prev && prev.id === bookingId ? { ...prev, paymentStatus: newStatus } : prev
+      );
+      const res = await adminBookingApi.updateStatus(bookingRef, newStatus);
+      await refetchLiveBookings();
+      toast.success(res?.message || `Booking status updated to ${newStatus}`);
+    } catch (error: any) {
+      toast.error(error?.message || "Failed to update booking status");
+    }
+  };
 
   const { data: dbDevoteesData = [] } = useQuery({
     queryKey: ["admin", "dashboardLiveDevotees"],
@@ -323,8 +353,8 @@ export default function AdminOverviewPage() {
       </div>
 
       {/* Dedicated Card: Recent Online Puja Bookings */}
-      <Card className="border-amber-300/80 shadow-md">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4 pb-3 border-b border-stone-100">
+      <Card className="p-0 overflow-hidden border-amber-300/80 shadow-md">
+        <div className="px-6 py-4 border-b border-stone-100 bg-stone-50/70 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h3 className="font-serif text-lg font-bold text-[#3C0F1A] flex items-center gap-2 flex-wrap">
               <Sparkles className="size-4.5 text-amber-700" />
@@ -333,7 +363,9 @@ export default function AdminOverviewPage() {
                 {allBookings.length} Total
               </span>
             </h3>
-            <p className="text-xs text-stone-500">Real-time devotee puja registrations and gotra recitations</p>
+            <p className="text-xs text-stone-500">
+              Clean booking summary — click the view icon for Gotra, Sankalpa, offerings &amp; delivery details
+            </p>
           </div>
           <Link
             href="/admin/users"
@@ -344,56 +376,72 @@ export default function AdminOverviewPage() {
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs min-w-[650px]">
+          <table className="w-full text-left text-xs min-w-[680px] border-collapse">
             <thead>
-              <tr className="border-b border-stone-200 text-[10px] uppercase tracking-wider text-stone-500 font-bold bg-stone-50">
-                <th className="py-2.5 px-3">Ref ID</th>
-                <th className="py-2.5 px-3">Devotee</th>
-                <th className="py-2.5 px-3">Puja Seva</th>
-                <th className="py-2.5 px-3">Gotra & Sankalpa</th>
-                <th className="py-2.5 px-3">Slot Date</th>
-                <th className="py-2.5 px-3">Amount</th>
-                <th className="py-2.5 px-3">Status</th>
+              <tr className="border-b border-stone-200 text-[10px] uppercase tracking-wider text-stone-500 font-bold bg-stone-50/90">
+                <th className="py-3 pl-6 pr-3 whitespace-nowrap">Ref ID</th>
+                <th className="py-3 px-3 whitespace-nowrap">Devotee</th>
+                <th className="py-3 px-3 whitespace-nowrap">Puja Seva</th>
+                <th className="py-3 px-3 whitespace-nowrap">Slot Date</th>
+                <th className="py-3 px-3 text-right whitespace-nowrap">Amount</th>
+                <th className="py-3 px-3 text-center whitespace-nowrap">Status</th>
+                <th className="py-3 pl-3 pr-6 text-right whitespace-nowrap">Action</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-stone-100">
-              {allBookings.slice(0, 5).map((b: any) => (
-                <tr key={b.id} className="hover:bg-amber-50/40 transition-colors">
-                  <td className="py-2.5 px-3 font-mono font-bold text-amber-900">{b.bookingRef}</td>
-                  <td className="py-2.5 px-3">
-                    <strong className="text-stone-900 block">{b.userName}</strong>
-                    <span className="text-[10px] text-stone-500 font-mono">{b.mobile}</span>
-                  </td>
-                  <td className="py-2.5 px-3 font-bold text-[#3C0F1A]">{b.pujaTitle}</td>
-                  <td className="py-2.5 px-3">
-                    <span className="font-semibold text-amber-800">Gotra: {b.gotra || "Kashyapa"}</span>
-                    {b.sankalp && <span className="block text-[10px] text-stone-500 truncate max-w-[150px]">"{b.sankalp}"</span>}
-                  </td>
-                  <td className="py-2.5 px-3 text-stone-700 font-medium">{b.pujaSlotDate}</td>
-                  <td className="py-2.5 px-3 font-serif font-bold text-amber-950">₹{b.amount}</td>
-                  <td className="py-2.5 px-3">
-                    <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold inline-block ${
-                      b.paymentStatus === "Completed"
-                        ? "bg-emerald-100 text-emerald-800 border border-emerald-300"
-                        : b.paymentStatus === "Paid & Confirmed"
-                        ? "bg-amber-100 text-amber-900 border border-amber-300"
-                        : b.paymentStatus === "Payment Failed" || b.paymentStatus?.toLowerCase().includes("fail")
-                        ? "bg-rose-100 text-rose-800 border border-rose-300"
-                        : "bg-blue-100 text-blue-900 border border-blue-300"
-                    }`}>
-                      {b.paymentStatus}
-                    </span>
+            <tbody className="divide-y divide-stone-100 bg-white">
+              {allBookings.length === 0 ? (
+                <tr>
+                  <td colSpan={7} className="py-8 text-center text-xs text-stone-500">
+                    No online puja bookings recorded yet.
                   </td>
                 </tr>
-              ))}
+              ) : (
+                allBookings.slice(0, 5).map((b: any) => {
+                  const cleanMob = (b.mobile || "").replace(/\D/g, "").slice(-10);
+                  return (
+                    <tr key={b.id} className="hover:bg-amber-50/40 transition-colors">
+                      <td className="py-3 pl-6 pr-3 whitespace-nowrap">
+                        <span className="font-mono text-[11px] font-bold text-amber-900 bg-amber-50 border border-amber-200/80 px-2 py-0.5 rounded-md">
+                          {b.bookingRef}
+                        </span>
+                      </td>
+                      <td className="py-3 px-3 max-w-[180px]">
+                        <div className="font-bold text-stone-900 truncate">{b.userName || "Devotee"}</div>
+                        <div className="text-[11px] text-stone-500 font-mono truncate">
+                          {cleanMob ? `+91 ${cleanMob}` : b.mobile || "—"}
+                        </div>
+                      </td>
+                      <td className="py-3 px-3 max-w-[200px]">
+                        <div className="font-semibold text-[#3C0F1A] truncate" title={b.pujaTitle}>
+                          {b.pujaTitle || "Temple Seva"}
+                        </div>
+                      </td>
+                      <td className="py-3 px-3 text-stone-700 font-medium whitespace-nowrap">
+                        {formatBookingDate(b.pujaSlotDate)}
+                      </td>
+                      <td className="py-3 px-3 text-right font-serif font-bold text-sm text-amber-950 tabular-nums whitespace-nowrap">
+                        ₹{Number(b.amount || 0).toLocaleString("en-IN")}
+                      </td>
+                      <td className="py-3 px-3 text-center whitespace-nowrap">
+                        <BookingStatusBadge status={b.paymentStatus} />
+                      </td>
+                      <td className="py-3 pl-3 pr-6 text-right whitespace-nowrap">
+                        <button
+                          type="button"
+                          onClick={() => setSelectedBooking(b)}
+                          className="p-2 rounded-lg border border-stone-200 bg-white hover:bg-stone-50 text-stone-600 hover:text-[#380D12] transition-colors cursor-pointer"
+                          title="View Booking Details"
+                          aria-label="View Booking Details"
+                        >
+                          <Eye className="size-3.5" />
+                        </button>
+                      </td>
+                    </tr>
+                  );
+                })
+              )}
             </tbody>
           </table>
-
-          {allBookings.length === 0 && (
-            <div className="py-6 text-center text-xs text-stone-500">
-              No online puja bookings recorded yet.
-            </div>
-          )}
         </div>
       </Card>
 
@@ -486,6 +534,12 @@ export default function AdminOverviewPage() {
           </div>
         )}
       </Card>
+
+      <BookingDetailModal
+        booking={selectedBooking}
+        onClose={() => setSelectedBooking(null)}
+        onUpdateStatus={handleUpdateBookingStatus}
+      />
     </div>
   );
 }
