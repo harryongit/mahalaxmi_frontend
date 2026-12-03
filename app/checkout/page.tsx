@@ -6,7 +6,7 @@ import Link from "next/link";
 import { Navbar } from "@/src/components/temple/Navbar";
 import { Footer } from "@/src/components/temple/Footer";
 import { PageHero } from "@/src/components/temple/PageHero";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { serviceApi, paymentApi } from "@/src/lib/api";
 import { useAuth } from "@/src/context/AuthContext";
 import { useRazorpay } from "react-razorpay";
@@ -61,7 +61,8 @@ const CHECKOUT_GOTRA_OPTIONS = [
 
 function CheckoutForm({ dbService }: { dbService: any }) {
   const searchParams = useSearchParams();
-  const { user, isLoggedIn, refreshUser } = useAuth();
+  const queryClient = useQueryClient();
+  const { user, isLoggedIn, refreshUser, updateUserLocal } = useAuth();
   const userEditedGotraRef = useRef(false);
 
   const initialName = searchParams.get("name") || "";
@@ -352,7 +353,23 @@ function CheckoutForm({ dbService }: { dbService: any }) {
               const { bookingApi } = await import("@/src/lib/api");
               const res = await bookingApi.createBooking(payload);
               if (isLoggedIn) {
-                refreshUser();
+                updateUserLocal({
+                  ...(!user?.name || user.name === "Devotee" ? { name: name.trim() } : {}),
+                  ...(!user?.gotra ? { gotra: finalGotra } : {}),
+                  ...(wantAashirwadBox === "yes" && !user?.pin_code
+                    ? {
+                        pin_code: pincode.trim(),
+                        city: cityName.trim(),
+                        state: stateName.trim(),
+                        house_no: houseNo.trim(),
+                        road_area: roadArea.trim(),
+                        landmark: landmark.trim(),
+                        address: deliveryAddress,
+                      }
+                    : {}),
+                });
+                queryClient.invalidateQueries({ queryKey: ["user"] });
+                await refreshUser();
               }
 
               setBookingRef(res?.data?.bookingRef || res?.bookingRef || `AMB-${Date.now().toString().slice(-6)}`);

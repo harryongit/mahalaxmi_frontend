@@ -37,18 +37,24 @@ export default function ProfilePage() {
     queryFn: userApi.getProfile,
     enabled: isLoggedIn,
     initialData: authUser || undefined,
+    staleTime: 0,
+    refetchOnMount: "always",
   });
 
   const { data: stats } = useQuery({
     queryKey: ["user", "stats"],
     queryFn: userApi.getStats,
     enabled: isLoggedIn,
+    staleTime: 0,
+    refetchOnMount: "always",
   });
 
   const { data: bookings, isLoading: isLoadingBookings, isError: isBookingsError } = useQuery({
     queryKey: ["user", "bookings"],
     queryFn: bookingApi.getUserBookings,
     enabled: isLoggedIn,
+    staleTime: 0,
+    refetchOnMount: "always",
   });
 
   const updateMutation = useMutation({
@@ -195,7 +201,7 @@ export default function ProfilePage() {
                       {devoteeDisplayName}
                     </h1>
                     <p className="text-sm text-amber-100/70">
-                      Registered Member {activeDevotee?.city && activeDevotee.city.trim() ? `• ${activeDevotee.city} Circle` : ""}
+                      Registered Member {activeDevotee?.city && activeDevotee.city.trim() ? `• ${activeDevotee.city} ` : ""}
                     </p>
                   </div>
 

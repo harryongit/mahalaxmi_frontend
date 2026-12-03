@@ -94,6 +94,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       if (userData && userData.id) {
         setUser(userData);
         updateStoredUserDetails(userData);
+        queryClient.setQueryData(["user", "me"], userData);
       } else {
         handleSilentLogout();
       }
