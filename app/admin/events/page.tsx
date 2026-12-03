@@ -3,7 +3,7 @@
 import React, { useState, useEffect, useMemo } from "react";
 import { useAdmin } from "../admin-context";
 import { Head, Card } from "../admin-ui";
-import { adminContentApi, EventItem, getMediaUrl } from "@/src/lib/api";
+import { adminContentApi, EventItem, getMediaUrl, IMAGE_UPLOAD_HINT } from "@/src/lib/api";
 import { toast } from "sonner";
 import {
   Calendar,
@@ -105,6 +105,7 @@ export default function EventsAdminPage() {
   const [isFormModalOpen, setIsFormModalOpen] = useState(false);
   const [editingEvent, setEditingEvent] = useState<EventItem | null>(null);
   const [imageUrlInput, setImageUrlInput] = useState("");
+  const [uploadError, setUploadError] = useState<string | null>(null);
 
   const [formData, setFormData] = useState({
     title: "",
@@ -173,6 +174,7 @@ export default function EventsAdminPage() {
   const handleOpenCreate = () => {
     setEditingEvent(null);
     setImageUrlInput("");
+    setUploadError(null);
     setFormData({
       title: "",
       tag: "Major Utsav",
@@ -190,6 +192,7 @@ export default function EventsAdminPage() {
     const parsedTimes = parseTimeTokens(ev.time);
     setEditingEvent(ev);
     setImageUrlInput("");
+    setUploadError(null);
     setFormData({
       title: ev.title || ev.name || "",
       tag: ev.tag || "Festival",
@@ -206,30 +209,40 @@ export default function EventsAdminPage() {
   const handleMultipleImageUpload = async (files: FileList) => {
     if (!files || files.length === 0) return;
     setUploading(true);
+    setUploadError(null);
     const uploadedUrls: string[] = [];
-    try {
-      for (const file of Array.from(files)) {
+    const errors: string[] = [];
+
+    for (const file of Array.from(files)) {
+      try {
         const res = await adminContentApi.uploadImage(file);
         if (res?.url) {
           uploadedUrls.push(res.url);
+        } else {
+          errors.push(`"${file.name}": No image URL returned from server.`);
         }
+      } catch (err: any) {
+        errors.push(err?.message || `Failed to upload "${file.name}".`);
       }
-      if (uploadedUrls.length > 0) {
-        setFormData((prev) => ({
-          ...prev,
-          images: Array.from(new Set([...prev.images, ...uploadedUrls])),
-        }));
-        toast.success(
-          `${uploadedUrls.length} festival ${uploadedUrls.length === 1 ? "image" : "images"} uploaded.`
-        );
-      } else {
-        throw new Error("No image URL returned from server.");
-      }
-    } catch (err: any) {
-      toast.error(err?.message || "Failed to upload festival image(s).");
-    } finally {
-      setUploading(false);
     }
+
+    if (uploadedUrls.length > 0) {
+      setFormData((prev) => ({
+        ...prev,
+        images: Array.from(new Set([...prev.images, ...uploadedUrls])),
+      }));
+      toast.success(
+        `${uploadedUrls.length} festival ${uploadedUrls.length === 1 ? "image" : "images"} uploaded.`
+      );
+    }
+
+    if (errors.length > 0) {
+      const combined = errors.join(" ");
+      setUploadError(combined);
+      toast.error(combined);
+    }
+
+    setUploading(false);
   };
 
   const handleAddImageUrl = () => {
@@ -852,7 +865,7 @@ export default function EventsAdminPage() {
                     <span>{uploading ? "Uploading..." : "Upload Image(s)"}</span>
                     <input
                       type="file"
-                      accept="image/*"
+                      accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
                       multiple
                       disabled={uploading}
                       className="hidden"
@@ -886,6 +899,17 @@ export default function EventsAdminPage() {
                     </button>
                   </div>
                 </div>
+
+                <p className="text-[11px] text-stone-500 font-medium">
+                  {IMAGE_UPLOAD_HINT}
+                </p>
+
+                {uploadError && (
+                  <div className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700 font-medium flex items-start gap-2">
+                    <AlertTriangle className="size-4 text-rose-600 shrink-0 mt-0.5" />
+                    <span>{uploadError}</span>
+                  </div>
+                )}
 
                 {/* Uploaded Images Preview Grid */}
                 {formData.images.length === 0 ? (

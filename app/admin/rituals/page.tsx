@@ -4,7 +4,7 @@ import { useState, useRef, useMemo } from "react";
 import Link from "next/link";
 import { useAdmin } from "../admin-context";
 import { Head, Card } from "../admin-ui";
-import { adminContentApi } from "@/src/lib/api";
+import { adminContentApi, IMAGE_UPLOAD_HINT } from "@/src/lib/api";
 import {
   Loader2,
   Plus,
@@ -97,7 +97,7 @@ function ImageUploader({
     <div className="space-y-2">
       <input
         type="file"
-        accept="image/*"
+        accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
         className="hidden"
         ref={fileInputRef}
         onChange={handleFileChange}
@@ -170,7 +170,7 @@ function ImageUploader({
                   Click to upload service image
                 </p>
                 <p className="text-xs text-stone-500">
-                  Select a photo from your computer (JPG, PNG, WEBP). Preview appears automatically.
+                  {IMAGE_UPLOAD_HINT}. Preview appears automatically.
                 </p>
               </div>
             </>

@@ -427,33 +427,82 @@ export const enquiryApi = {
     apiFetch<any>(`/enquiries/admin/${id}/respond`, { method: 'PATCH', body: { admin_reply: reply } }),
 };
 
+export const ALLOWED_IMAGE_EXTENSIONS = ["jpg", "jpeg", "png", "webp"];
+export const ALLOWED_IMAGE_MIME_TYPES = ["image/jpeg", "image/png", "image/webp"];
+export const MAX_IMAGE_UPLOAD_MB = 1;
+export const MAX_IMAGE_UPLOAD_BYTES = MAX_IMAGE_UPLOAD_MB * 1024 * 1024;
+export const IMAGE_UPLOAD_HINT =
+  "Allowed formats: JPG, JPEG, PNG, WEBP · Max size: 1 MB per image";
+
+function validateImageFile(file: File): void {
+  const ext = (file.name.split(".").pop() || "").toLowerCase();
+  const mime = (file.type || "").toLowerCase();
+  const validExt = ALLOWED_IMAGE_EXTENSIONS.includes(ext);
+  const validMime = mime ? ALLOWED_IMAGE_MIME_TYPES.includes(mime) : true;
+  if (!validExt || !validMime) {
+    throw new ApiError(
+      `Unsupported format for "${file.name}". Please upload JPG, JPEG, PNG, or WEBP (max ${MAX_IMAGE_UPLOAD_MB} MB).`,
+      400
+    );
+  }
+  if (file.size > MAX_IMAGE_UPLOAD_BYTES) {
+    const sizeMb = (file.size / (1024 * 1024)).toFixed(2);
+    throw new ApiError(
+      `Image "${file.name}" (${sizeMb} MB) exceeds the ${MAX_IMAGE_UPLOAD_MB} MB limit. Please compress or choose a JPG/PNG/WEBP under ${MAX_IMAGE_UPLOAD_MB} MB.`,
+      413
+    );
+  }
+}
+
 export const adminContentApi = {
   uploadImage: async (file: File) => {
+    validateImageFile(file);
+
     const formData = new FormData();
     formData.append('file', file);
 
     const token = getAdminToken();
 
-    const response = await fetch(`${API_BASE_URL}/admin/content/upload`, {
-      method: 'POST',
-      body: formData,
-      headers: {
-        ...(token ? { Authorization: `Bearer ${token}` } : {}),
-      },
-    });
+    let response: Response;
+    try {
+      response = await fetch(`${API_BASE_URL}/admin/content/upload`, {
+        method: 'POST',
+        body: formData,
+        headers: {
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
+      });
+    } catch {
+      throw new ApiError(
+        `Upload failed: server rejected the request or network connection was interrupted. Ensure the image is JPG, JPEG, PNG, or WEBP under ${MAX_IMAGE_UPLOAD_MB} MB.`,
+        413
+      );
+    }
 
     let resJson: any = null;
     try {
       resJson = await response.json();
     } catch {
-      /* ignore parse errors */
+      /* ignore parse errors (e.g. HTML 413 page from reverse proxy) */
     }
 
     if (!response.ok) {
       if (response.status === 401) {
         notifyAdminSessionExpired();
       }
-      const message = resJson?.message || resJson?.detail || "Upload failed";
+      if (response.status === 413) {
+        throw new ApiError(
+          resJson?.message ||
+            resJson?.detail ||
+            `Image "${file.name}" is too large for the server (413). Maximum allowed size is ${MAX_IMAGE_UPLOAD_MB} MB (JPG, JPEG, PNG, WEBP).`,
+          413,
+          resJson?.errors
+        );
+      }
+      const message =
+        resJson?.message ||
+        resJson?.detail ||
+        `Upload failed (HTTP ${response.status}). Please ensure the image is JPG, JPEG, PNG, or WEBP under ${MAX_IMAGE_UPLOAD_MB} MB.`;
       throw new ApiError(message, response.status, resJson?.errors);
     }
 
@@ -487,19 +536,30 @@ export const adminContentApi = {
 
     const token = getAdminToken();
 
-    const response = await fetch(`${API_BASE_URL}/admin/content/gallery/upload`, {
-      method: 'POST',
-      body: formData,
-      headers: {
-        ...(token ? { Authorization: `Bearer ${token}` } : {}),
-      },
-    });
+    let response: Response;
+    try {
+      response = await fetch(`${API_BASE_URL}/admin/content/gallery/upload`, {
+        method: 'POST',
+        body: formData,
+        headers: {
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
+      });
+    } catch {
+      throw new ApiError(
+        "Upload failed: file may exceed the server size limit (413) or network connection was interrupted.",
+        413
+      );
+    }
 
     if (!response.ok) {
       if (response.status === 401) {
         notifyAdminSessionExpired();
       }
-      let message = "Upload failed";
+      let message =
+        response.status === 413
+          ? "File is too large for the server (413 Request Entity Too Large). Please upload a smaller file."
+          : `Upload failed (HTTP ${response.status})`;
       try {
         const errData = await response.json();
         message = errData?.message || errData?.detail || message;
