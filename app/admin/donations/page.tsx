@@ -363,7 +363,7 @@ export default function DonationsAdminPage() {
           <thead>
             <tr className="border-b border-stone-200 bg-stone-50/80 text-[11px] uppercase tracking-wider text-stone-500 font-bold">
               <th className="p-4 pl-6">Devotee Name</th>
-              <th className="p-4">Seva Purpose</th>
+              <th className="p-4 whitespace-nowrap">Seva Purpose</th>
               <th className="p-4">Contact Info</th>
               <th className="p-4">Date</th>
               <th className="p-4 text-right">Amount</th>
@@ -410,9 +410,9 @@ export default function DonationsAdminPage() {
                     </td>
 
                     {/* Purpose */}
-                    <td className="p-4">
+                    <td className="p-4 whitespace-nowrap">
                       <span
-                        className={`inline-block px-2.5 py-1 rounded-full text-[11px] font-semibold border ${getPurposeBadgeClass(
+                        className={`inline-block whitespace-nowrap px-2.5 py-1 rounded-full text-[11px] font-semibold border ${getPurposeBadgeClass(
                           d.purpose
                         )}`}
                       >
