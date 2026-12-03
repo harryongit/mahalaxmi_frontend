@@ -89,7 +89,6 @@ export function DonationsSection({ isStandalonePage = false }: { isStandalonePag
   } | null>(null);
 
   const [whatsappSentStatus, setWhatsappSentStatus] = useState<string | null>(null);
-  const [sendingWhatsApp, setSendingWhatsApp] = useState(false);
 
   const [copiedId, setCopiedId] = useState(false);
 
@@ -152,14 +151,28 @@ export function DonationsSection({ isStandalonePage = false }: { isStandalonePag
       return;
     }
 
+    const trimmedName = name.trim();
+    const cleanPhone = phone.trim();
+    const cleanPhoneDigits = cleanPhone.replace(/\D/g, "");
+
+    if (!isAnonymous && !trimmedName) {
+      setErrorMsg("Please enter your full name (or select Gupt Daan for anonymous donation).");
+      return;
+    }
+
+    if (!cleanPhone || cleanPhoneDigits.length < 10) {
+      setErrorMsg("Please enter a valid 10-digit WhatsApp mobile number for your 80G receipt.");
+      return;
+    }
+
     setLoading(true);
 
     try {
       // 1. Create Razorpay order on backend
       const order = await paymentApi.createOrder(finalAmount);
-      const donorDisplayName = isAnonymous ? "Gupt Devotee (Anonymous)" : (name.trim() || "Devotee");
+      const donorDisplayName = isAnonymous ? "Gupt Devotee (Anonymous)" : trimmedName;
 
-      // Helper to execute donation completion
+      // Helper to execute donation completion & auto-dispatch WhatsApp invoice
       const finalizeDonation = async (paymentId: string, orderId: string, signature?: string) => {
         try {
           if (signature) {
@@ -175,11 +188,23 @@ export function DonationsSection({ isStandalonePage = false }: { isStandalonePag
             amount: finalAmount,
             purpose: selectedCause.title,
             payment_id: paymentId,
-            phone: phone.trim() || undefined,
+            phone: cleanPhone,
             date: new Date().toISOString().slice(0, 10),
           };
 
           const savedDonation = await contentApi.createDonation(donationPayload);
+
+          let waStatus: string | null = null;
+          if (savedDonation?.id) {
+            try {
+              const waRes = await contentApi.sendDonationWhatsApp(savedDonation.id, cleanPhone);
+              waStatus =
+                waRes?.message ||
+                `Official 80G PDF receipt sent to WhatsApp (${cleanPhone}).`;
+            } catch (waErr: any) {
+              waStatus = `Automatic WhatsApp dispatch pending (${waErr?.message || "use PDF download below"}).`;
+            }
+          }
 
           setCompletedDonation({
             id: savedDonation?.id,
@@ -193,9 +218,9 @@ export function DonationsSection({ isStandalonePage = false }: { isStandalonePag
               year: "numeric",
             }),
             gotra: gotra.trim() || undefined,
-            phone: phone.trim() || undefined,
+            phone: cleanPhone,
           });
-          setWhatsappSentStatus(phone.trim() ? "Official 80G PDF receipt sent to WhatsApp (" + phone.trim() + ")." : null);
+          setWhatsappSentStatus(waStatus);
 
           // Refresh live feed
           fetchDonationsData();
@@ -207,6 +232,7 @@ export function DonationsSection({ isStandalonePage = false }: { isStandalonePag
             purpose: selectedCause.title,
             paymentId: paymentId,
             date: new Date().toLocaleDateString("en-IN"),
+            phone: cleanPhone,
           });
         }
       };
@@ -279,24 +305,6 @@ export function DonationsSection({ isStandalonePage = false }: { isStandalonePag
       setErrorMsg(err?.message || "Failed to initiate payment gateway. Please check connection.");
     } finally {
       setLoading(false);
-    }
-  };
-
-  const handleResendWhatsApp = async () => {
-    if (!completedDonation?.id) return;
-    const targetPhone = completedDonation.phone || phone.trim();
-    if (!targetPhone) {
-      setErrorMsg("Please provide a WhatsApp number.");
-      return;
-    }
-    setSendingWhatsApp(true);
-    try {
-      const res = await contentApi.sendDonationWhatsApp(completedDonation.id, targetPhone);
-      setWhatsappSentStatus(res?.message || `Receipt dispatched to WhatsApp (${targetPhone})!`);
-    } catch (err: any) {
-      setWhatsappSentStatus(`Failed to send WhatsApp: ${err?.message || "Please check connection"}`);
-    } finally {
-      setSendingWhatsApp(false);
     }
   };
 
@@ -463,10 +471,11 @@ export function DonationsSection({ isStandalonePage = false }: { isStandalonePag
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
                     <div>
                       <label className="block text-[10px] uppercase tracking-wider font-bold text-stone-400 mb-1">
-                        Devotee Full Name
+                        Devotee Full Name {!isAnonymous && <span className="text-rose-500">*</span>}
                       </label>
                       <input
                         type="text"
+                        required={!isAnonymous}
                         disabled={isAnonymous}
                         placeholder={isAnonymous ? "Gupt Devotee (Hidden)" : "e.g. Ramesh Kulkarni"}
                         value={isAnonymous ? "" : name}
@@ -477,10 +486,11 @@ export function DonationsSection({ isStandalonePage = false }: { isStandalonePag
 
                     <div>
                       <label className="block text-[10px] uppercase tracking-wider font-bold text-stone-400 mb-1">
-                        WhatsApp Mobile (For Receipt)
+                        WhatsApp Mobile (For Receipt) <span className="text-rose-500">*</span>
                       </label>
                       <input
                         type="tel"
+                        required
                         placeholder="e.g. +91 98765 43210"
                         value={phone}
                         onChange={(e) => setPhone(e.target.value)}
@@ -680,6 +690,13 @@ export function DonationsSection({ isStandalonePage = false }: { isStandalonePag
                     </div>
                   )}
 
+                  {completedDonation.phone && (
+                    <div className="flex justify-between">
+                      <span className="text-stone-500 font-medium">WhatsApp Mobile:</span>
+                      <span className="font-bold text-stone-900">{completedDonation.phone}</span>
+                    </div>
+                  )}
+
                   <div className="flex justify-between">
                     <span className="text-stone-500 font-medium">Date:</span>
                     <span className="font-medium text-stone-700">{completedDonation.date}</span>
@@ -728,39 +745,6 @@ export function DonationsSection({ isStandalonePage = false }: { isStandalonePag
                       <span>Download Official 80G Invoice (PDF)</span>
                     </a>
                   )}
-
-                  {completedDonation.id && (
-                    <button
-                      type="button"
-                      disabled={sendingWhatsApp}
-                      onClick={handleResendWhatsApp}
-                      className="w-full py-2.5 px-4 rounded-xl bg-emerald-700 hover:bg-emerald-800 disabled:opacity-60 text-white font-bold text-xs shadow-sm flex items-center justify-center gap-2 transition-all cursor-pointer"
-                    >
-                      {sendingWhatsApp ? (
-                        <>
-                          <RefreshCw className="size-4 animate-spin text-emerald-200" />
-                          <span>Dispatching to WhatsApp...</span>
-                        </>
-                      ) : (
-                        <>
-                          <MessageCircle className="size-4" />
-                          <span>Send / Resend PDF to WhatsApp</span>
-                        </>
-                      )}
-                    </button>
-                  )}
-
-                  <a
-                    href={`https://wa.me/?text=${encodeURIComponent(
-                      `Namaste! I have offered a sacred Seva Danam of ₹${completedDonation.amount.toLocaleString("en-IN")} towards ${completedDonation.purpose} at Shri Karveer Nivasini Ambabai Mahalaxmi Mandir, Kolhapur. Receipt No: MHLX-DON-${String(completedDonation.id || 1).padStart(5, "0")}. Jai Shree Mahalakshmi!`
-                    )}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="w-full py-2 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
-                  >
-                    <MessageCircle className="size-4" />
-                    <span>Share Receipt on WhatsApp</span>
-                  </a>
 
                   <button
                     type="button"
