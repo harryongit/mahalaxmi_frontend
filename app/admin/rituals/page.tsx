@@ -572,10 +572,10 @@ function ServiceModal({
   ];
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs overflow-y-auto p-4 animate-in fade-in duration-200">
-      <div className="bg-white rounded-3xl w-full max-w-4xl max-h-[92vh] overflow-y-auto shadow-2xl flex flex-col border border-stone-200">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-in fade-in duration-200">
+      <div className="bg-white rounded-3xl w-full max-w-4xl max-h-[90vh] shadow-2xl flex flex-col border border-stone-200 overflow-hidden">
         {/* Header */}
-        <div className="sticky top-0 bg-white border-b border-stone-200 px-6 py-4 flex items-center justify-between z-20 shadow-2xs">
+        <div className="shrink-0 bg-white border-b border-stone-200 px-6 py-4 flex items-center justify-between z-20 shadow-2xs">
           <div className="flex items-center gap-3">
             <div className="size-10 rounded-2xl bg-amber-100 text-amber-900 flex items-center justify-center">
               <CategoryIcon id={data.category_id} className="size-5" />
@@ -615,21 +615,19 @@ function ServiceModal({
                 key={tab.id}
                 type="button"
                 onClick={() => setModalTab(tab.id as any)}
-                className={`px-3.5 py-2.5 text-xs font-bold transition-all border-b-2 flex items-center gap-1.5 whitespace-nowrap cursor-pointer ${
-                  isSelected
+                className={`px-3.5 py-2.5 text-xs font-bold transition-all border-b-2 flex items-center gap-1.5 whitespace-nowrap cursor-pointer ${isSelected
                     ? "border-amber-800 text-amber-950 bg-white shadow-2xs"
                     : "border-transparent text-stone-600 hover:text-stone-900 hover:bg-stone-100"
-                }`}
+                  }`}
               >
                 <Icon className="size-3.5" />
                 <span>{tab.label}</span>
                 {tab.count !== null && (
                   <span
-                    className={`px-1.5 py-0.2 rounded-full text-[10px] ${
-                      isSelected
+                    className={`px-1.5 py-0.2 rounded-full text-[10px] ${isSelected
                         ? "bg-amber-100 text-amber-900 border border-amber-300"
                         : "bg-stone-200 text-stone-700"
-                    }`}
+                      }`}
                   >
                     {tab.count}
                   </span>
@@ -640,13 +638,14 @@ function ServiceModal({
         </div>
 
         {/* Modal Form */}
-        <form onSubmit={handleSave} className="p-6 space-y-5 text-xs flex-1">
-          {errorMsg && (
-            <div className="p-3 bg-red-50 border border-red-200 rounded-xl text-red-700 text-xs font-semibold flex items-center gap-2">
-              <XCircle className="size-4 shrink-0" />
-              <span>{errorMsg}</span>
-            </div>
-          )}
+        <form onSubmit={handleSave} className="flex flex-col flex-1 min-h-0 overflow-hidden text-xs">
+          <div data-lenis-prevent className="flex-1 overflow-y-auto overscroll-contain p-6 space-y-5">
+            {errorMsg && (
+              <div className="p-3 bg-red-50 border border-red-200 rounded-xl text-red-700 text-xs font-semibold flex items-center gap-2">
+                <XCircle className="size-4 shrink-0" />
+                <span>{errorMsg}</span>
+              </div>
+            )}
 
           {/* TAB 1: OVERVIEW */}
           {modalTab === "overview" && (
@@ -664,11 +663,10 @@ function ServiceModal({
                         key={cat.id}
                         type="button"
                         onClick={() => handleCategoryChange(cat.id)}
-                        className={`flex items-center gap-2.5 p-3 rounded-xl border text-left transition-all duration-200 cursor-pointer ${
-                          isSelected
+                        className={`flex items-center gap-2.5 p-3 rounded-xl border text-left transition-all duration-200 cursor-pointer ${isSelected
                             ? "border-amber-600 bg-white shadow-md ring-2 ring-amber-400/50"
                             : "border-stone-200 bg-white/70 hover:bg-white hover:border-stone-300"
-                        }`}
+                          }`}
                       >
                         <div className="size-8 rounded-lg bg-amber-500/10 text-amber-800 flex items-center justify-center shrink-0">
                           <CategoryIcon id={cat.id} className="size-4" />
@@ -679,10 +677,10 @@ function ServiceModal({
                             {cat.name === "Puja"
                               ? "Vedic Archana"
                               : cat.name === "Chadhava"
-                              ? "Otee & Saree"
-                              : cat.name === "Naivadya"
-                              ? "Bhog & Prasad"
-                              : "Gou Seva & Other"}
+                                ? "Otee & Saree"
+                                : cat.name === "Naivadya"
+                                  ? "Bhog & Prasad"
+                                  : "Gou Seva & Other"}
                           </span>
                         </div>
                       </button>
@@ -808,9 +806,8 @@ function ServiceModal({
                 <label className="font-bold text-stone-800 block mb-1">Status Visibility</label>
                 <div
                   onClick={() => setData({ ...data, is_active: !data.is_active })}
-                  className={`flex items-center justify-between p-3 rounded-xl border cursor-pointer transition-colors ${
-                    data.is_active ? "border-emerald-300 bg-emerald-50/70" : "border-stone-300 bg-stone-100"
-                  }`}
+                  className={`flex items-center justify-between p-3 rounded-xl border cursor-pointer transition-colors ${data.is_active ? "border-emerald-300 bg-emerald-50/70" : "border-stone-300 bg-stone-100"
+                    }`}
                 >
                   <div className="flex items-center gap-2">
                     {data.is_active ? (
@@ -1248,9 +1245,10 @@ function ServiceModal({
               </div>
             </div>
           )}
+          </div>
 
           {/* Footer Actions */}
-          <div className="sticky bottom-0 bg-white border-t border-stone-200 pt-4 pb-2 flex items-center justify-between gap-3 z-10">
+          <div className="shrink-0 bg-stone-50/80 border-t border-stone-200 px-6 py-4 flex items-center justify-between gap-3">
             <span className="text-[11px] text-stone-500 hidden sm:inline">
               Tabs with items: {data.benefits?.length ? "Benefits, " : ""}{data.process?.length ? "Process, " : ""}{data.gallery?.length ? "Gallery, " : ""}{data.reviews?.length ? "Reviews, " : ""}{data.faqs?.length ? "FAQs" : ""}
             </span>
@@ -1438,7 +1436,7 @@ export default function RitualsAdminPage() {
             className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-amber-700 via-amber-800 to-amber-900 text-white font-bold text-xs flex items-center gap-2 hover:from-amber-800 hover:to-amber-950 shadow-md transition-all cursor-pointer"
           >
             <Plus className="size-4" />
-            <span>+ Add Service</span>
+            <span> Add Service</span>
           </button>
         }
       />
@@ -1570,10 +1568,10 @@ export default function RitualsAdminPage() {
                   activeCategoryFilter === "Chadhava"
                     ? 2
                     : activeCategoryFilter === "Naivadya"
-                    ? 3
-                    : activeCategoryFilter === "Other"
-                    ? 4
-                    : 1,
+                      ? 3
+                      : activeCategoryFilter === "Other"
+                        ? 4
+                        : 1,
               })
             }
             className="px-4 py-2 bg-amber-800 text-white font-bold text-xs rounded-xl hover:bg-amber-900 transition-colors inline-flex items-center gap-1.5"
@@ -1596,9 +1594,8 @@ export default function RitualsAdminPage() {
             return (
               <Card key={r.id}>
                 <div
-                  className={`flex flex-col md:flex-row md:items-center justify-between gap-4 p-1 transition-opacity ${
-                    isActive ? "opacity-100" : "opacity-75"
-                  }`}
+                  className={`flex flex-col md:flex-row md:items-center justify-between gap-4 p-1 transition-opacity ${isActive ? "opacity-100" : "opacity-75"
+                    }`}
                 >
                   {/* Left: Thumbnail & Main Info */}
                   <div className="flex items-start sm:items-center gap-3.5 flex-1 min-w-0">
@@ -1631,16 +1628,14 @@ export default function RitualsAdminPage() {
 
                         {/* Status Badge */}
                         <span
-                          className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold ${
-                            isActive
+                          className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold ${isActive
                               ? "bg-emerald-100 text-emerald-800 border border-emerald-300"
                               : "bg-stone-200 text-stone-700 border border-stone-300"
-                          }`}
+                            }`}
                         >
                           <span
-                            className={`size-1.5 rounded-full ${
-                              isActive ? "bg-emerald-500 animate-pulse" : "bg-stone-400"
-                            }`}
+                            className={`size-1.5 rounded-full ${isActive ? "bg-emerald-500 animate-pulse" : "bg-stone-400"
+                              }`}
                           />
                           <span>{isActive ? "Active" : "Inactive"}</span>
                         </span>
@@ -1682,11 +1677,10 @@ export default function RitualsAdminPage() {
                       onClick={() => toggleServiceStatus(r)}
                       disabled={togglingId === r.id}
                       title={isActive ? "Click to set Inactive" : "Click to set Active"}
-                      className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
-                        isActive
+                      className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold border transition-all cursor-pointer ${isActive
                           ? "bg-emerald-50 border-emerald-300 text-emerald-800 hover:bg-emerald-100"
                           : "bg-stone-100 border-stone-300 text-stone-600 hover:bg-stone-200"
-                      }`}
+                        }`}
                     >
                       {togglingId === r.id ? (
                         <Loader2 className="size-3.5 animate-spin" />
