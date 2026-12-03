@@ -59,6 +59,21 @@ const SEVA_CAUSES = [
 
 const PRESET_AMOUNTS = [501, 1100, 2100, 5100, 11000, 21000];
 
+const GOTRA_OPTIONS = [
+  "Kashyapa",
+  "Atri",
+  "Bharadvaja",
+  "Bhrigu",
+  "Gautama",
+  "Jamadagni",
+  "Vasishta",
+  "Vishvamitra",
+  "Agastya",
+  "Angirasa",
+  "Parashara",
+  "Shandilya",
+];
+
 export function DonationsSection({ isStandalonePage = false }: { isStandalonePage?: boolean } = {}) {
   const [selectedCause, setSelectedCause] = useState(SEVA_CAUSES[0]);
   const [amount, setAmount] = useState<number | "">(1100);
@@ -513,10 +528,10 @@ export function DonationsSection({ isStandalonePage = false }: { isStandalonePag
                     </label>
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 items-end">
                     <div>
-                      <label className="block text-[10px] uppercase tracking-wider font-bold text-stone-400 mb-1">
-                        Devotee Full Name {!isAnonymous && <span className="text-rose-500">*</span>}
+                      <label className="block text-[10px] uppercase tracking-wider font-bold text-stone-400 mb-1 whitespace-nowrap truncate">
+                        Devotee Name {!isAnonymous && <span className="text-rose-500">*</span>}
                       </label>
                       <input
                         type="text"
@@ -530,8 +545,8 @@ export function DonationsSection({ isStandalonePage = false }: { isStandalonePag
                     </div>
 
                     <div>
-                      <label className="block text-[10px] uppercase tracking-wider font-bold text-stone-400 mb-1">
-                        WhatsApp Mobile (For Receipt) <span className="text-rose-500">*</span>
+                      <label className="block text-[10px] uppercase tracking-wider font-bold text-stone-400 mb-1 whitespace-nowrap truncate">
+                        WhatsApp Mobile <span className="text-rose-500">*</span>
                       </label>
                       <input
                         type="tel"
@@ -544,16 +559,21 @@ export function DonationsSection({ isStandalonePage = false }: { isStandalonePag
                     </div>
 
                     <div>
-                      <label className="block text-[10px] uppercase tracking-wider font-bold text-stone-400 mb-1">
-                        Gotra / City (Vedic Sankalp)
+                      <label className="block text-[10px] uppercase tracking-wider font-bold text-stone-400 mb-1 whitespace-nowrap truncate">
+                        Gotra
                       </label>
-                      <input
-                        type="text"
-                        placeholder="e.g. Kashyap Gotra, Kolhapur"
+                      <select
                         value={gotra}
                         onChange={(e) => setGotra(e.target.value)}
-                        className="w-full rounded-2xl border border-stone-200/90 bg-stone-50/60 focus:bg-white px-4 py-2.5 text-xs text-stone-800 placeholder:text-stone-400 focus:outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-500/10 transition-all font-sans"
-                      />
+                        className="w-full rounded-2xl border border-stone-200/90 bg-stone-50/60 focus:bg-white px-3.5 py-2.5 text-xs text-stone-800 focus:outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-500/10 transition-all font-sans cursor-pointer"
+                      >
+                        <option value="">Select Gotra (Optional)</option>
+                        {GOTRA_OPTIONS.map((g) => (
+                          <option key={g} value={g}>
+                            {g === "Kashyapa" ? "Kashyapa (Universal)" : g}
+                          </option>
+                        ))}
+                      </select>
                     </div>
                   </div>
                 </div>
@@ -771,21 +791,18 @@ export function DonationsSection({ isStandalonePage = false }: { isStandalonePag
                 {/* WhatsApp Delivery Status Banner */}
                 {whatsappSentStatus && (
                   <div
-                    className={`rounded-xl border px-3 py-2 flex items-start gap-2 text-[11px] ${
-                      whatsappSentStatus.dispatched
-                        ? "bg-emerald-50 border-emerald-200/90 text-emerald-950"
-                        : "bg-amber-50 border-amber-200/90 text-amber-950"
-                    }`}
+                    className={`rounded-xl border px-3 py-2 flex items-start gap-2 text-[11px] ${whatsappSentStatus.dispatched
+                      ? "bg-emerald-50 border-emerald-200/90 text-emerald-950"
+                      : "bg-amber-50 border-amber-200/90 text-amber-950"
+                      }`}
                   >
                     <MessageCircle
-                      className={`size-3.5 shrink-0 mt-0.5 ${
-                        whatsappSentStatus.dispatched ? "text-emerald-600" : "text-amber-700"
-                      }`}
+                      className={`size-3.5 shrink-0 mt-0.5 ${whatsappSentStatus.dispatched ? "text-emerald-600" : "text-amber-700"
+                        }`}
                     />
                     <p
-                      className={`leading-snug ${
-                        whatsappSentStatus.dispatched ? "text-emerald-800" : "text-amber-800"
-                      }`}
+                      className={`leading-snug ${whatsappSentStatus.dispatched ? "text-emerald-800" : "text-amber-800"
+                        }`}
                     >
                       {whatsappSentStatus.message}
                     </p>
@@ -808,9 +825,8 @@ export function DonationsSection({ isStandalonePage = false }: { isStandalonePag
                   <button
                     type="button"
                     onClick={() => setCompletedDonation(null)}
-                    className={`${
-                      completedDonation.id ? "px-4" : "w-full"
-                    } py-2.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 font-bold text-xs transition-colors cursor-pointer`}
+                    className={`${completedDonation.id ? "px-4" : "w-full"
+                      } py-2.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 font-bold text-xs transition-colors cursor-pointer`}
                   >
                     Close
                   </button>
