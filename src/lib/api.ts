@@ -380,6 +380,14 @@ export interface EventItem {
   end_datetime?: string | null;
 }
 
+export interface TestimonialItem {
+  id: number;
+  name: string | null;
+  role: string | null;
+  text: string | null;
+  published: boolean;
+}
+
 export const contentApi = {
   getGallery: async (category?: string): Promise<GalleryItem[]> => {
     // Public landing page & gallery without token
@@ -597,5 +605,15 @@ export const adminContentApi = {
     apiFetch<any>(`/admin/content/addons/${id}/status?is_active=${is_active}`, { method: 'PATCH' }),
   deleteAddOn: (id: string | number) =>
     apiFetch<any>(`/admin/content/addons/${id}`, { method: 'DELETE' }),
+  getTestimonials: () =>
+    apiFetch<TestimonialItem[]>('/admin/content/testimonials'),
+  createTestimonial: (data: Partial<TestimonialItem>) =>
+    apiFetch<TestimonialItem & { message?: string }>('/admin/content/testimonials', { method: 'POST', body: data }),
+  updateTestimonial: (id: string | number, data: Partial<TestimonialItem>) =>
+    apiFetch<TestimonialItem & { message?: string }>(`/admin/content/testimonials/${id}`, { method: 'PUT', body: data }),
+  toggleTestimonialStatus: (id: string | number) =>
+    apiFetch<TestimonialItem & { message?: string }>(`/admin/content/testimonials/${id}/toggle`, { method: 'PATCH' }),
+  deleteTestimonial: (id: string | number) =>
+    apiFetch<any>(`/admin/content/testimonials/${id}`, { method: 'DELETE' }),
 };
 

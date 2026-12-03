@@ -675,6 +675,7 @@ export function Testimonials({ initialData }: { initialData?: any[] }) {
     queryKey: ["content", "testimonials"],
     queryFn: contentApi.getTestimonials,
     initialData,
+    refetchOnMount: "always",
   });
 
   // Ensure enough items for smooth continuous scrolling if items exist
