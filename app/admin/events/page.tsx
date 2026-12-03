@@ -486,14 +486,12 @@ export default function EventsAdminPage() {
       {/* Festivals Table */}
       <Card className="!p-0 overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[900px] text-sm text-left border-collapse">
+          <table className="w-full text-sm text-left border-collapse">
             <thead>
               <tr className="border-b border-stone-200 bg-stone-50/90 text-[11px] uppercase tracking-wider text-stone-500 font-bold">
-                <th className="py-3.5 pl-6 pr-3 w-[48px]">#</th>
-                <th className="py-3.5 px-4">Festival &amp; Banner</th>
+                <th className="py-3.5 pl-6 pr-4">Festival</th>
                 <th className="py-3.5 px-4">Description</th>
-                <th className="py-3.5 px-4 whitespace-nowrap">Date</th>
-                <th className="py-3.5 px-4 whitespace-nowrap">Time</th>
+                <th className="py-3.5 px-4 whitespace-nowrap">Date &amp; Time</th>
                 <th className="py-3.5 px-4 text-center whitespace-nowrap">Status</th>
                 <th className="py-3.5 pl-4 pr-6 text-right whitespace-nowrap">Actions</th>
               </tr>
@@ -502,14 +500,11 @@ export default function EventsAdminPage() {
               {loading && eventsList.length === 0 ? (
                 Array.from({ length: 3 }).map((_, idx) => (
                   <tr key={`skeleton-${idx}`} className="animate-pulse">
-                    <td className="py-4 pl-6 pr-3">
-                      <div className="h-3 w-4 bg-stone-200 rounded" />
-                    </td>
-                    <td className="py-4 px-4">
+                    <td className="py-4 pl-6 pr-4">
                       <div className="flex items-center gap-3">
-                        <div className="w-16 h-11 rounded-xl bg-stone-200 shrink-0" />
+                        <div className="size-12 rounded-xl bg-stone-200 shrink-0" />
                         <div className="space-y-1.5">
-                          <div className="h-3.5 w-36 bg-stone-200 rounded" />
+                          <div className="h-3.5 w-32 bg-stone-200 rounded" />
                           <div className="h-3 w-20 bg-amber-100 rounded-full" />
                         </div>
                       </div>
@@ -518,10 +513,10 @@ export default function EventsAdminPage() {
                       <div className="h-3 w-48 bg-stone-100 rounded" />
                     </td>
                     <td className="py-4 px-4">
-                      <div className="h-6 w-28 bg-stone-100 rounded-lg" />
-                    </td>
-                    <td className="py-4 px-4">
-                      <div className="h-6 w-24 bg-stone-100 rounded-lg" />
+                      <div className="space-y-1.5">
+                        <div className="h-3 w-24 bg-stone-100 rounded" />
+                        <div className="h-3 w-20 bg-stone-100 rounded" />
+                      </div>
                     </td>
                     <td className="py-4 px-4 text-center">
                       <div className="h-5 w-16 bg-stone-100 rounded-full mx-auto" />
@@ -533,7 +528,7 @@ export default function EventsAdminPage() {
                 ))
               ) : filteredEvents.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="py-16 text-center text-stone-400 text-xs">
+                  <td colSpan={5} className="py-16 text-center text-stone-400 text-xs">
                     <Calendar className="size-9 mx-auto mb-2.5 text-stone-300" />
                     <p className="font-semibold text-sm text-stone-600">No festivals found</p>
                     <p className="text-stone-400 mt-1">
@@ -544,7 +539,7 @@ export default function EventsAdminPage() {
                   </td>
                 </tr>
               ) : (
-                filteredEvents.map((ev, index) => {
+                filteredEvents.map((ev) => {
                   const isExpired = Boolean(ev.is_expired);
                   const imagesList = collectEventImages(ev);
                   const primaryUrl = imagesList[0] ? getMediaUrl(imagesList[0]) : "";
@@ -557,18 +552,13 @@ export default function EventsAdminPage() {
                     <tr
                       key={ev.id}
                       className={`transition-colors ${
-                        isExpired ? "bg-rose-50/35 hover:bg-rose-50/60" : "hover:bg-amber-50/35"
+                        isExpired ? "bg-rose-50/30 hover:bg-rose-50/55" : "hover:bg-amber-50/35"
                       }`}
                     >
-                      {/* Index */}
-                      <td className="py-4 pl-6 pr-3 text-xs font-mono font-bold text-stone-400">
-                        {index + 1}
-                      </td>
-
-                      {/* Festival Image & Title */}
-                      <td className="py-4 px-4">
-                        <div className="flex items-center gap-3.5">
-                          <div className="relative w-16 h-11 rounded-xl overflow-hidden border border-stone-200 bg-stone-100 shrink-0 flex items-center justify-center shadow-2xs">
+                      {/* Festival Thumbnail, Title & Tag */}
+                      <td className="py-3.5 pl-6 pr-4">
+                        <div className="flex items-center gap-3">
+                          <div className="relative size-12 rounded-xl overflow-hidden border border-stone-200 bg-stone-100 shrink-0 flex items-center justify-center">
                             {primaryUrl ? (
                               <img
                                 src={primaryUrl}
@@ -579,23 +569,23 @@ export default function EventsAdminPage() {
                               <ImageIcon className="size-4 text-stone-300" />
                             )}
                             {imagesList.length > 1 && (
-                              <span className="absolute bottom-0.5 right-0.5 px-1.5 py-0.2 rounded bg-black/80 text-white text-[9px] font-bold leading-tight">
+                              <span className="absolute bottom-0.5 right-0.5 px-1 rounded bg-black/80 text-white text-[9px] font-bold leading-tight">
                                 +{imagesList.length - 1}
                               </span>
                             )}
                           </div>
                           <div className="min-w-0">
-                            <div className="font-serif font-bold text-sm text-[#380D12] truncate max-w-[210px]">
+                            <div className="font-serif font-bold text-sm text-[#380D12] truncate max-w-[190px]">
                               {ev.title || ev.name || "Untitled Festival"}
                             </div>
-                            <div className="flex items-center gap-1.5 mt-1">
+                            <div className="flex items-center gap-1.5 mt-0.5">
                               {ev.tag && (
-                                <span className="inline-block px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-100/90 text-amber-900 border border-amber-200/80">
+                                <span className="inline-block px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-100/90 text-amber-900 border border-amber-200/80 truncate max-w-[120px]">
                                   {ev.tag}
                                 </span>
                               )}
                               {imagesList.length > 1 && (
-                                <span className="text-[10px] font-medium text-stone-400">
+                                <span className="text-[10px] font-medium text-stone-400 shrink-0">
                                   {imagesList.length} photos
                                 </span>
                               )}
@@ -605,7 +595,7 @@ export default function EventsAdminPage() {
                       </td>
 
                       {/* Description */}
-                      <td className="py-4 px-4 max-w-[260px]">
+                      <td className="py-3.5 px-4 max-w-[260px]">
                         <p
                           className="text-xs text-stone-600 line-clamp-2 leading-relaxed"
                           title={ev.description || ev.note || ""}
@@ -614,28 +604,22 @@ export default function EventsAdminPage() {
                         </p>
                       </td>
 
-                      {/* Date */}
-                      <td className="py-4 px-4 whitespace-nowrap">
-                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-50/80 border border-amber-200/70 text-[11px] text-amber-950 font-semibold">
-                          <Calendar className="size-3 text-amber-700 shrink-0" />
-                          <span>{dateLabel}</span>
-                        </span>
-                      </td>
-
-                      {/* Time */}
-                      <td className="py-4 px-4 whitespace-nowrap">
-                        {ev.time ? (
-                          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-stone-50 border border-stone-200 text-[11px] text-stone-700 font-medium">
-                            <Clock className="size-3 text-stone-500 shrink-0" />
-                            <span>{ev.time}</span>
-                          </span>
-                        ) : (
-                          <span className="text-[11px] text-stone-400 italic">All Day</span>
-                        )}
+                      {/* Date & Time */}
+                      <td className="py-3.5 px-4 whitespace-nowrap">
+                        <div className="space-y-1">
+                          <div className="flex items-center gap-1.5 text-xs text-stone-800 font-semibold">
+                            <Calendar className="size-3.5 text-amber-700 shrink-0" />
+                            <span>{dateLabel}</span>
+                          </div>
+                          <div className="flex items-center gap-1.5 text-[11px] text-stone-500">
+                            <Clock className="size-3 text-stone-400 shrink-0" />
+                            <span>{ev.time || "All Day"}</span>
+                          </div>
+                        </div>
                       </td>
 
                       {/* Status */}
-                      <td className="py-4 px-4 text-center whitespace-nowrap">
+                      <td className="py-3.5 px-4 text-center whitespace-nowrap">
                         {isExpired ? (
                           <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-rose-100 text-rose-700 border border-rose-200">
                             <AlertTriangle className="size-3 text-rose-600" />
@@ -650,7 +634,7 @@ export default function EventsAdminPage() {
                       </td>
 
                       {/* Actions: View, Edit, Delete */}
-                      <td className="py-4 pl-4 pr-6 text-right whitespace-nowrap">
+                      <td className="py-3.5 pl-4 pr-6 text-right whitespace-nowrap">
                         <div className="inline-flex items-center gap-1.5">
                           <button
                             type="button"
@@ -704,96 +688,159 @@ export default function EventsAdminPage() {
       {/* VIEW FESTIVAL MODAL */}
       {viewingEvent && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
-          <div className="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-3xl border border-amber-900/20 bg-white shadow-2xl relative text-stone-800">
-            <button
-              type="button"
-              onClick={() => setViewingEvent(null)}
-              aria-label="Close modal"
-              className="absolute right-4 top-4 z-10 size-8 rounded-full bg-black/50 text-white hover:bg-black/70 flex items-center justify-center transition-colors cursor-pointer"
-            >
-              <X className="size-4" />
-            </button>
-
-            <div className="relative aspect-video w-full bg-stone-100">
-              {viewingImages[viewImageIdx] ? (
-                <img
-                  src={getMediaUrl(viewingImages[viewImageIdx])}
-                  alt={viewingEvent.title || viewingEvent.name || "Festival"}
-                  className="size-full object-cover"
-                />
-              ) : (
-                <div className="size-full flex flex-col items-center justify-center text-stone-400">
-                  <ImageIcon className="size-10 stroke-1" />
-                  <span className="text-xs mt-1">No Banner Image</span>
+          <div className="w-full max-w-xl max-h-[90vh] flex flex-col rounded-3xl border border-amber-900/20 bg-white shadow-2xl overflow-hidden text-stone-800">
+            {/* Modal Header */}
+            <div className="px-6 py-4 border-b border-stone-200 flex items-center justify-between gap-3 bg-stone-50/70 shrink-0">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <div className="size-8 rounded-xl bg-[#380D12] text-amber-300 flex items-center justify-center shrink-0">
+                  <Sparkles className="size-4" />
                 </div>
-              )}
-              <div className="absolute bottom-3 left-4 flex items-center gap-2">
+                <div className="min-w-0">
+                  <h3 className="font-serif text-base sm:text-lg font-bold text-[#380D12] leading-tight">
+                    Festival Details
+                  </h3>
+                </div>
+                {viewingEvent.is_expired ? (
+                  <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-700 border border-rose-200 shrink-0">
+                    <AlertTriangle className="size-3" />
+                    <span>Expired</span>
+                  </span>
+                ) : (
+                  <span className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 shrink-0">
+                    <span className="size-1.5 rounded-full bg-emerald-500" />
+                    <span>Active</span>
+                  </span>
+                )}
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setViewingEvent(null)}
+                aria-label="Close modal"
+                className="p-1.5 rounded-full text-stone-400 hover:bg-stone-200/70 hover:text-stone-700 transition-colors cursor-pointer shrink-0"
+              >
+                <X className="size-5" />
+              </button>
+            </div>
+
+            {/* Modal Body */}
+            <div className="p-6 space-y-5 overflow-y-auto">
+              {/* Banner Photo Showcase */}
+              <div className="space-y-2.5">
+                <div className="relative aspect-[16/9] w-full rounded-2xl overflow-hidden border border-stone-200 bg-stone-100">
+                  {viewingImages[viewImageIdx] ? (
+                    <img
+                      src={getMediaUrl(viewingImages[viewImageIdx])}
+                      alt={viewingEvent.title || viewingEvent.name || "Festival"}
+                      className="size-full object-cover"
+                    />
+                  ) : (
+                    <div className="size-full flex flex-col items-center justify-center text-stone-400">
+                      <ImageIcon className="size-10 stroke-1" />
+                      <span className="text-xs mt-1">No Banner Image</span>
+                    </div>
+                  )}
+                  {viewingImages.length > 1 && (
+                    <span className="absolute bottom-2.5 right-3 px-2.5 py-1 rounded-full bg-black/75 text-white text-[10px] font-bold">
+                      Photo {viewImageIdx + 1} of {viewingImages.length}
+                    </span>
+                  )}
+                </div>
+
+                {viewingImages.length > 1 && (
+                  <div className="flex items-center gap-2 overflow-x-auto pb-1">
+                    {viewingImages.map((imgUrl, idx) => (
+                      <button
+                        key={`${imgUrl}-${idx}`}
+                        type="button"
+                        onClick={() => setViewImageIdx(idx)}
+                        className={`w-16 h-11 rounded-xl overflow-hidden border-2 shrink-0 cursor-pointer transition-all ${
+                          idx === viewImageIdx
+                            ? "border-[#380D12] ring-2 ring-amber-400/50"
+                            : "border-stone-200 opacity-65 hover:opacity-100"
+                        }`}
+                      >
+                        <img src={getMediaUrl(imgUrl)} alt="" className="size-full object-cover" />
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              {/* Title & Tag */}
+              <div className="flex flex-wrap items-start justify-between gap-2">
+                <h4 className="font-serif text-xl sm:text-2xl font-bold text-[#380D12]">
+                  {viewingEvent.title || viewingEvent.name}
+                </h4>
                 {viewingEvent.tag && (
-                  <span className="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-amber-400 text-stone-950 shadow">
+                  <span className="px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-amber-100 text-amber-900 border border-amber-300/80 shrink-0">
                     {viewingEvent.tag}
                   </span>
                 )}
-                {viewingEvent.is_expired ? (
-                  <span className="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-rose-600 text-white shadow">
-                    Expired
-                  </span>
-                ) : (
-                  <span className="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-600 text-white shadow">
-                    Active / Upcoming
-                  </span>
-                )}
               </div>
-            </div>
 
-            {viewingImages.length > 1 && (
-              <div className="px-6 pt-3 flex items-center gap-2 overflow-x-auto">
-                {viewingImages.map((imgUrl, idx) => (
-                  <button
-                    key={`${imgUrl}-${idx}`}
-                    type="button"
-                    onClick={() => setViewImageIdx(idx)}
-                    className={`size-12 rounded-xl overflow-hidden border-2 shrink-0 cursor-pointer transition-all ${
-                      idx === viewImageIdx
-                        ? "border-amber-600 scale-105"
-                        : "border-stone-200 opacity-70 hover:opacity-100"
-                    }`}
-                  >
-                    <img src={getMediaUrl(imgUrl)} alt="" className="size-full object-cover" />
-                  </button>
-                ))}
-              </div>
-            )}
-
-            <div className="p-6 space-y-4">
-              <div>
-                <h3 className="font-serif text-2xl font-bold text-[#380D12]">
-                  {viewingEvent.title || viewingEvent.name}
-                </h3>
-                <div className="mt-2 flex flex-wrap items-center gap-3 text-xs font-semibold text-stone-600">
-                  <span className="inline-flex items-center gap-1.5">
-                    <Calendar className="size-3.5 text-amber-700" />
-                    <span>
+              {/* Date & Time Metadata Grid */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="rounded-2xl border border-stone-200/90 bg-stone-50/70 p-3.5 flex items-start gap-3">
+                  <div className="size-9 rounded-xl bg-amber-100 text-amber-800 flex items-center justify-center shrink-0">
+                    <Calendar className="size-4" />
+                  </div>
+                  <div>
+                    <span className="text-[10px] uppercase tracking-wider font-bold text-stone-400 block">
+                      Festival Date
+                    </span>
+                    <span className="text-xs font-bold text-stone-800 mt-0.5 block">
                       {viewingEvent.from_date &&
                       viewingEvent.to_date &&
                       viewingEvent.from_date !== viewingEvent.to_date
                         ? `${viewingEvent.from_date} – ${viewingEvent.to_date}`
                         : viewingEvent.date || viewingEvent.from_date || "Date Not Set"}
                     </span>
-                  </span>
-                  {viewingEvent.time && (
-                    <span className="inline-flex items-center gap-1.5">
-                      <Clock className="size-3.5 text-amber-700" />
-                      <span>{viewingEvent.time}</span>
+                  </div>
+                </div>
+
+                <div className="rounded-2xl border border-stone-200/90 bg-stone-50/70 p-3.5 flex items-start gap-3">
+                  <div className="size-9 rounded-xl bg-amber-100 text-amber-800 flex items-center justify-center shrink-0">
+                    <Clock className="size-4" />
+                  </div>
+                  <div>
+                    <span className="text-[10px] uppercase tracking-wider font-bold text-stone-400 block">
+                      Event Timing
                     </span>
-                  )}
+                    <span className="text-xs font-bold text-stone-800 mt-0.5 block">
+                      {viewingEvent.time || "All Day"}
+                    </span>
+                  </div>
                 </div>
               </div>
 
-              <div className="p-3.5 rounded-2xl bg-amber-50/60 border border-amber-200/70 text-xs text-stone-700 leading-relaxed">
-                {viewingEvent.description || viewingEvent.note || "No description provided."}
+              {/* Description */}
+              <div className="rounded-2xl border border-amber-200/70 bg-amber-50/40 p-4 space-y-1.5">
+                <span className="text-[10px] uppercase tracking-wider font-bold text-amber-900/70 block">
+                  Description
+                </span>
+                <p className="text-xs text-stone-700 leading-relaxed whitespace-pre-line">
+                  {viewingEvent.description || viewingEvent.note || "No description provided."}
+                </p>
               </div>
+            </div>
 
-              <div className="flex justify-end gap-2 pt-2">
+            {/* Modal Footer */}
+            <div className="px-6 py-4 border-t border-stone-200 bg-stone-50/80 flex items-center justify-between gap-3 shrink-0">
+              <button
+                type="button"
+                onClick={() => {
+                  const target = viewingEvent;
+                  setViewingEvent(null);
+                  handleDelete(target);
+                }}
+                className="px-3.5 py-2 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold cursor-pointer flex items-center gap-1.5 transition-colors"
+              >
+                <Trash2 className="size-3.5" />
+                <span>Delete</span>
+              </button>
+
+              <div className="flex items-center gap-2">
                 <button
                   type="button"
                   onClick={() => {
@@ -801,7 +848,7 @@ export default function EventsAdminPage() {
                     setViewingEvent(null);
                     handleOpenEdit(target);
                   }}
-                  className="px-4 py-2 rounded-xl border border-stone-200 hover:bg-stone-50 text-stone-700 text-xs font-bold cursor-pointer flex items-center gap-1.5"
+                  className="px-4 py-2 rounded-xl border border-stone-200 bg-white hover:bg-stone-100 text-stone-700 text-xs font-bold cursor-pointer flex items-center gap-1.5 transition-colors"
                 >
                   <Edit3 className="size-3.5" />
                   <span>Edit Festival</span>
@@ -809,7 +856,7 @@ export default function EventsAdminPage() {
                 <button
                   type="button"
                   onClick={() => setViewingEvent(null)}
-                  className="px-5 py-2 rounded-xl bg-[#380D12] hover:bg-[#4A151C] text-amber-200 text-xs font-bold cursor-pointer"
+                  className="px-5 py-2 rounded-xl bg-[#380D12] hover:bg-[#4A151C] text-amber-200 text-xs font-bold cursor-pointer transition-colors"
                 >
                   Close
                 </button>
