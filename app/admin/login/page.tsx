@@ -70,7 +70,7 @@ export default function AdminLoginPage() {
 
   return (
     <div className="min-h-screen flex flex-col justify-center items-center bg-gradient-to-br from-[#120407] via-[#1C0508] to-[#2B090F] text-white p-4 relative font-sans overflow-hidden">
-      
+
       {/* Background Ambient Glow Orbs */}
       <div className="absolute top-10 left-10 size-96 bg-amber-500/10 rounded-full blur-3xl pointer-events-none" />
       <div className="absolute bottom-10 right-10 size-96 bg-amber-600/10 rounded-full blur-3xl pointer-events-none" />
@@ -82,13 +82,12 @@ export default function AdminLoginPage() {
             initial={{ opacity: 0, y: -20, scale: 0.95 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -20, scale: 0.95 }}
-            className={`fixed top-6 z-[90] px-5 py-3 rounded-2xl border shadow-2xl backdrop-blur-xl flex items-center gap-3 text-xs font-bold ${
-              toast.type === "success"
-                ? "bg-emerald-950/90 border-emerald-400 text-emerald-200 shadow-emerald-950/50"
-                : toast.type === "error"
+            className={`fixed top-6 z-[90] px-5 py-3 rounded-2xl border shadow-2xl backdrop-blur-xl flex items-center gap-3 text-xs font-bold ${toast.type === "success"
+              ? "bg-emerald-950/90 border-emerald-400 text-emerald-200 shadow-emerald-950/50"
+              : toast.type === "error"
                 ? "bg-rose-950/90 border-rose-400 text-rose-200 shadow-rose-950/50"
                 : "bg-amber-950/90 border-amber-400 text-amber-200 shadow-amber-950/50"
-            }`}
+              }`}
           >
             {toast.type === "success" && <CheckCircle2 className="size-4 text-emerald-400 shrink-0" />}
             {toast.type === "error" && <AlertCircle className="size-4 text-rose-400 shrink-0" />}
@@ -104,7 +103,7 @@ export default function AdminLoginPage() {
         transition={{ duration: 0.5, ease: "easeOut" }}
         className="w-full max-w-md rounded-3xl border-2 border-[var(--gold)]/60 bg-[#1F070E]/95 backdrop-blur-2xl p-6 sm:p-10 shadow-2xl space-y-6 relative z-10"
       >
-        
+
         {/* Brand Header */}
         <div className="text-center space-y-3">
           <div className="inline-flex p-1 rounded-full bg-gradient-to-tr from-[var(--gold)] via-amber-300 to-amber-600 shadow-xl mx-auto">
@@ -116,10 +115,7 @@ export default function AdminLoginPage() {
           </div>
 
           <div>
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[var(--gold)]/15 border border-[var(--gold)]/30 text-[var(--gold)] text-[10px] uppercase font-bold tracking-widest">
-              <ShieldCheck className="size-3.5" />
-              <span>Restricted Sansthan Portal</span>
-            </span>
+
             <h1 className="font-serif text-2xl sm:text-3xl font-bold text-gradient-gold mt-2">
               Admin Login
             </h1>
@@ -133,7 +129,7 @@ export default function AdminLoginPage() {
         <form onSubmit={handleAdminLogin} className="space-y-4 text-xs">
           <div>
             <label className="block text-amber-200 font-bold mb-1">
-              Admin Email *
+              Email *
             </label>
             <div className="relative flex items-center">
               <Mail className="absolute left-3.5 size-4 text-amber-400/70" />
@@ -150,7 +146,7 @@ export default function AdminLoginPage() {
 
           <div>
             <label className="block text-amber-200 font-bold mb-1">
-              Admin Password *
+              Password *
             </label>
             <div className="relative flex items-center">
               <Lock className="absolute left-3.5 size-4 text-amber-400/70" />
@@ -168,11 +164,10 @@ export default function AdminLoginPage() {
           <button
             type="submit"
             disabled={loading || !email || !password}
-            className={`w-full py-3.5 px-6 rounded-xl font-bold text-xs shadow-xl transition-all flex items-center justify-center gap-2 mt-2 ${
-              email && password
-                ? "bg-gradient-to-r from-[var(--gold)] via-amber-300 to-amber-500 text-stone-950 hover:brightness-110 cursor-pointer"
-                : "bg-stone-800 text-stone-500 cursor-not-allowed"
-            }`}
+            className={`w-full py-3.5 px-6 rounded-xl font-bold text-xs shadow-xl transition-all flex items-center justify-center gap-2 mt-2 ${email && password
+              ? "bg-gradient-to-r from-[var(--gold)] via-amber-300 to-amber-500 text-stone-950 hover:brightness-110 cursor-pointer"
+              : "bg-stone-800 text-stone-500 cursor-not-allowed"
+              }`}
           >
             {loading ? (
               <span className="flex items-center gap-2">
@@ -188,9 +183,7 @@ export default function AdminLoginPage() {
           </button>
         </form>
 
-        <div className="pt-2 text-center text-[10px] text-amber-200/50 font-medium border-t border-amber-900/40">
-          Protected Admin Access • Service Layer: authService.adminLogin
-        </div>
+
 
       </motion.div>
 
