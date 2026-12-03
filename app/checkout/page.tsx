@@ -455,37 +455,51 @@ function CheckoutForm({ dbService }: { dbService: any }) {
   return (
     <div className="container-temple max-w-6xl mx-auto px-4 sm:px-6 space-y-6">
 
-      {/* SLEEK FLOATING WIZARD STEPPER TAB BAR */}
+      {/* TOP NAVIGATION & SLEEK FLOATING WIZARD STEPPER TAB BAR */}
       {!isSuccess && (
-        <div className="bg-white rounded-2xl p-2 border border-amber-300/80 shadow-sm flex items-center justify-between max-w-xl mx-auto text-xs">
-          <button
-            onClick={() => setCheckoutStep(1)}
-            className={`flex-1 py-2.5 px-4 rounded-xl flex items-center justify-center gap-2 font-bold transition-all cursor-pointer ${checkoutStep === 1
-              ? "bg-[#3C0F1A] text-white shadow-md"
-              : "text-stone-600 hover:text-stone-900"
-              }`}
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <Link
+            href="/rituals"
+            className="inline-flex items-center gap-1.5 self-start px-3.5 py-2.5 rounded-xl border border-amber-300/80 bg-white text-stone-700 hover:text-amber-950 hover:border-amber-500 shadow-sm text-xs font-bold transition-all shrink-0"
           >
-            <span className="size-5 rounded-full bg-[var(--gold)] text-stone-950 text-[11px] font-bold flex items-center justify-center shadow-xs">
-              1
-            </span>
-            <span>Step 1: Puja & Add-ons</span>
-          </button>
+            <ArrowLeft className="size-3.5 text-amber-800" />
+            <span>Back to Rituals</span>
+          </Link>
 
-          <button
-            onClick={() => {
-              setCheckoutStep(2);
-              window.scrollTo({ top: 120, behavior: "smooth" });
-            }}
-            className={`flex-1 py-2.5 px-4 rounded-xl flex items-center justify-center gap-2 font-bold transition-all cursor-pointer ${checkoutStep === 2
-              ? "bg-[#3C0F1A] text-white shadow-md"
-              : "text-stone-600 hover:text-stone-900"
-              }`}
-          >
-            <span className="size-5 rounded-full bg-[var(--gold)] text-stone-950 text-[11px] font-bold flex items-center justify-center shadow-xs">
-              2
-            </span>
-            <span>Step 2: Devotee Details</span>
-          </button>
+          <div className="bg-white rounded-2xl p-2 border border-amber-300/80 shadow-sm flex items-center justify-between w-full max-w-xl mx-auto text-xs">
+            <button
+              type="button"
+              onClick={() => setCheckoutStep(1)}
+              className={`flex-1 py-2.5 px-4 rounded-xl flex items-center justify-center gap-2 font-bold transition-all cursor-pointer ${checkoutStep === 1
+                ? "bg-[#3C0F1A] text-white shadow-md"
+                : "text-stone-600 hover:text-stone-900"
+                }`}
+            >
+              <span className="size-5 rounded-full bg-[var(--gold)] text-stone-950 text-[11px] font-bold flex items-center justify-center shadow-xs">
+                1
+              </span>
+              <span>Step 1: Puja & Add-ons</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setCheckoutStep(2);
+                window.scrollTo({ top: 120, behavior: "smooth" });
+              }}
+              className={`flex-1 py-2.5 px-4 rounded-xl flex items-center justify-center gap-2 font-bold transition-all cursor-pointer ${checkoutStep === 2
+                ? "bg-[#3C0F1A] text-white shadow-md"
+                : "text-stone-600 hover:text-stone-900"
+                }`}
+            >
+              <span className="size-5 rounded-full bg-[var(--gold)] text-stone-950 text-[11px] font-bold flex items-center justify-center shadow-xs">
+                2
+              </span>
+              <span>Step 2: Devotee Details</span>
+            </button>
+          </div>
+
+          <div className="hidden md:block w-[132px] shrink-0" aria-hidden="true" />
         </div>
       )}
 
@@ -832,8 +846,6 @@ function CheckoutForm({ dbService }: { dbService: any }) {
               onSubmit={handleProceedToConfirmModal}
               className="space-y-4 max-w-3xl mx-auto text-xs"
             >
-
-
               <div className="rounded-3xl border border-amber-300/80 bg-white p-5 sm:p-7 shadow-xl space-y-5">
                 <div className="border-b border-stone-200 pb-3">
                   <h3 className="font-serif text-2xl font-bold text-stone-900">
