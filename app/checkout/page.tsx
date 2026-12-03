@@ -39,6 +39,7 @@ import {
   Image as ImageIcon,
   ChevronDown,
   Loader2,
+  Lock,
 } from "lucide-react";
 
 
@@ -1025,13 +1026,9 @@ function CheckoutForm({ dbService }: { dbService: any }) {
                       <h4 className="font-bold text-amber-950 flex flex-wrap items-center gap-1.5">
                         <Package className="size-4 text-amber-800" />
                         <span>Would you like to receive the Aashirwad box?</span>
-                        <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-200/80 text-amber-950 border border-amber-300">
-                          +₹{AASHIRWAD_BOX_PRICE}
-                        </span>
+
                       </h4>
-                      <p className="text-[11px] text-stone-600">
-                        Contains Ganga Jal and sacred Tirth elements (courier charges: ₹{AASHIRWAD_BOX_PRICE}).
-                      </p>
+
                     </div>
 
                     <div className="flex items-center gap-2 shrink-0">
@@ -1043,7 +1040,7 @@ function CheckoutForm({ dbService }: { dbService: any }) {
                           : "bg-white text-stone-700 border border-stone-300 hover:border-amber-400"
                           }`}
                       >
-                        Yes (+₹{AASHIRWAD_BOX_PRICE})
+                        Yes
                       </button>
                       <button
                         type="button"
@@ -1238,25 +1235,28 @@ function CheckoutForm({ dbService }: { dbService: any }) {
               initial={{ scale: 0.92, opacity: 0, y: 20 }}
               animate={{ scale: 1, opacity: 1, y: 0 }}
               exit={{ scale: 0.92, opacity: 0, y: 20 }}
-              className="relative w-full max-w-xl max-h-[90vh] overflow-y-auto rounded-3xl border-2 border-amber-300 bg-[#FAF8F5] text-stone-800 shadow-2xl z-10"
+              className="relative w-full max-w-xl max-h-[90vh] flex flex-col overflow-hidden rounded-3xl border-2 border-amber-300 bg-[#FAF8F5] text-stone-800 shadow-2xl z-10"
             >
-              <button
-                onClick={() => setShowConfirmModal(false)}
-                className="absolute top-4 right-4 size-7 rounded-full bg-white/20 hover:bg-white/40 text-white flex items-center justify-center transition-colors z-20"
-              >
-                <X className="size-4" />
-              </button>
-
-              <div className="p-5 bg-gradient-to-r from-[#3C0F1A] via-[#5C1A29] to-[#2B0A12] text-white text-center relative border-b border-[var(--gold)]/30">
+              {/* Fixed Modal Header */}
+              <div className="shrink-0 p-5 bg-gradient-to-r from-[#3C0F1A] via-[#5C1A29] to-[#2B0A12] text-white text-center relative border-b border-[var(--gold)]/30">
+                <button
+                  type="button"
+                  onClick={() => setShowConfirmModal(false)}
+                  aria-label="Close confirmation modal"
+                  className="absolute top-4 right-4 size-7 rounded-full bg-white/20 hover:bg-white/40 text-white flex items-center justify-center transition-colors z-20 cursor-pointer"
+                >
+                  <X className="size-4" />
+                </button>
                 <span className="text-[10px] font-bold uppercase tracking-widest text-[var(--gold)] bg-[var(--gold)]/15 px-2.5 py-0.5 rounded-full border border-[var(--gold)]/30 inline-block mb-1">
                   ॥ श्री महालक्ष्मी प्रसन्न ॥
                 </span>
                 <h3 className="font-serif text-xl font-bold text-white leading-tight">
-                  Review & Confirm Seva Booking
+                  Review &amp; Confirm Seva Booking
                 </h3>
               </div>
 
-              <div className="p-5 space-y-4 text-xs">
+              {/* Scrollable Modal Body */}
+              <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-5 space-y-4 text-xs [scrollbar-width:thin] [scrollbar-color:rgba(120,53,15,0.3)_transparent] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-amber-900/30 hover:[&::-webkit-scrollbar-thumb]:bg-amber-900/50">
                 <div className="rounded-xl border border-amber-200 bg-white p-3.5 flex items-center justify-between gap-3 shadow-xs">
                   <div className="flex items-center gap-3">
                     <img
@@ -1288,14 +1288,14 @@ function CheckoutForm({ dbService }: { dbService: any }) {
                 )}
 
                 <div className="rounded-xl border border-stone-200 bg-white p-3.5 space-y-2">
-                  <span className="font-bold text-stone-800 block">Devotee & Ritual Details:</span>
+                  <span className="font-bold text-stone-800 block">Devotee &amp; Ritual Details:</span>
                   <div className="grid grid-cols-2 gap-2 text-[11px] text-stone-700">
                     <div>Name: <strong>{name}</strong></div>
                     <div>Phone: <strong>+91 {mobile}</strong></div>
                     <div>WhatsApp: <strong>+91 {whatsapp}</strong></div>
                     <div>Gotra: <strong>{dontKnowGotra ? "Kashyapa" : (gotra || "Kashyapa")}</strong></div>
                     <div className="col-span-2 bg-amber-50 p-2 rounded-lg border border-amber-200 text-amber-950">
-                      Sankalpa: <strong>"{customSankalp || sankalp}"</strong>
+                      Sankalpa: <strong>&ldquo;{customSankalp || sankalp}&rdquo;</strong>
                     </div>
                     {participatingMembers && (
                       <div className="col-span-2 text-stone-600">
@@ -1316,21 +1316,26 @@ function CheckoutForm({ dbService }: { dbService: any }) {
                     </div>
                   </div>
                 )}
+              </div>
 
-                <div className="p-4 rounded-xl bg-[#3C0F1A] text-white flex items-center justify-between shadow-md">
+              {/* Fixed Modal Footer */}
+              <div className="shrink-0 border-t border-amber-200/80 bg-white/95 px-5 py-4 space-y-2.5">
+                <div className="p-4 rounded-xl bg-[#3C0F1A] text-white flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-md">
                   <div>
-                    <span className="text-[9px] text-amber-200 uppercase block font-semibold">Total Dakshina</span>
+                    <span className="text-[9px] text-amber-200 uppercase tracking-wider block font-semibold">
+                      Total Dakshina
+                    </span>
                     <span className="font-serif text-2xl font-bold text-[var(--gold)]">
                       ₹{totalAmount}
                     </span>
                   </div>
 
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-2 shrink-0">
                     <button
                       type="button"
                       disabled={isPaying}
                       onClick={() => setShowConfirmModal(false)}
-                      className="px-3 py-2.5 rounded-xl bg-white/20 hover:bg-white/30 text-white font-bold text-xs transition-colors cursor-pointer disabled:opacity-50"
+                      className="px-4 py-2.5 rounded-xl bg-white/20 hover:bg-white/30 text-white font-bold text-xs transition-colors cursor-pointer disabled:opacity-50 whitespace-nowrap"
                     >
                       Edit
                     </button>
@@ -1338,33 +1343,36 @@ function CheckoutForm({ dbService }: { dbService: any }) {
                       type="button"
                       disabled={isPaying}
                       onClick={handleFinalSubmitAndPay}
-                      className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-[var(--gold)] via-amber-300 to-[var(--gold)] text-stone-950 font-bold text-xs shadow-md hover:brightness-105 transition-all flex items-center gap-2 cursor-pointer disabled:opacity-60"
+                      className="flex-1 sm:flex-initial px-5 py-2.5 rounded-xl bg-gradient-to-r from-[var(--gold)] via-amber-300 to-[var(--gold)] text-stone-950 font-bold text-xs shadow-md hover:brightness-105 transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60 whitespace-nowrap"
                     >
                       {isPaying ? (
                         <>
-                          <Loader2 className="size-4 animate-spin text-stone-950" />
+                          <Loader2 className="size-4 animate-spin text-stone-950 shrink-0" />
                           <span>Opening Razorpay Gateway...</span>
                         </>
                       ) : (
                         <>
-                          <ShieldCheck className="size-4 text-emerald-800" />
+                          <ShieldCheck className="size-4 text-emerald-800 shrink-0" />
                           <span>Pay ₹{totalAmount} via Razorpay</span>
-                          <ArrowRight className="size-4" />
+                          <ArrowRight className="size-4 shrink-0" />
                         </>
                       )}
                     </button>
                   </div>
-                  <div className="flex items-center justify-center gap-2 text-[10px] text-stone-500 pt-1 pb-1">
-                    <span className="font-semibold text-emerald-700">🔒 100% Secured via Razorpay</span>
-                    <span>•</span>
-                    <span>UPI (GPay / PhonePe / Paytm)</span>
-                    <span>•</span>
-                    <span>Cards</span>
-                    <span>•</span>
-                    <span>NetBanking</span>
-                  </div>
                 </div>
 
+                <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-[10px] text-stone-500">
+                  <span className="inline-flex items-center gap-1 font-semibold text-emerald-700">
+                    <Lock className="size-3 shrink-0" />
+                    <span>100% Secured via Razorpay</span>
+                  </span>
+                  <span>•</span>
+                  <span>UPI (GPay / PhonePe / Paytm)</span>
+                  <span>•</span>
+                  <span>Cards</span>
+                  <span>•</span>
+                  <span>NetBanking</span>
+                </div>
               </div>
             </motion.div>
           </div>
