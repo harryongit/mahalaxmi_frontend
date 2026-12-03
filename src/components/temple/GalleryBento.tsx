@@ -147,7 +147,13 @@ export function GalleryBento({ initialData }: { initialData?: any[] }) {
           </div>
         ) : filtered.length === 0 ? (
           <div className="text-center py-16 bg-white/70 border border-dashed border-amber-300 rounded-3xl p-8 space-y-2 max-w-md mx-auto">
-            <span className="text-4xl block">🖼️</span>
+            <div className="size-12 rounded-2xl bg-amber-100/80 border border-amber-200 text-amber-800 flex items-center justify-center mx-auto mb-1">
+              {selectedCat === "Video" ? (
+                <Video className="size-6" />
+              ) : (
+                <ImageIcon className="size-6" />
+              )}
+            </div>
             <p className="font-serif text-lg font-bold text-stone-800">No Media Available in "{selectedCat}"</p>
             <p className="text-xs text-stone-500">Check back soon or select another category above.</p>
           </div>
