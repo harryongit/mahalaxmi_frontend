@@ -88,7 +88,10 @@ export function DonationsSection({ isStandalonePage = false }: { isStandalonePag
     phone?: string;
   } | null>(null);
 
-  const [whatsappSentStatus, setWhatsappSentStatus] = useState<string | null>(null);
+  const [whatsappSentStatus, setWhatsappSentStatus] = useState<{
+    dispatched: boolean;
+    message: string;
+  } | null>(null);
 
   const [copiedId, setCopiedId] = useState(false);
 
@@ -194,15 +197,22 @@ export function DonationsSection({ isStandalonePage = false }: { isStandalonePag
 
           const savedDonation = await contentApi.createDonation(donationPayload);
 
-          let waStatus: string | null = null;
+          let waStatus: { dispatched: boolean; message: string } | null = null;
           if (savedDonation?.id) {
             try {
               const waRes = await contentApi.sendDonationWhatsApp(savedDonation.id, cleanPhone);
-              waStatus =
-                waRes?.message ||
-                `Official 80G PDF receipt sent to WhatsApp (${cleanPhone}).`;
+              const isOk = Boolean(waRes?.dispatched ?? waRes?.success ?? true);
+              waStatus = {
+                dispatched: isOk,
+                message:
+                  waRes?.message ||
+                  `Official 80G PDF receipt sent to WhatsApp (${cleanPhone}).`,
+              };
             } catch (waErr: any) {
-              waStatus = `Automatic WhatsApp dispatch pending (${waErr?.message || "use PDF download below"}).`;
+              waStatus = {
+                dispatched: false,
+                message: `Automatic WhatsApp dispatch pending (${waErr?.message || "use PDF download below"}).`,
+              };
             }
           }
 
@@ -724,11 +734,35 @@ export function DonationsSection({ isStandalonePage = false }: { isStandalonePag
 
                 {/* WhatsApp Delivery Status Banner */}
                 {whatsappSentStatus && (
-                  <div className="rounded-xl bg-emerald-50 border border-emerald-200/90 p-3 flex items-start gap-2 text-xs text-emerald-950">
-                    <MessageCircle className="size-4 text-emerald-600 shrink-0 mt-0.5" />
+                  <div
+                    className={`rounded-xl border p-3 flex items-start gap-2 text-xs ${
+                      whatsappSentStatus.dispatched
+                        ? "bg-emerald-50 border-emerald-200/90 text-emerald-950"
+                        : "bg-amber-50 border-amber-200/90 text-amber-950"
+                    }`}
+                  >
+                    <MessageCircle
+                      className={`size-4 shrink-0 mt-0.5 ${
+                        whatsappSentStatus.dispatched ? "text-emerald-600" : "text-amber-700"
+                      }`}
+                    />
                     <div className="flex-1">
-                      <span className="font-bold text-emerald-900 block">WhatsApp 80G Invoice Dispatched</span>
-                      <p className="text-[11px] text-emerald-700 leading-tight mt-0.5">{whatsappSentStatus}</p>
+                      <span
+                        className={`font-bold block ${
+                          whatsappSentStatus.dispatched ? "text-emerald-900" : "text-amber-900"
+                        }`}
+                      >
+                        {whatsappSentStatus.dispatched
+                          ? "WhatsApp 80G Invoice Dispatched"
+                          : "WhatsApp Invoice Notice"}
+                      </span>
+                      <p
+                        className={`text-[11px] leading-tight mt-0.5 ${
+                          whatsappSentStatus.dispatched ? "text-emerald-700" : "text-amber-800"
+                        }`}
+                      >
+                        {whatsappSentStatus.message}
+                      </p>
                     </div>
                   </div>
                 )}
