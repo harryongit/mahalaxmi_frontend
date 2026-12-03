@@ -1184,36 +1184,12 @@ function CheckoutForm({ dbService }: { dbService: any }) {
             </div>
           )}
 
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
+          <div className="flex items-center justify-center pt-2">
             <Link
               href="/bookings"
-              className="w-full sm:w-auto py-3 px-5 rounded-xl bg-gradient-to-r from-[#4A1521] via-[#5C1A29] to-[#3B0E19] text-white text-xs font-bold shadow-md hover:brightness-105 transition-all text-center"
+              className="w-full sm:w-auto py-3 px-6 rounded-xl bg-gradient-to-r from-[#4A1521] via-[#5C1A29] to-[#3B0E19] text-white text-xs font-bold shadow-md hover:brightness-105 transition-all text-center"
             >
               View My Puja Bookings
-            </Link>
-            {bookingRef && (
-              <a
-                href={`${process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000/api/v1"}/bookings/${bookingRef}/invoice`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-full sm:w-auto py-3 px-5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 font-bold text-xs border border-amber-300 shadow-xs transition-all text-center flex items-center justify-center gap-1.5"
-              >
-                <span>Download PDF Invoice</span>
-              </a>
-            )}
-            <a
-              href={`https://wa.me/919371623260?text=Namaste,%20I%20have%20booked%20puja%20with%20Ref%20${bookingRef}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="w-full sm:w-auto py-3 px-4 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs shadow-xs transition-all text-center"
-            >
-              Temple WhatsApp Help
-            </a>
-            <Link
-              href="/"
-              className="w-full sm:w-auto py-3 px-4 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-800 text-xs font-bold transition-all text-center"
-            >
-              Home
             </Link>
           </div>
         </div>
