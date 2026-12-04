@@ -23,9 +23,6 @@ import {
   Receipt,
   Check,
   Filter,
-  Calendar,
-  Table2,
-  CheckCircle2,
 } from "lucide-react";
 import { adminBookingApi, adminUserApi } from "@/src/lib/api";
 import { toast } from "sonner";
@@ -35,12 +32,10 @@ import {
   formatBookingDate,
 } from "../BookingDetailModal";
 import { DevoteeDetailModal } from "../DevoteeDetailModal";
-import { BookingCalendarView } from "../BookingCalendarView";
 
 export default function AdminUsersPage() {
   const { s, setS } = useAdmin();
   const [activeTab, setActiveTab] = useState<"bookings" | "users">("users");
-  const [bookingView, setBookingView] = useState<"table" | "calendar">("table");
   const [search, setSearch] = useState("");
   const [filterStatus, setFilterStatus] = useState<string>("All");
   const [filterDevotee, setFilterDevotee] = useState<string>("All");
@@ -51,20 +46,8 @@ export default function AdminUsersPage() {
     if (typeof window === "undefined") return;
     const params = new URLSearchParams(window.location.search);
     const tab = params.get("tab");
-    const view = params.get("view");
-    const gcal = params.get("gcal");
-    const reason = params.get("reason");
 
     if (tab === "bookings") setActiveTab("bookings");
-    if (view === "calendar") {
-      setActiveTab("bookings");
-      setBookingView("calendar");
-    }
-    if (gcal === "connected") {
-      toast.success("Google Calendar connected and bookings synced!");
-    } else if (gcal === "error") {
-      toast.error(reason ? `Google Calendar connection error: ${reason}` : "Google Calendar authorization failed.");
-    }
   }, []);
 
   // Live real-time devotees fetch from database (refetches every 5s)
@@ -369,50 +352,11 @@ export default function AdminUsersPage() {
                   <option value="Pending Recitation">Pending Recitation</option>
                 </select>
               </div>
-
-              {/* Table View vs Date Calendar View Switcher */}
-              <div className="inline-flex rounded-xl border border-stone-200 bg-white p-0.5 shadow-2xs">
-                <button
-                  type="button"
-                  onClick={() => setBookingView("table")}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer ${bookingView === "table"
-                      ? "bg-[#3C0F1A] text-amber-200"
-                      : "text-stone-600 hover:text-stone-900"
-                    }`}
-                >
-                  <Table2 className="size-3.5" />
-                  <span>Table View</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setBookingView("calendar")}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer ${bookingView === "calendar"
-                      ? "bg-[#3C0F1A] text-amber-200"
-                      : "text-stone-600 hover:text-stone-900"
-                    }`}
-                >
-                  <Calendar className="size-3.5" />
-                  <span>Calendar View</span>
-                </button>
-              </div>
             </div>
           </div>
 
-          {bookingView === "calendar" ? (
-            <div className="p-4 sm:p-6 bg-stone-50/40">
-              <BookingCalendarView
-                bookings={filteredBookings}
-                onSelectBooking={(booking) => setSelectedBooking(booking)}
-                onUpdateStatus={handleUpdateBookingStatus}
-                onRefreshBookings={() => {
-                  refetchLiveBookings();
-                }}
-              />
-            </div>
-          ) : (
-            <>
-              <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs min-w-[780px] border-collapse">
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-xs min-w-[780px] border-collapse">
                   <thead>
                     <tr className="border-b border-stone-200 text-[10px] uppercase tracking-wider text-stone-500 font-bold bg-stone-50/90">
                       <th className="py-3.5 pl-6 pr-3 whitespace-nowrap">Ref ID</th>
@@ -453,12 +397,6 @@ export default function AdminUsersPage() {
                               <div className="font-semibold text-[#3C0F1A] truncate" title={b.pujaTitle}>
                                 {b.pujaTitle || "Temple Seva"}
                               </div>
-                              {b.calendar_sync_status === "synced" && (
-                                <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-emerald-700 mt-0.5">
-                                  <CheckCircle2 className="size-3" />
-                                  <span>Google Calendar Synced</span>
-                                </span>
-                              )}
                             </td>
 
                             <td className="py-3.5 px-3 text-stone-700 font-medium whitespace-nowrap">
@@ -520,8 +458,6 @@ export default function AdminUsersPage() {
                 </span>
                 <span>Open View Details for Gotra, Sankalpa, Offerings &amp; Delivery Address</span>
               </div>
-            </>
-          )}
         </Card>
       )}
 
