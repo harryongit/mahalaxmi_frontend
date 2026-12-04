@@ -21,6 +21,7 @@ import {
 import { adminCalendarApi } from "@/src/lib/api";
 import { toast } from "sonner";
 import type { SevaBooking } from "./admin-context";
+import { buildGoogleCalendarTemplateUrl } from "./BookingCalendarView";
 
 export function formatBookingDate(value?: string | null): string {
   if (!value) return "—";
@@ -360,37 +361,44 @@ export function BookingDetailModal({
                 <ExternalLink className="size-3.5" />
               </a>
             ) : (
-              <button
-                type="button"
-                disabled={syncingCal}
-                onClick={async () => {
-                  setSyncingCal(true);
-                  try {
-                    const status = await adminCalendarApi.getStatus(
-                      typeof window !== "undefined" ? `${window.location.origin}/admin/users` : undefined
-                    );
-                    if (!status?.connected) {
-                      toast.info("Google Calendar is not authorized yet. Redirecting to connect...");
-                      if (status?.auth_url) {
-                        window.location.href = status.auth_url;
-                      } else {
-                        toast.error("Please configure Google Client JSON in Seva Bookings → Calendar View first.");
+              <div className="flex flex-wrap items-center gap-2">
+                <a
+                  href={buildGoogleCalendarTemplateUrl(booking)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="px-3.5 py-2 rounded-xl bg-white hover:bg-amber-100 text-amber-950 border border-amber-300 font-bold text-xs inline-flex items-center gap-1.5 shadow-xs transition-colors"
+                >
+                  <Calendar className="size-3.5" />
+                  <span>Add Event to Google Calendar</span>
+                  <ExternalLink className="size-3" />
+                </a>
+                <button
+                  type="button"
+                  disabled={syncingCal}
+                  onClick={async () => {
+                    setSyncingCal(true);
+                    try {
+                      const status = await adminCalendarApi.getStatus(
+                        typeof window !== "undefined" ? `${window.location.origin}/admin/users` : undefined
+                      );
+                      if (!status?.connected) {
+                        toast.info("Auto-sync needs 1-time Google OAuth or Service Account setup in Calendar View; use 'Add Event to Google Calendar' right beside this button anytime!");
+                        return;
                       }
-                      return;
+                      await adminCalendarApi.syncBooking(booking.bookingRef);
+                      toast.success(`Synced ${booking.bookingRef} to Google Calendar!`);
+                    } catch (err: any) {
+                      toast.error(err?.message || "Failed syncing booking to Google Calendar.");
+                    } finally {
+                      setSyncingCal(false);
                     }
-                    await adminCalendarApi.syncBooking(booking.bookingRef);
-                    toast.success(`Synced ${booking.bookingRef} to Google Calendar!`);
-                  } catch (err: any) {
-                    toast.error(err?.message || "Failed syncing booking to Google Calendar.");
-                  } finally {
-                    setSyncingCal(false);
-                  }
-                }}
-                className="px-3.5 py-2 rounded-xl bg-[#380D12] hover:bg-[#4D1624] text-amber-200 font-bold text-xs inline-flex items-center gap-1.5 shadow-xs transition-colors disabled:opacity-60 cursor-pointer"
-              >
-                <RefreshCw className={`size-3.5 ${syncingCal ? "animate-spin" : ""}`} />
-                <span>{syncingCal ? "Syncing..." : "Sync Now"}</span>
-              </button>
+                  }}
+                  className="px-3.5 py-2 rounded-xl bg-[#380D12] hover:bg-[#4D1624] text-amber-200 font-bold text-xs inline-flex items-center gap-1.5 shadow-xs transition-colors disabled:opacity-60 cursor-pointer"
+                >
+                  <RefreshCw className={`size-3.5 ${syncingCal ? "animate-spin" : ""}`} />
+                  <span>{syncingCal ? "Syncing..." : "Auto-Sync"}</span>
+                </button>
+              </div>
             )}
           </div>
         </div>

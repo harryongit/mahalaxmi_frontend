@@ -732,6 +732,8 @@ export const adminNotificationsApi = {
 export interface GoogleCalendarStatus {
   configured: boolean;
   connected: boolean;
+  auth_mode?: 'service_account' | 'oauth' | string;
+  active_client_id?: string | null;
   connected_email?: string | null;
   calendar_id: string;
   redirect_uri: string;
@@ -753,8 +755,25 @@ export const adminCalendarApi = {
       '/admin/calendar/exchange-code',
       { method: 'POST', body: { code, redirect_uri } }
     ),
-  configure: (payload: { client_json?: string; client_id?: string; client_secret?: string; redirect_uri?: string }, returnTo?: string) =>
-    apiFetch<{ configured: boolean; auth_url?: string | null }>(
+  configure: (
+    payload: {
+      client_json?: string;
+      client_id?: string;
+      client_secret?: string;
+      redirect_uri?: string;
+      calendar_id?: string;
+    },
+    returnTo?: string
+  ) =>
+    apiFetch<{
+      configured: boolean;
+      connected?: boolean;
+      auth_mode?: string;
+      connected_email?: string | null;
+      active_client_id?: string | null;
+      auth_url?: string | null;
+      sync_summary?: any;
+    }>(
       returnTo ? `/admin/calendar/configure?return_to=${encodeURIComponent(returnTo)}` : '/admin/calendar/configure',
       { method: 'POST', body: payload }
     ),

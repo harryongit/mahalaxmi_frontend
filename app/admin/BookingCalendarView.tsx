@@ -94,6 +94,42 @@ export function parseBookingDateKey(
   return null;
 }
 
+/**
+ * Build a direct Google Calendar "Add Event" link pre-filled with booking details.
+ * Works immediately in browser with zero OAuth server setup.
+ */
+export function buildGoogleCalendarTemplateUrl(b: SevaBooking): string {
+  const dateKey = parseBookingDateKey(b.pujaSlotDate, b.bookingDate) || toIsoDateKey(new Date());
+  const ymd = dateKey.replace(/-/g, "");
+  const dates = `${ymd}T080000/${ymd}T090000`;
+  const title = `🙏 ${b.pujaTitle || "Temple Seva"} — ${b.userName || "Devotee"} (${b.bookingRef})`;
+  const details = [
+    "Shri Ambabai Mahalaxmi Mandir — Online Seva Booking",
+    `Booking Ref: ${b.bookingRef}`,
+    `Puja / Seva: ${b.pujaTitle || "Temple Seva"}`,
+    `Status: ${b.paymentStatus || "Paid & Confirmed"}`,
+    `Devotee: ${b.userName || "Devotee"}`,
+    `Mobile: ${b.mobile || "-"}`,
+    `WhatsApp: ${b.whatsapp || b.mobile || "-"}`,
+    `Gotra: ${b.gotra || "Kashyapa"}`,
+    `Family Members: ${b.familyMembers || "-"}`,
+    `Sankalpa: ${b.sankalp || "-"}`,
+    `Offerings: ${b.addons || "Standard Puja Offering"}`,
+    `Address: ${b.address || "Sanctum Distribution"}`,
+    `Dakshina: INR ${Number(b.amount || 0)}`,
+  ].join("\n");
+
+  const params = new URLSearchParams({
+    action: "TEMPLATE",
+    text: title,
+    dates,
+    ctz: "Asia/Kolkata",
+    details,
+    location: "Shri Ambabai Mahalaxmi Mandir, Mahadwar Road, Kolhapur, Maharashtra 416012",
+  });
+  return `https://calendar.google.com/calendar/render?${params.toString()}`;
+}
+
 interface BookingCalendarViewProps {
   bookings: SevaBooking[];
   onSelectBooking: (booking: SevaBooking) => void;
@@ -120,9 +156,10 @@ export function BookingCalendarView({
   const [syncingAll, setSyncingAll] = useState(false);
   const [syncingRef, setSyncingRef] = useState<string | null>(null);
 
-  // Client Secret Setup state (helpful when .env.production on VPS wasn't configured yet)
+  // Client Secret / Service Account Setup state
   const [showSetupBox, setShowSetupBox] = useState(false);
   const [clientJsonInput, setClientJsonInput] = useState("");
+  const [targetCalendarId, setTargetCalendarId] = useState("");
   const [savingConfig, setSavingConfig] = useState(false);
 
   const returnToUrl =
@@ -221,24 +258,35 @@ export function BookingCalendarView({
   const handleSaveClientJson = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!clientJsonInput.trim()) {
-      toast.error("Please paste or select your Google client_secret JSON file.");
+      toast.error("Please paste or select your Google credentials JSON file.");
       return;
     }
     setSavingConfig(true);
     try {
       const res = await adminCalendarApi.configure(
-        { client_json: clientJsonInput.trim() },
+        {
+          client_json: clientJsonInput.trim(),
+          calendar_id: targetCalendarId.trim() || undefined,
+        },
         returnToUrl
       );
-      toast.success("Google OAuth credentials saved! Click 'Connect Google Calendar' next.");
       setShowSetupBox(false);
       setClientJsonInput("");
       await refetchCalStatus();
+
+      if (res?.auth_mode === "service_account" || res?.connected) {
+        const synced = res?.sync_summary?.synced ?? 0;
+        toast.success(`Service Account connected! ${synced} booking events synced automatically.`);
+        onRefreshBookings();
+        return;
+      }
+
+      toast.success("Google OAuth credentials saved! Opening Google sign-in...");
       if (res?.auth_url) {
         window.location.href = res.auth_url;
       }
     } catch (err: any) {
-      toast.error(err?.message || "Invalid Google client secret JSON.");
+      toast.error(err?.message || "Invalid Google credentials JSON.");
     } finally {
       setSavingConfig(false);
     }
@@ -416,16 +464,23 @@ export function BookingCalendarView({
           </div>
         </div>
 
-        {/* Collapsible Google Client JSON Setup */}
+        {/* Collapsible Google Credentials JSON Setup (Supports OAuth Client OR Zero-Login Service Account) */}
         {showSetupBox && !isConnected && (
           <form
             onSubmit={handleSaveClientJson}
             className="mt-4 pt-4 border-t border-white/15 space-y-3"
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <p className="text-xs text-amber-100 font-medium">
-                Upload or paste your <code className="bg-black/30 px-1.5 py-0.5 rounded">client_secret_*.json</code> to enable OAuth authorization on this server:
-              </p>
+              <div className="space-y-0.5">
+                <p className="text-xs text-amber-100 font-medium">
+                  Upload or paste Google <strong>OAuth Client JSON</strong> or zero-login <strong>Service Account JSON</strong>:
+                </p>
+                {calStatus?.active_client_id && (
+                  <p className="text-[11px] font-mono text-amber-200/75">
+                    Active Client ID: {calStatus.active_client_id}
+                  </p>
+                )}
+              </div>
               <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-semibold cursor-pointer">
                 <Upload className="size-3.5" />
                 <span>Choose JSON File</span>
@@ -437,11 +492,18 @@ export function BookingCalendarView({
                 />
               </label>
             </div>
+            <input
+              type="text"
+              value={targetCalendarId}
+              onChange={(e) => setTargetCalendarId(e.target.value)}
+              placeholder="Target Google Calendar Email / ID (e.g. pratikshashitole2929@gmail.com or leave blank for primary)"
+              className="w-full rounded-xl bg-black/30 border border-white/20 px-3 py-2 text-xs text-amber-100 placeholder:text-amber-200/50 focus:outline-none focus:border-amber-300"
+            />
             <textarea
               rows={3}
               value={clientJsonInput}
               onChange={(e) => setClientJsonInput(e.target.value)}
-              placeholder='{"web":{"client_id":"...","client_secret":"...","redirect_uris":["https://server.ambabaimahalaxmi.com"]}}'
+              placeholder='Paste client_secret_*.json ({"web":...}) OR service_account JSON ({"type":"service_account",...})'
               className="w-full rounded-xl bg-black/30 border border-white/20 p-3 text-xs font-mono text-amber-100 placeholder:text-amber-200/40 focus:outline-none focus:border-amber-300"
             />
             <div className="flex justify-end gap-2">
@@ -757,14 +819,17 @@ export function BookingCalendarView({
                             </span>
                           )
                         ) : !isConnected ? (
-                          <button
-                            type="button"
-                            onClick={handleConnectGoogle}
-                            className="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-1 rounded-lg bg-amber-50 text-amber-900 border border-amber-300 hover:bg-amber-100 transition-colors cursor-pointer"
+                          <a
+                            href={buildGoogleCalendarTemplateUrl(b)}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-1 rounded-lg bg-amber-50 text-amber-900 border border-amber-300 hover:bg-amber-100 transition-colors"
+                            title="Directly open Google Calendar Add Event with pre-filled puja details"
                           >
                             <Calendar className="size-3.5" />
-                            <span>Authorize Google First</span>
-                          </button>
+                            <span>Add to Google Calendar</span>
+                            <ExternalLink className="size-3" />
+                          </a>
                         ) : (
                           <button
                             type="button"
