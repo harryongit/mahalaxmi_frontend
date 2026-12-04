@@ -50,12 +50,11 @@ function renderSamplePreview(t: WhatsAppTemplateInfo): string {
 
 function StatusBadge({ status }: { status?: string }) {
   const s = (status || "sent").toLowerCase();
-  if (s === "sent" || s === "delivered" || s === "read") {
-    const label = s === "read" ? "Read" : s === "delivered" ? "Delivered" : "Sent";
+  if (s === "sent") {
     return (
       <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-50 text-emerald-700 border border-emerald-200 whitespace-nowrap">
         <span className="size-1.5 rounded-full bg-emerald-500" />
-        <span>{label}</span>
+        <span>Sent</span>
       </span>
     );
   }
