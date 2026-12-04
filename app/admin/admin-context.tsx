@@ -34,10 +34,6 @@ export type SevaBooking = {
   paymentMode: string;
   paymentStatus: "Paid & Confirmed" | "Completed" | "Pending Recitation" | "Payment Failed" | "Cancelled" | string;
   transactionId: string;
-  google_event_id?: string | null;
-  google_event_link?: string | null;
-  calendar_sync_status?: string | null;
-  calendar_sync_error?: string | null;
 };
 
 export type State = {

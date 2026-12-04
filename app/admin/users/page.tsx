@@ -25,7 +25,6 @@ import {
   Filter,
   Calendar,
   Table2,
-  CheckCircle2,
 } from "lucide-react";
 import { adminBookingApi, adminUserApi } from "@/src/lib/api";
 import { toast } from "sonner";
@@ -50,18 +49,11 @@ export default function AdminUsersPage() {
     const params = new URLSearchParams(window.location.search);
     const tab = params.get("tab");
     const view = params.get("view");
-    const gcal = params.get("gcal");
-    const reason = params.get("reason");
 
     if (tab === "bookings") setActiveTab("bookings");
     if (view === "calendar") {
       setActiveTab("bookings");
       setBookingView("calendar");
-    }
-    if (gcal === "connected") {
-      toast.success("Google Calendar connected and bookings synced!");
-    } else if (gcal === "error") {
-      toast.error(reason ? `Google Calendar connection error: ${reason}` : "Google Calendar authorization failed.");
     }
   }, []);
 
@@ -404,9 +396,6 @@ export default function AdminUsersPage() {
                 bookings={filteredBookings}
                 onSelectBooking={(booking) => setSelectedBooking(booking)}
                 onUpdateStatus={handleUpdateBookingStatus}
-                onRefreshBookings={() => {
-                  refetchLiveBookings();
-                }}
               />
             </div>
           ) : (
@@ -453,12 +442,6 @@ export default function AdminUsersPage() {
                               <div className="font-semibold text-[#3C0F1A] truncate" title={b.pujaTitle}>
                                 {b.pujaTitle || "Temple Seva"}
                               </div>
-                              {b.calendar_sync_status === "synced" && (
-                                <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-emerald-700 mt-0.5">
-                                  <CheckCircle2 className="size-3" />
-                                  <span>Google Calendar Synced</span>
-                                </span>
-                              )}
                             </td>
 
                             <td className="py-3.5 px-3 text-stone-700 font-medium whitespace-nowrap">
