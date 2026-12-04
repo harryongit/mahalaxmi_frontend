@@ -285,7 +285,7 @@ export default function ContactPage() {
                       Helpline Numbers
                     </span>
                     <a href="tel:+919699588995" className="text-sm font-bold text-stone-900 hover:text-amber-800 transition-colors">
-                      +91 96995 88995
+                      +91 7972602209
                     </a>
                     <span className="block text-[11px] text-stone-500 mt-0.5">
                       Available 9:00 AM – 9:00 PM for Devotee Assistance

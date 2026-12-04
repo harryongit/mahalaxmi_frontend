@@ -98,7 +98,7 @@ export default function AboutPage() {
               </div>
               <strong className="text-[var(--gold)] font-bold block text-sm font-serif">Contact Details</strong>
               <p className="text-amber-100/90 leading-relaxed font-medium">
-                +91 96995 88995<br />contact@ambabaimahalaxmi.com
+                +91 7972602209<br />contact@ambabaimahalaxmi.com
               </p>
             </motion.div>
 
