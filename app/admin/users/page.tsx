@@ -34,6 +34,7 @@ import {
   BookingStatusBadge,
   formatBookingDate,
 } from "../BookingDetailModal";
+import { DevoteeDetailModal } from "../DevoteeDetailModal";
 import { BookingCalendarView } from "../BookingCalendarView";
 
 export default function AdminUsersPage() {
@@ -44,6 +45,7 @@ export default function AdminUsersPage() {
   const [filterStatus, setFilterStatus] = useState<string>("All");
   const [filterDevotee, setFilterDevotee] = useState<string>("All");
   const [selectedBooking, setSelectedBooking] = useState<SevaBooking | null>(null);
+  const [selectedDevotee, setSelectedDevotee] = useState<DevoteeUser | null>(null);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -373,11 +375,10 @@ export default function AdminUsersPage() {
                 <button
                   type="button"
                   onClick={() => setBookingView("table")}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer ${
-                    bookingView === "table"
+                  className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer ${bookingView === "table"
                       ? "bg-[#3C0F1A] text-amber-200"
                       : "text-stone-600 hover:text-stone-900"
-                  }`}
+                    }`}
                 >
                   <Table2 className="size-3.5" />
                   <span>Table View</span>
@@ -385,11 +386,10 @@ export default function AdminUsersPage() {
                 <button
                   type="button"
                   onClick={() => setBookingView("calendar")}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer ${
-                    bookingView === "calendar"
+                  className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer ${bookingView === "calendar"
                       ? "bg-[#3C0F1A] text-amber-200"
                       : "text-stone-600 hover:text-stone-900"
-                  }`}
+                    }`}
                 >
                   <Calendar className="size-3.5" />
                   <span>Calendar View</span>
@@ -531,7 +531,7 @@ export default function AdminUsersPage() {
           <div className="flex items-center justify-between pb-3 border-b border-stone-100">
             <div>
               <h3 className="font-serif text-xl font-bold text-[#3C0F1A]">
-                Registered Devotees Database
+                Registered Devotees
               </h3>
               <p className="text-xs text-stone-500">Devotees registered for online pujas and sansthan communications</p>
             </div>
@@ -541,7 +541,16 @@ export default function AdminUsersPage() {
             {filteredUsers.map((user) => (
               <div
                 key={user.id}
-                className="p-3.5 rounded-xl bg-gradient-to-br from-white to-amber-50/30 border border-amber-200/70 hover:border-amber-400 hover:shadow-xs transition-all flex items-start justify-between gap-3"
+                onClick={() => setSelectedDevotee(user)}
+                role="button"
+                tabIndex={0}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    setSelectedDevotee(user);
+                  }
+                }}
+                className="p-3.5 rounded-xl bg-gradient-to-br from-white to-amber-50/30 border border-amber-200/70 hover:border-amber-400 hover:shadow-xs transition-all flex items-start justify-between gap-3 cursor-pointer"
               >
                 <div className="flex items-start gap-2.5 min-w-0 flex-1">
                   <div className="size-9 rounded-xl bg-[#3C0F1A] text-amber-200 font-serif font-bold text-sm flex items-center justify-center border border-amber-300 shrink-0">
@@ -596,6 +605,11 @@ export default function AdminUsersPage() {
         booking={selectedBooking}
         onClose={() => setSelectedBooking(null)}
         onUpdateStatus={handleUpdateBookingStatus}
+      />
+      <DevoteeDetailModal
+        devotee={selectedDevotee}
+        bookings={allBookings}
+        onClose={() => setSelectedDevotee(null)}
       />
     </div>
   );

@@ -4,21 +4,10 @@ import React, { createContext, useContext, useEffect, useState } from "react";
 import { IMG } from "@/src/components/temple/images";
 import { adminDashboardApi, adminUserApi } from "@/src/lib/api";
 
-export type DevoteeUser = {
-  id: string;
-  name: string;
-  mobile: string;
-  gotra?: string;
-  city: string;
-  regDate: string;
-  totalBookings: number;
-  totalSpent: number;
-  status?: string;
-};
-
 export type SevaBooking = {
   id: string;
   bookingRef: string;
+  user_id?: number | null;
   userName: string;
   mobile: string;
   whatsapp?: string;
@@ -38,6 +27,25 @@ export type SevaBooking = {
   google_event_link?: string | null;
   calendar_sync_status?: string | null;
   calendar_sync_error?: string | null;
+};
+
+export type DevoteeUser = {
+  id: string;
+  name: string;
+  mobile: string;
+  gotra?: string;
+  city: string;
+  state?: string | null;
+  pin_code?: string | null;
+  house_no?: string | null;
+  road_area?: string | null;
+  landmark?: string | null;
+  address?: string | null;
+  regDate: string;
+  totalBookings: number;
+  totalSpent: number;
+  status?: string;
+  bookings?: SevaBooking[];
 };
 
 export type State = {

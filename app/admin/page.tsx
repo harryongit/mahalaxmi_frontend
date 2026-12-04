@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { adminBookingApi, adminUserApi } from "@/src/lib/api";
-import { useAdmin, SevaBooking } from "./admin-context";
+import { useAdmin, SevaBooking, DevoteeUser } from "./admin-context";
 import { Head, Card } from "./admin-ui";
 import { toast } from "sonner";
 import {
@@ -12,6 +12,7 @@ import {
   BookingStatusBadge,
   formatBookingDate,
 } from "./BookingDetailModal";
+import { DevoteeDetailModal } from "./DevoteeDetailModal";
 import {
   Sparkles,
   Flame,
@@ -37,6 +38,7 @@ import {
 export default function AdminOverviewPage() {
   const { s, setS } = useAdmin();
   const [selectedBooking, setSelectedBooking] = useState<SevaBooking | null>(null);
+  const [selectedDevotee, setSelectedDevotee] = useState<DevoteeUser | null>(null);
   const unreadCount = s.messages.filter((m) => !m.read).length;
 
   const { data: dbBookingsData = [], refetch: refetchLiveBookings } = useQuery({
@@ -506,7 +508,16 @@ export default function AdminOverviewPage() {
             {allDevotees.slice(0, 4).map((u: any) => (
               <div
                 key={u.id}
-                className="p-3.5 rounded-2xl bg-amber-50/50 border border-amber-200/80 flex items-center gap-3 hover:shadow-xs transition-all"
+                onClick={() => setSelectedDevotee(u)}
+                role="button"
+                tabIndex={0}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    setSelectedDevotee(u);
+                  }
+                }}
+                className="p-3.5 rounded-2xl bg-amber-50/50 border border-amber-200/80 flex items-center gap-3 hover:border-amber-400 hover:shadow-xs transition-all cursor-pointer"
               >
                 <div className="size-10 rounded-xl bg-[#3C0F1A] text-amber-200 font-serif font-bold text-sm flex items-center justify-center border border-amber-300 shrink-0">
                   {((u.name || "Devotee").trim().charAt(0) || "D").toUpperCase()}
@@ -539,6 +550,11 @@ export default function AdminOverviewPage() {
         booking={selectedBooking}
         onClose={() => setSelectedBooking(null)}
         onUpdateStatus={handleUpdateBookingStatus}
+      />
+      <DevoteeDetailModal
+        devotee={selectedDevotee}
+        bookings={allBookings}
+        onClose={() => setSelectedDevotee(null)}
       />
     </div>
   );
