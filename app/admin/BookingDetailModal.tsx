@@ -15,11 +15,11 @@ import {
   CreditCard,
   Users,
   Heart,
-  Send,
-  Loader2,
+  ExternalLink,
+  RefreshCw,
 } from "lucide-react";
+import { adminCalendarApi } from "@/src/lib/api";
 import { toast } from "sonner";
-import { bookingApi } from "@/src/lib/api";
 import type { SevaBooking } from "./admin-context";
 
 export function formatBookingDate(value?: string | null): string {
@@ -78,32 +78,12 @@ export function BookingDetailModal({
   onClose,
   onUpdateStatus,
 }: BookingDetailModalProps) {
-  const [sendingWhatsApp, setSendingWhatsApp] = useState(false);
+  const [syncingCal, setSyncingCal] = useState(false);
 
   if (!booking) return null;
 
   const cleanMobile = (booking.mobile || "").replace(/\D/g, "").slice(-10);
   const cleanWhatsapp = (booking.whatsapp || booking.mobile || "").replace(/\D/g, "").slice(-10);
-
-  const handleResendWhatsApp = async () => {
-    if (!booking.bookingRef || sendingWhatsApp) return;
-    setSendingWhatsApp(true);
-    try {
-      const res = await bookingApi.sendBookingWhatsApp(
-        booking.bookingRef,
-        booking.whatsapp || booking.mobile || undefined
-      );
-      if (res?.dispatched) {
-        toast.success(res.message || "WhatsApp confirmation dispatched.");
-      } else {
-        toast.warning(res?.message || "WhatsApp could not be delivered.");
-      }
-    } catch (err: any) {
-      toast.error(err?.message || "Failed to trigger WhatsApp confirmation.");
-    } finally {
-      setSendingWhatsApp(false);
-    }
-  };
 
   const addonItems = (booking.addons || "")
     .split(",")
@@ -227,37 +207,19 @@ export function BookingDetailModal({
                   </span>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-2">
-                  {booking.bookingRef && (
-                    <button
-                      type="button"
-                      onClick={handleResendWhatsApp}
-                      disabled={sendingWhatsApp}
-                      className="px-3 py-1.5 rounded-xl bg-amber-950 hover:bg-amber-900 disabled:opacity-60 text-white font-bold text-[11px] transition-colors inline-flex items-center gap-1.5 shadow-xs cursor-pointer"
-                    >
-                      {sendingWhatsApp ? (
-                        <Loader2 className="size-3.5 animate-spin" />
-                      ) : (
-                        <Send className="size-3.5" />
-                      )}
-                      <span>{sendingWhatsApp ? "Sending..." : "Resend WhatsApp"}</span>
-                    </button>
-                  )}
-
-                  {cleanWhatsapp && (
-                    <a
-                      href={`https://wa.me/91${cleanWhatsapp}?text=${encodeURIComponent(
-                        `Jai Shri Mahalaxmi! Regarding your seva booking ${booking.bookingRef} for ${booking.pujaTitle}...`
-                      )}`}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[11px] transition-colors inline-flex items-center gap-1.5 shadow-xs"
-                    >
-                      <MessageCircle className="size-3.5" />
-                      <span>Message on WhatsApp</span>
-                    </a>
-                  )}
-                </div>
+                {cleanWhatsapp && (
+                  <a
+                    href={`https://wa.me/91${cleanWhatsapp}?text=${encodeURIComponent(
+                      `Jai Shri Mahalaxmi! Regarding your seva booking ${booking.bookingRef} for ${booking.pujaTitle}...`
+                    )}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[11px] transition-colors inline-flex items-center gap-1.5 shadow-xs"
+                  >
+                    <MessageCircle className="size-3.5" />
+                    <span>Message on WhatsApp</span>
+                  </a>
+                )}
               </div>
             </div>
           </div>
@@ -369,6 +331,67 @@ export function BookingDetailModal({
                 <span className="font-bold text-emerald-400">{booking.paymentStatus || "—"}</span>
               </div>
             </div>
+          </div>
+
+          {/* 5. Google Calendar Sync Status */}
+          <div className="p-4 rounded-2xl bg-amber-50/60 border border-amber-200 flex flex-wrap items-center justify-between gap-3">
+            <div className="space-y-0.5">
+              <div className="flex items-center gap-2 text-amber-950 font-bold text-[11px] uppercase tracking-wider">
+                <Calendar className="size-3.5 text-amber-800" />
+                <span>Google Calendar Event Sync</span>
+              </div>
+              <p className="text-xs text-stone-600">
+                {booking.calendar_sync_status === "synced"
+                  ? "Scheduled automatically on connected Google Calendar."
+                  : booking.calendar_sync_status === "failed"
+                  ? booking.calendar_sync_error || "Google Calendar sync failed."
+                  : "Not synced to Google Calendar yet."}
+              </p>
+            </div>
+
+            {booking.calendar_sync_status === "synced" && booking.google_event_link ? (
+              <a
+                href={booking.google_event_link}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs inline-flex items-center gap-1.5 shadow-xs transition-colors"
+              >
+                <span>Open in Google Calendar</span>
+                <ExternalLink className="size-3.5" />
+              </a>
+            ) : (
+              <button
+                type="button"
+                disabled={syncingCal}
+                onClick={async () => {
+                  setSyncingCal(true);
+                  try {
+                    const status = await adminCalendarApi.getStatus(
+                      typeof window !== "undefined" ? `${window.location.origin}/admin/users` : undefined
+                    );
+                    if (!status?.connected) {
+                      toast.info("Google Calendar is not authorized yet. Redirecting to connect...");
+                      if (status?.auth_url) {
+                        window.location.href = status.auth_url;
+                      } else {
+                        toast.error("Please configure Google Client JSON in Seva Bookings → Calendar View first.");
+                      }
+                      return;
+                    }
+                    await adminCalendarApi.syncBooking(booking.bookingRef);
+                    toast.success(`Synced ${booking.bookingRef} to Google Calendar!`);
+                  } catch (err: any) {
+                    toast.error(err?.message || "Failed syncing booking to Google Calendar.");
+                  } finally {
+                    setSyncingCal(false);
+                  }
+                }}
+                className="px-3.5 py-2 rounded-xl bg-[#380D12] hover:bg-[#4D1624] text-amber-200 font-bold text-xs inline-flex items-center gap-1.5 shadow-xs transition-colors disabled:opacity-60 cursor-pointer"
+              >
+                <RefreshCw className={`size-3.5 ${syncingCal ? "animate-spin" : ""}`} />
+                <span>{syncingCal ? "Syncing..." : "Sync Now"}</span>
+              </button>
+            )}
           </div>
         </div>
 

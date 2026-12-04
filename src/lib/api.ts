@@ -297,18 +297,6 @@ export const adminBookingApi = {
 export const bookingApi = {
   createBooking: (payload: any) =>
     apiFetch<any>('/bookings/', { method: 'POST', body: payload }),
-  sendBookingWhatsApp: (bookingRef: string, phoneNumber?: string) =>
-    apiFetch<{
-      success: boolean;
-      dispatched: boolean;
-      customer_sent?: boolean;
-      admin_sent?: boolean;
-      bookingRef?: string;
-      message: string;
-    }>(`/bookings/${encodeURIComponent(bookingRef)}/send-whatsapp`, {
-      method: 'POST',
-      body: phoneNumber ? { phone_number: phoneNumber } : {},
-    }),
   getUserBookings: () =>
     apiFetch<any[]>('/bookings/me'),
   getInvoiceUrl: (bookingRef: string) =>
@@ -739,5 +727,49 @@ export const adminNotificationsApi = {
     apiFetch<AdminNotificationsResponse>('/admin/notifications/read-all', {
       method: 'POST',
     }),
+};
+
+export interface GoogleCalendarStatus {
+  configured: boolean;
+  connected: boolean;
+  connected_email?: string | null;
+  calendar_id: string;
+  redirect_uri: string;
+  auth_url?: string | null;
+  synced_count: number;
+  failed_count: number;
+  pending_sync_count: number;
+}
+
+export const adminCalendarApi = {
+  getStatus: (returnTo?: string) =>
+    apiFetch<GoogleCalendarStatus>(
+      returnTo
+        ? `/admin/calendar/status?return_to=${encodeURIComponent(returnTo)}`
+        : '/admin/calendar/status'
+    ),
+  exchangeCode: (code: string, redirect_uri?: string) =>
+    apiFetch<{ connected: boolean; connected_email?: string | null; sync_summary?: any }>(
+      '/admin/calendar/exchange-code',
+      { method: 'POST', body: { code, redirect_uri } }
+    ),
+  configure: (payload: { client_json?: string; client_id?: string; client_secret?: string; redirect_uri?: string }, returnTo?: string) =>
+    apiFetch<{ configured: boolean; auth_url?: string | null }>(
+      returnTo ? `/admin/calendar/configure?return_to=${encodeURIComponent(returnTo)}` : '/admin/calendar/configure',
+      { method: 'POST', body: payload }
+    ),
+  syncAll: () =>
+    apiFetch<{ synced: number; failed: number; skipped: number }>('/admin/calendar/sync-all', {
+      method: 'POST',
+    }),
+  syncBooking: (bookingRef: string) =>
+    apiFetch<{
+      bookingRef: string;
+      google_event_id?: string | null;
+      google_event_link?: string | null;
+      calendar_sync_status?: string | null;
+    }>(`/admin/calendar/sync/${encodeURIComponent(bookingRef)}`, { method: 'POST' }),
+  disconnect: () =>
+    apiFetch<{ connected: boolean }>('/admin/calendar/disconnect', { method: 'POST' }),
 };
 
