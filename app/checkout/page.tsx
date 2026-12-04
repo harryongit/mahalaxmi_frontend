@@ -7,7 +7,7 @@ import { Navbar } from "@/src/components/temple/Navbar";
 import { Footer } from "@/src/components/temple/Footer";
 import { PageHero } from "@/src/components/temple/PageHero";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { serviceApi, paymentApi } from "@/src/lib/api";
+import { serviceApi, paymentApi, bookingApi } from "@/src/lib/api";
 import { useAuth } from "@/src/context/AuthContext";
 import { useRazorpay } from "react-razorpay";
 import { motion, AnimatePresence } from "framer-motion";
@@ -48,6 +48,7 @@ import {
   ChevronDown,
   Loader2,
   Lock,
+  Download,
 } from "lucide-react";
 
 
@@ -155,6 +156,10 @@ function CheckoutForm({ dbService }: { dbService: any }) {
   // Confirmation Modal & Success State
   const [showConfirmModal, setShowConfirmModal] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
+  const [whatsappSentStatus, setWhatsappSentStatus] = useState<{
+    dispatched: boolean;
+    message: string;
+  } | null>(null);
 
   useEffect(() => {
     if (initialName && !name) setName(initialName);
@@ -384,9 +389,9 @@ function CheckoutForm({ dbService }: { dbService: any }) {
                 paymentStatus: "Paid & Confirmed",
                 transactionId: response.razorpay_payment_id,
                 service_slug: dbService ? dbService.slug : selectedPuja.id,
+                skip_auto_whatsapp: true,
               };
 
-              const { bookingApi } = await import("@/src/lib/api");
               const res = await bookingApi.createBooking(payload);
               if (isLoggedIn) {
                 updateUserLocal({
@@ -408,7 +413,33 @@ function CheckoutForm({ dbService }: { dbService: any }) {
                 await refreshUser();
               }
 
-              setBookingRef(res?.data?.bookingRef || res?.bookingRef || `AMB-${Date.now().toString().slice(-6)}`);
+              const savedRef = res?.data?.bookingRef || res?.bookingRef;
+              setBookingRef(savedRef || `AMB-${Date.now().toString().slice(-6)}`);
+
+              // Match Donation flow: explicitly trigger WhatsApp notifications from frontend after saving booking
+              if (savedRef) {
+                try {
+                  const waRes = await bookingApi.sendBookingWhatsApp(
+                    savedRef,
+                    fullWhatsappE164 || fullMobileE164
+                  );
+                  setWhatsappSentStatus({
+                    dispatched: Boolean(waRes?.dispatched),
+                    message:
+                      waRes?.message ||
+                      (waRes?.dispatched
+                        ? "Confirmation & receipt sent on WhatsApp."
+                        : "WhatsApp notification queued."),
+                  });
+                } catch {
+                  setWhatsappSentStatus({
+                    dispatched: false,
+                    message:
+                      "Booking confirmed! Automatic WhatsApp confirmation is pending; download your receipt below.",
+                  });
+                }
+              }
+
               setShowConfirmModal(false);
               setIsSuccess(true);
               toast.success("Seva booked successfully! May Shri Ambabai Mata bless you.");
@@ -1275,7 +1306,32 @@ function CheckoutForm({ dbService }: { dbService: any }) {
             </div>
           )}
 
-          <div className="flex items-center justify-center pt-2">
+          {/* WhatsApp Delivery Status Banner */}
+          {whatsappSentStatus && (
+            <div
+              className={`p-3 rounded-xl border text-xs font-medium flex items-start gap-2.5 text-left ${
+                whatsappSentStatus.dispatched
+                  ? "bg-emerald-50 border-emerald-200 text-emerald-900"
+                  : "bg-amber-50 border-amber-200 text-amber-900"
+              }`}
+            >
+              <MessageCircle className="size-4 shrink-0 mt-0.5 text-emerald-700" />
+              <span>{whatsappSentStatus.message}</span>
+            </div>
+          )}
+
+          <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+            {bookingRef && (
+              <a
+                href={bookingApi.getInvoiceUrl(bookingRef)}
+                target="_blank"
+                rel="noreferrer"
+                className="w-full sm:w-auto py-3 px-5 rounded-xl bg-white border border-amber-300 text-amber-950 hover:bg-amber-50 text-xs font-bold shadow-xs transition-all inline-flex items-center justify-center gap-2"
+              >
+                <Download className="size-4" />
+                <span>Download Receipt PDF</span>
+              </a>
+            )}
             <Link
               href="/bookings"
               className="w-full sm:w-auto py-3 px-6 rounded-xl bg-gradient-to-r from-[#4A1521] via-[#5C1A29] to-[#3B0E19] text-white text-xs font-bold shadow-md hover:brightness-105 transition-all text-center"

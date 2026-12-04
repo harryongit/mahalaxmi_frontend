@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import {
   X,
   Copy,
@@ -15,8 +15,11 @@ import {
   CreditCard,
   Users,
   Heart,
+  Send,
+  Loader2,
 } from "lucide-react";
 import { toast } from "sonner";
+import { bookingApi } from "@/src/lib/api";
 import type { SevaBooking } from "./admin-context";
 
 export function formatBookingDate(value?: string | null): string {
@@ -75,10 +78,32 @@ export function BookingDetailModal({
   onClose,
   onUpdateStatus,
 }: BookingDetailModalProps) {
+  const [sendingWhatsApp, setSendingWhatsApp] = useState(false);
+
   if (!booking) return null;
 
   const cleanMobile = (booking.mobile || "").replace(/\D/g, "").slice(-10);
   const cleanWhatsapp = (booking.whatsapp || booking.mobile || "").replace(/\D/g, "").slice(-10);
+
+  const handleResendWhatsApp = async () => {
+    if (!booking.bookingRef || sendingWhatsApp) return;
+    setSendingWhatsApp(true);
+    try {
+      const res = await bookingApi.sendBookingWhatsApp(
+        booking.bookingRef,
+        booking.whatsapp || booking.mobile || undefined
+      );
+      if (res?.dispatched) {
+        toast.success(res.message || "WhatsApp confirmation dispatched.");
+      } else {
+        toast.warning(res?.message || "WhatsApp could not be delivered.");
+      }
+    } catch (err: any) {
+      toast.error(err?.message || "Failed to trigger WhatsApp confirmation.");
+    } finally {
+      setSendingWhatsApp(false);
+    }
+  };
 
   const addonItems = (booking.addons || "")
     .split(",")
@@ -202,19 +227,37 @@ export function BookingDetailModal({
                   </span>
                 </div>
 
-                {cleanWhatsapp && (
-                  <a
-                    href={`https://wa.me/91${cleanWhatsapp}?text=${encodeURIComponent(
-                      `Jai Shri Mahalaxmi! Regarding your seva booking ${booking.bookingRef} for ${booking.pujaTitle}...`
-                    )}`}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[11px] transition-colors inline-flex items-center gap-1.5 shadow-xs"
-                  >
-                    <MessageCircle className="size-3.5" />
-                    <span>Message on WhatsApp</span>
-                  </a>
-                )}
+                <div className="flex flex-wrap items-center gap-2">
+                  {booking.bookingRef && (
+                    <button
+                      type="button"
+                      onClick={handleResendWhatsApp}
+                      disabled={sendingWhatsApp}
+                      className="px-3 py-1.5 rounded-xl bg-amber-950 hover:bg-amber-900 disabled:opacity-60 text-white font-bold text-[11px] transition-colors inline-flex items-center gap-1.5 shadow-xs cursor-pointer"
+                    >
+                      {sendingWhatsApp ? (
+                        <Loader2 className="size-3.5 animate-spin" />
+                      ) : (
+                        <Send className="size-3.5" />
+                      )}
+                      <span>{sendingWhatsApp ? "Sending..." : "Resend WhatsApp"}</span>
+                    </button>
+                  )}
+
+                  {cleanWhatsapp && (
+                    <a
+                      href={`https://wa.me/91${cleanWhatsapp}?text=${encodeURIComponent(
+                        `Jai Shri Mahalaxmi! Regarding your seva booking ${booking.bookingRef} for ${booking.pujaTitle}...`
+                      )}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[11px] transition-colors inline-flex items-center gap-1.5 shadow-xs"
+                    >
+                      <MessageCircle className="size-3.5" />
+                      <span>Message on WhatsApp</span>
+                    </a>
+                  )}
+                </div>
               </div>
             </div>
           </div>

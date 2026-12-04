@@ -297,6 +297,18 @@ export const adminBookingApi = {
 export const bookingApi = {
   createBooking: (payload: any) =>
     apiFetch<any>('/bookings/', { method: 'POST', body: payload }),
+  sendBookingWhatsApp: (bookingRef: string, phoneNumber?: string) =>
+    apiFetch<{
+      success: boolean;
+      dispatched: boolean;
+      customer_sent?: boolean;
+      admin_sent?: boolean;
+      bookingRef?: string;
+      message: string;
+    }>(`/bookings/${encodeURIComponent(bookingRef)}/send-whatsapp`, {
+      method: 'POST',
+      body: phoneNumber ? { phone_number: phoneNumber } : {},
+    }),
   getUserBookings: () =>
     apiFetch<any[]>('/bookings/me'),
   getInvoiceUrl: (bookingRef: string) =>
