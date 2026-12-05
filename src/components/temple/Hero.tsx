@@ -1,16 +1,20 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import React from "react";
+// import { useState, useEffect } from "react";
 import Link from "next/link";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
+// import { AnimatePresence } from "framer-motion";
 import {
   Flame,
-  ChevronLeft,
-  ChevronRight,
-  Sparkles,
+  // ChevronLeft,
+  // ChevronRight,
+  // Sparkles,
   ArrowRight,
 } from "lucide-react";
 
+/*
+// COMMENTED OUT: Swipe Image Slides Code (preserved for reference)
 // Only the 3 Official Temple Assets
 const HERO_SLIDES = [
   {
@@ -58,8 +62,11 @@ const slideVariants = {
     },
   }),
 };
+*/
 
 export function Hero() {
+  /*
+  // COMMENTED OUT: Swipe Slider State & Handlers
   const [[currentIndex, direction], setSlideState] = useState([0, 1]);
   const [touchStartX, setTouchStartX] = useState<number | null>(null);
 
@@ -101,6 +108,7 @@ export function Hero() {
     }
     setTouchStartX(null);
   };
+  */
 
   const scrollToBooking = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -115,14 +123,27 @@ export function Hero() {
   return (
     <section
       id="home"
-      onTouchStart={handleTouchStart}
-      onTouchEnd={handleTouchEnd}
+      // onTouchStart={handleTouchStart}
+      // onTouchEnd={handleTouchEnd}
       className="relative h-[100svh] min-h-[580px] max-h-[860px] w-full overflow-hidden flex flex-col justify-between items-start text-left pt-24 sm:pt-28 pb-4 select-none"
     >
       {/* ========================================================================= */}
-      {/* 1. BACKGROUND IMAGE DISPLAY (devi.png, puja.png, temple.png)              */}
+      {/* 1. BACKGROUND VIDEO DISPLAY (/assets/hero_video.mp4)                      */}
       {/* ========================================================================= */}
       <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
+        <video
+          src="/assets/hero_video.mp4"
+          poster="/assets/devi.png"
+          autoPlay
+          loop
+          muted
+          playsInline
+          preload="auto"
+          className="size-full object-cover object-center"
+        />
+
+        {/*
+        // COMMENTED OUT: Swipe Image Slider Display (devi.png, puja.png, temple.png)
         <AnimatePresence initial={false} custom={direction}>
           <motion.div
             key={currentSlide.id}
@@ -142,8 +163,9 @@ export function Hero() {
             />
           </motion.div>
         </AnimatePresence>
+        */}
 
-        {/* Soft Vignette Gradient: Ensures text on left is clear while image remains vibrant */}
+        {/* Soft Vignette Gradient: Ensures text on left is clear while background remains vibrant */}
         <div
           className="absolute inset-0 z-10"
           style={{
@@ -219,11 +241,12 @@ export function Hero() {
       </div>
 
       {/* ========================================================================= */}
-      {/* 3. REFINED BOTTOM CONTROLS & CAPTION                                      */}
+      {/* 3. REFINED BOTTOM CONTROLS & CAPTION (COMMENTED OUT FOR VIDEO MODE)       */}
       {/* ========================================================================= */}
+      {/*
       <div className="relative z-20 w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pb-1">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2.5 border-t border-white/10 pt-2.5">
-          {/* Active Slide Caption Badge */}
+          // Active Slide Caption Badge
           <AnimatePresence mode="wait">
             <motion.div
               key={currentSlide.id}
@@ -238,9 +261,9 @@ export function Hero() {
             </motion.div>
           </AnimatePresence>
 
-          {/* Controls: Dots + Compact Prev/Next Chevrons */}
+          // Controls: Dots + Compact Prev/Next Chevrons
           <div className="flex items-center gap-3">
-            {/* 3 Navigation Indicator Dots */}
+            // 3 Navigation Indicator Dots
             <div className="flex items-center gap-1.5">
               {HERO_SLIDES.map((slide, idx) => (
                 <button
@@ -256,7 +279,7 @@ export function Hero() {
               ))}
             </div>
 
-            {/* Prev / Next Chevrons neatly docked in bottom bar (no longer floating over text) */}
+            // Prev / Next Chevrons neatly docked in bottom bar (no longer floating over text)
             <div className="flex items-center gap-1 pl-2 border-l border-white/15">
               <button
                 type="button"
@@ -278,6 +301,7 @@ export function Hero() {
           </div>
         </div>
       </div>
+      */}
     </section>
   );
 }
