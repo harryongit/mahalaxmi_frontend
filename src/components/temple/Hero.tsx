@@ -132,7 +132,7 @@ export function Hero() {
       {/* ========================================================================= */}
       <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
         <video
-          src="/assets/hero_video.mp4"
+          src="/assets/hero_video.webm"
           poster="/assets/devi.png"
           autoPlay
           loop
