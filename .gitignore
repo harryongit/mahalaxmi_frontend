@@ -48,3 +48,5 @@ next-env.d.ts
 *.njsproj
 *.sln
 *.sw?
+public/assets/hero_video.mp4 
+public/assets/hero-video.mp4 
