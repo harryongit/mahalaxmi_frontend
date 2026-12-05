@@ -90,12 +90,17 @@ export default function AdminUsersPage() {
 
   const allBookings: SevaBooking[] = liveBookings.length > 0 ? liveBookings : (s.bookings || []);
 
-  const totalBookedAmount = allBookings
-    .filter((b) => b.paymentStatus !== "Payment Failed")
-    .reduce((acc, b) => acc + (b.amount || 0), 0);
+  const isPaidBooking = (status?: string) =>
+    ["paid & confirmed", "completed", "paid", "success"].includes(
+      (status || "").trim().toLowerCase()
+    );
 
-  const successfulBookingsCount = allBookings.filter(
-    (b) => b.paymentStatus === "Paid & Confirmed" || b.paymentStatus === "Completed"
+  const totalBookedAmount = allBookings
+    .filter((b) => isPaidBooking(b.paymentStatus))
+    .reduce((acc, b) => acc + Number(b.amount || 0), 0);
+
+  const successfulBookingsCount = allBookings.filter((b) =>
+    isPaidBooking(b.paymentStatus)
   ).length;
 
   const failedBookingsCount = allBookings.filter(
@@ -234,10 +239,10 @@ export default function AdminUsersPage() {
             </div>
           </div>
           <div className="font-serif mt-2 text-3xl font-bold text-[#3C0F1A]">
-            ₹{totalBookedAmount > 0 ? totalBookedAmount.toLocaleString("en-IN") : s.summary.total_revenue.toLocaleString("en-IN")}
+            ₹{(allBookings.length > 0 ? totalBookedAmount : Number(s.summary.total_revenue || 0)).toLocaleString("en-IN")}
           </div>
           <div className="mt-2.5 pt-2.5 border-t border-stone-100 text-xs text-stone-500">
-            Dakshina via UPI &amp; Gateway
+            {successfulBookingsCount} successful payment{successfulBookingsCount === 1 ? "" : "s"} via UPI &amp; Gateway
           </div>
         </Card>
       </div>

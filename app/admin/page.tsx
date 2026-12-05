@@ -54,7 +54,14 @@ export default function AdminOverviewPage() {
     : [];
 
   const allBookings = liveBookings.length > 0 ? liveBookings : (s.bookings || []);
-  const confirmedCount = allBookings.filter((b) => b.paymentStatus === "Paid & Confirmed" || b.paymentStatus === "Completed").length;
+  const isPaidBooking = (status?: string) =>
+    ["paid & confirmed", "completed", "paid", "success"].includes(
+      (status || "").trim().toLowerCase()
+    );
+  const confirmedCount = allBookings.filter((b) => isPaidBooking(b.paymentStatus)).length;
+  const totalBookingRevenue = allBookings
+    .filter((b) => isPaidBooking(b.paymentStatus))
+    .reduce((acc: number, b: any) => acc + Number(b.amount || 0), 0);
   const failedCount = allBookings.filter((b) => b.paymentStatus === "Payment Failed" || b.paymentStatus?.toLowerCase().includes("fail")).length;
 
   const handleUpdateBookingStatus = async (
@@ -247,7 +254,7 @@ export default function AdminOverviewPage() {
             </div>
           </div>
           <div className="font-serif mt-2.5 text-3xl font-bold text-[#3C0F1A]">
-            ₹{s.summary.total_revenue.toLocaleString("en-IN")}
+            ₹{(allBookings.length > 0 ? totalBookingRevenue : Number(s.summary.total_revenue || 0)).toLocaleString("en-IN")}
           </div>
           <div className="mt-3 pt-3 border-t border-stone-100 text-xs text-stone-500 flex items-center justify-between">
             <span>{s.donations.length} records verified</span>
