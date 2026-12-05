@@ -431,55 +431,10 @@ function SharedTestimonialModal({
 }
 
 /**
- * Simple "Add Testimonial" button + modal for the Landing Page Testimonials section.
+ * Add Testimonial button hidden per UI preference (keeps export compatible).
  */
 export function TestimonialForm() {
-  const { user, isLoggedIn, openLoginModal } = useAuth();
-  const [isOpen, setIsOpen] = useState(false);
-
-  const { data: userBookings = [] } = useQuery({
-    queryKey: ["user", "bookings"],
-    queryFn: bookingApi.getUserBookings,
-    enabled: isLoggedIn,
-    staleTime: 10000,
-  });
-
-  const completedUnreviewed = useMemo(() => {
-    const list = Array.isArray(userBookings) ? userBookings : [];
-    return list.filter(
-      (b: any) =>
-        String(b?.paymentStatus || "").trim().toLowerCase() === "completed" &&
-        !b?.testimonial_id
-    );
-  }, [userBookings]);
-
-  return (
-    <>
-      <button
-        type="button"
-        onClick={() => setIsOpen(true)}
-        className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-gradient-to-r from-[#3C0F1A] to-[#5C1A29] text-amber-200 hover:text-white font-bold text-xs sm:text-sm hover:brightness-110 transition-all shadow-md border border-[var(--gold)]/40 cursor-pointer"
-      >
-        <MessageSquarePlus className="size-4 text-[var(--gold)]" />
-        <span>Add Testimonial</span>
-        {completedUnreviewed.length > 0 && (
-          <span className="ml-0.5 px-2 py-0.5 rounded-full bg-[var(--gold)] text-[#2B0A12] text-[10px] font-extrabold">
-            {completedUnreviewed.length} New
-          </span>
-        )}
-      </button>
-
-      <SharedTestimonialModal
-        isOpen={isOpen}
-        onClose={() => setIsOpen(false)}
-        variant="manual"
-        completedUnreviewed={completedUnreviewed}
-        user={user}
-        isLoggedIn={isLoggedIn}
-        onRequireLogin={openLoginModal}
-      />
-    </>
-  );
+  return null;
 }
 
 /**
