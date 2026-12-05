@@ -297,7 +297,7 @@ export function DonationsSection({ isStandalonePage = false }: { isStandalonePag
       const razorpayKey =
         order.key_id ||
         process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID ||
-        "rzp_test_TrSL4uY2WXFSnY";
+        "rzp_live_U8GRktfHp8SG37";
 
       const options = {
         key: razorpayKey,

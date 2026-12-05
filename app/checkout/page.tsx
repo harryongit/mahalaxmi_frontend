@@ -308,7 +308,7 @@ function CheckoutForm({ dbService }: { dbService: any }) {
       const razorpayKey =
         (order as any).key_id ||
         process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID ||
-        "rzp_test_TrSL4uY2WXFSnY";
+        "rzp_live_U8GRktfHp8SG37";
 
       // 2. Ensure Razorpay script is loaded dynamically
       if (typeof window !== "undefined" && !(window as any).Razorpay) {
