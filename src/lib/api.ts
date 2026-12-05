@@ -309,12 +309,40 @@ export const paymentApi = {
       method: 'POST',
       body: { amount },
     }),
-  verifySignature: (payload: { razorpay_order_id: string; razorpay_payment_id: string; razorpay_signature: string }) =>
+  getOrderStatus: (orderId: string) =>
+    apiFetch<{
+      order_id: string;
+      paid: boolean;
+      status: string;
+      payment_id?: string | null;
+      method?: string | null;
+      failure_reason?: string | null;
+    }>(`/payments/order-status/${encodeURIComponent(orderId)}`),
+  verifySignature: (payload: { razorpay_order_id: string; razorpay_payment_id: string; razorpay_signature?: string }) =>
     apiFetch<{ status: string; message: string }>('/payments/verify', {
       method: 'POST',
       body: payload,
     }),
 };
+
+/** Closes any active/stalled Razorpay Checkout overlay so confirmation UI is immediately visible. */
+export function closeRazorpayOverlay(instance?: any): void {
+  if (typeof window === "undefined") return;
+  try {
+    instance?.close?.();
+  } catch {
+    /* ignore */
+  }
+  try {
+    document
+      .querySelectorAll(".razorpay-container, iframe.razorpay-checkout-frame")
+      .forEach((el) => el.remove());
+    document.body.style.overflow = "";
+    document.documentElement.style.overflow = "";
+  } catch {
+    /* ignore */
+  }
+}
 
 export interface GalleryItem {
   id: number;

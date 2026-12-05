@@ -7,7 +7,7 @@ import { Navbar } from "@/src/components/temple/Navbar";
 import { Footer } from "@/src/components/temple/Footer";
 import { PageHero } from "@/src/components/temple/PageHero";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { serviceApi, paymentApi } from "@/src/lib/api";
+import { serviceApi, paymentApi, closeRazorpayOverlay } from "@/src/lib/api";
 import { useAuth } from "@/src/context/AuthContext";
 import { useRazorpay } from "react-razorpay";
 import { motion, AnimatePresence } from "framer-motion";
@@ -340,6 +340,106 @@ function CheckoutForm({ dbService }: { dbService: any }) {
       const fullMobileE164 = `${mobileCountry.dialCode}${mobile.replace(/\D/g, "")}`;
       const fullWhatsappE164 = `${whatsappCountry.dialCode}${whatsapp.replace(/\D/g, "")}`;
 
+      let paymentHandled = false;
+      let pollTimer: ReturnType<typeof setInterval> | null = null;
+      let pollInFlight = false;
+      let pollCount = 0;
+      let rzpay: any = null;
+
+      const stopOrderPolling = () => {
+        if (pollTimer) {
+          clearInterval(pollTimer);
+          pollTimer = null;
+        }
+      };
+
+      const completeBookingPayment = async (paymentResponse: {
+        razorpay_order_id: string;
+        razorpay_payment_id: string;
+        razorpay_signature?: string;
+      }) => {
+        if (paymentHandled) return;
+        paymentHandled = true;
+        stopOrderPolling();
+        closeRazorpayOverlay(rzpay);
+        setShowConfirmModal(false);
+        setIsPaying(true);
+
+        try {
+          const verifyRes = await paymentApi.verifySignature({
+            razorpay_order_id: paymentResponse.razorpay_order_id,
+            razorpay_payment_id: paymentResponse.razorpay_payment_id,
+            razorpay_signature: paymentResponse.razorpay_signature,
+          });
+
+          if (verifyRes.status === "success") {
+            const payload = {
+              userName: name.trim(),
+              mobile: fullMobileE164,
+              whatsapp: fullWhatsappE164,
+              gotra: finalGotra,
+              familyMembers: participatingMembers.trim() || undefined,
+              sankalp: finalSankalp,
+              address: deliveryAddress,
+              ...(wantAashirwadBox === "yes"
+                ? {
+                    pin_code: pincode.trim(),
+                    city: cityName.trim(),
+                    state: stateName.trim(),
+                    house_no: houseNo.trim(),
+                    road_area: roadArea.trim(),
+                    landmark: landmark.trim(),
+                  }
+                : {}),
+              addons: addonsSummary || undefined,
+              pujaTitle: selectedPuja.title,
+              amount: totalAmount,
+              bookingDate: new Date().toISOString(),
+              pujaSlotDate: selectedDate,
+              paymentMode: "Razorpay",
+              paymentStatus: "Paid & Confirmed",
+              transactionId: paymentResponse.razorpay_payment_id,
+              service_slug: dbService ? dbService.slug : selectedPuja.id,
+            };
+
+            const { bookingApi } = await import("@/src/lib/api");
+            const res = await bookingApi.createBooking(payload);
+            if (isLoggedIn) {
+              updateUserLocal({
+                ...(!user?.name || user.name === "Devotee" ? { name: name.trim() } : {}),
+                ...(!user?.gotra ? { gotra: finalGotra } : {}),
+                ...(wantAashirwadBox === "yes" && !user?.pin_code
+                  ? {
+                      pin_code: pincode.trim(),
+                      city: cityName.trim(),
+                      state: stateName.trim(),
+                      house_no: houseNo.trim(),
+                      road_area: roadArea.trim(),
+                      landmark: landmark.trim(),
+                      address: deliveryAddress,
+                    }
+                  : {}),
+              });
+              queryClient.invalidateQueries({ queryKey: ["user"] });
+              await refreshUser();
+            }
+
+            setBookingRef(res?.data?.bookingRef || res?.bookingRef || `AMB-${Date.now().toString().slice(-6)}`);
+            setShowConfirmModal(false);
+            setIsSuccess(true);
+            if (typeof window !== "undefined") {
+              window.scrollTo({ top: 0, behavior: "smooth" });
+            }
+            toast.success("Seva booked successfully! May Shri Ambabai Mata bless you.");
+          }
+        } catch (verifyErr: any) {
+          console.error("Payment verification failed:", verifyErr);
+          toast.error(verifyErr?.message || "Payment verification failed. Please contact temple support.");
+        } finally {
+          setIsPaying(false);
+        }
+      };
+
       const options = {
         key: razorpayKey,
         amount: order.amount,
@@ -348,77 +448,11 @@ function CheckoutForm({ dbService }: { dbService: any }) {
         description: `${selectedPuja.title} - Seva Booking`,
         order_id: order.order_id,
         handler: async (response: any) => {
-          try {
-            // Verify payment on backend
-            const verifyRes = await paymentApi.verifySignature({
-              razorpay_order_id: response.razorpay_order_id,
-              razorpay_payment_id: response.razorpay_payment_id,
-              razorpay_signature: response.razorpay_signature,
-            });
-
-            if (verifyRes.status === "success") {
-              const payload = {
-                userName: name.trim(),
-                mobile: fullMobileE164,
-                whatsapp: fullWhatsappE164,
-                gotra: finalGotra,
-                familyMembers: participatingMembers.trim() || undefined,
-                sankalp: finalSankalp,
-                address: deliveryAddress,
-                ...(wantAashirwadBox === "yes"
-                  ? {
-                      pin_code: pincode.trim(),
-                      city: cityName.trim(),
-                      state: stateName.trim(),
-                      house_no: houseNo.trim(),
-                      road_area: roadArea.trim(),
-                      landmark: landmark.trim(),
-                    }
-                  : {}),
-                addons: addonsSummary || undefined,
-                pujaTitle: selectedPuja.title,
-                amount: totalAmount,
-                bookingDate: new Date().toISOString(),
-                pujaSlotDate: selectedDate,
-                paymentMode: "Razorpay",
-                paymentStatus: "Paid & Confirmed",
-                transactionId: response.razorpay_payment_id,
-                service_slug: dbService ? dbService.slug : selectedPuja.id,
-              };
-
-              const { bookingApi } = await import("@/src/lib/api");
-              const res = await bookingApi.createBooking(payload);
-              if (isLoggedIn) {
-                updateUserLocal({
-                  ...(!user?.name || user.name === "Devotee" ? { name: name.trim() } : {}),
-                  ...(!user?.gotra ? { gotra: finalGotra } : {}),
-                  ...(wantAashirwadBox === "yes" && !user?.pin_code
-                    ? {
-                        pin_code: pincode.trim(),
-                        city: cityName.trim(),
-                        state: stateName.trim(),
-                        house_no: houseNo.trim(),
-                        road_area: roadArea.trim(),
-                        landmark: landmark.trim(),
-                        address: deliveryAddress,
-                      }
-                    : {}),
-                });
-                queryClient.invalidateQueries({ queryKey: ["user"] });
-                await refreshUser();
-              }
-
-              setBookingRef(res?.data?.bookingRef || res?.bookingRef || `AMB-${Date.now().toString().slice(-6)}`);
-              setShowConfirmModal(false);
-              setIsSuccess(true);
-              toast.success("Seva booked successfully! May Shri Ambabai Mata bless you.");
-            }
-          } catch (verifyErr: any) {
-            console.error("Payment verification failed:", verifyErr);
-            toast.error(verifyErr?.message || "Payment verification failed. Please contact temple support.");
-          } finally {
-            setIsPaying(false);
-          }
+          await completeBookingPayment({
+            razorpay_order_id: response.razorpay_order_id || order.order_id,
+            razorpay_payment_id: response.razorpay_payment_id,
+            razorpay_signature: response.razorpay_signature,
+          });
         },
         prefill: {
           name: name.trim(),
@@ -429,6 +463,26 @@ function CheckoutForm({ dbService }: { dbService: any }) {
         },
         modal: {
           ondismiss: async () => {
+            stopOrderPolling();
+            if (paymentHandled) return;
+
+            // Check live Razorpay status once in case UPI QR payment completed just before modal closed
+            if (order.order_id && !order.order_id.startsWith("order_test_")) {
+              try {
+                await new Promise((r) => setTimeout(r, 400));
+                const statusRes = await paymentApi.getOrderStatus(order.order_id);
+                if (statusRes?.paid && statusRes?.payment_id) {
+                  await completeBookingPayment({
+                    razorpay_order_id: order.order_id,
+                    razorpay_payment_id: statusRes.payment_id,
+                  });
+                  return;
+                }
+              } catch {
+                // Fall through to cancellation handling
+              }
+            }
+
             setIsPaying(false);
             toast.error("Payment was incomplete / cancelled.");
             try {
@@ -461,8 +515,11 @@ function CheckoutForm({ dbService }: { dbService: any }) {
 
       const RzpConstructor = (window as any).Razorpay;
       if (RzpConstructor) {
-        const rzpay = new RzpConstructor(options);
+        rzpay = new RzpConstructor(options);
         rzpay.on("payment.failed", async function (resp: any) {
+          stopOrderPolling();
+          if (paymentHandled) return;
+
           const failReason = resp?.error?.description || "Payment failed or declined by bank";
           toast.error(`Payment Failed: ${failReason}`);
           setIsPaying(false);
@@ -493,6 +550,32 @@ function CheckoutForm({ dbService }: { dbService: any }) {
           }
         });
         rzpay.open();
+
+        // Live UPI QR fallback: poll backend order-status so confirmation UI shows immediately once captured
+        if (order.order_id && !order.order_id.startsWith("order_test_")) {
+          pollTimer = setInterval(async () => {
+            if (paymentHandled || pollInFlight) return;
+            pollCount += 1;
+            if (pollCount > 360) {
+              stopOrderPolling();
+              return;
+            }
+            pollInFlight = true;
+            try {
+              const statusRes = await paymentApi.getOrderStatus(order.order_id);
+              if (statusRes?.paid && statusRes?.payment_id && !paymentHandled) {
+                await completeBookingPayment({
+                  razorpay_order_id: order.order_id,
+                  razorpay_payment_id: statusRes.payment_id,
+                });
+              }
+            } catch {
+              // Ignore transient polling errors
+            } finally {
+              pollInFlight = false;
+            }
+          }, 2500);
+        }
       } else {
         toast.error("Razorpay gateway could not be loaded. Please check your connection.");
         setIsPaying(false);

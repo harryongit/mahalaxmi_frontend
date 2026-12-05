@@ -2,7 +2,14 @@
 
 import React, { useState, useEffect } from "react";
 import { useRazorpay } from "react-razorpay";
-import { paymentApi, contentApi, API_BASE_URL, DonationItem, DonationStats } from "@/src/lib/api";
+import {
+  paymentApi,
+  contentApi,
+  closeRazorpayOverlay,
+  API_BASE_URL,
+  DonationItem,
+  DonationStats,
+} from "@/src/lib/api";
 import {
   Heart,
   ShieldCheck,
@@ -213,7 +220,7 @@ export function DonationsSection({ isStandalonePage = false }: { isStandalonePag
 
       // Helper to execute donation completion & auto-dispatch WhatsApp invoice
       const finalizeDonation = async (paymentId: string, orderId: string, signature?: string) => {
-        if (signature) {
+        if (signature || (orderId && !orderId.startsWith("order_test_"))) {
           try {
             await paymentApi.verifySignature({
               razorpay_order_id: orderId,
@@ -299,6 +306,33 @@ export function DonationsSection({ isStandalonePage = false }: { isStandalonePag
         process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID ||
         "rzp_live_U8GRktfHp8SG37";
 
+      let paymentHandled = false;
+      let pollTimer: ReturnType<typeof setInterval> | null = null;
+      let pollInFlight = false;
+      let pollCount = 0;
+      let rzpayInstance: any = null;
+
+      const stopOrderPolling = () => {
+        if (pollTimer) {
+          clearInterval(pollTimer);
+          pollTimer = null;
+        }
+      };
+
+      const completeDonationPayment = async (
+        paymentId: string,
+        orderId: string,
+        signature?: string
+      ) => {
+        if (paymentHandled) return;
+        paymentHandled = true;
+        stopOrderPolling();
+        closeRazorpayOverlay(rzpayInstance);
+        setLoading(true);
+        await finalizeDonation(paymentId, orderId, signature);
+        setLoading(false);
+      };
+
       const options = {
         key: razorpayKey,
         amount: order.amount,
@@ -307,13 +341,11 @@ export function DonationsSection({ isStandalonePage = false }: { isStandalonePag
         description: `Seva Dan: ${selectedCause.title}`,
         order_id: order.order_id,
         handler: async (response: any) => {
-          setLoading(true);
-          await finalizeDonation(
+          await completeDonationPayment(
             response.razorpay_payment_id || `pay_${Math.random().toString(36).slice(2, 10)}`,
             response.razorpay_order_id || order.order_id,
             response.razorpay_signature
           );
-          setLoading(false);
         },
         prefill: {
           name: donorDisplayName,
@@ -323,7 +355,23 @@ export function DonationsSection({ isStandalonePage = false }: { isStandalonePag
           color: "#380D12",
         },
         modal: {
-          ondismiss: () => {
+          ondismiss: async () => {
+            stopOrderPolling();
+            if (paymentHandled) return;
+
+            if (order.order_id && !order.order_id.startsWith("order_test_")) {
+              try {
+                await new Promise((r) => setTimeout(r, 400));
+                const statusRes = await paymentApi.getOrderStatus(order.order_id);
+                if (statusRes?.paid && statusRes?.payment_id) {
+                  await completeDonationPayment(statusRes.payment_id, order.order_id);
+                  return;
+                }
+              } catch {
+                // Ignore transient status lookup errors on dismiss
+              }
+            }
+
             setLoading(false);
           },
         },
@@ -343,8 +391,11 @@ export function DonationsSection({ isStandalonePage = false }: { isStandalonePag
 
         const RzpConstructor = (window as any).Razorpay || Razorpay;
         if (RzpConstructor) {
-          const rzpayInstance = new RzpConstructor(options);
+          rzpayInstance = new RzpConstructor(options);
           rzpayInstance.on("payment.failed", async function (resp: any) {
+            stopOrderPolling();
+            if (paymentHandled) return;
+
             const failReason =
               resp?.error?.description || resp?.error?.reason || "Payment failed. Please retry.";
             const failedPaymentId = resp?.error?.metadata?.payment_id || order.order_id;
@@ -353,6 +404,29 @@ export function DonationsSection({ isStandalonePage = false }: { isStandalonePag
             setLoading(false);
           });
           rzpayInstance.open();
+
+          // Live UPI QR fallback: poll backend order-status so confirmation UI opens immediately once captured
+          if (order.order_id && !order.order_id.startsWith("order_test_")) {
+            pollTimer = setInterval(async () => {
+              if (paymentHandled || pollInFlight) return;
+              pollCount += 1;
+              if (pollCount > 360) {
+                stopOrderPolling();
+                return;
+              }
+              pollInFlight = true;
+              try {
+                const statusRes = await paymentApi.getOrderStatus(order.order_id);
+                if (statusRes?.paid && statusRes?.payment_id && !paymentHandled) {
+                  await completeDonationPayment(statusRes.payment_id, order.order_id);
+                }
+              } catch {
+                // Ignore transient polling errors
+              } finally {
+                pollInFlight = false;
+              }
+            }, 2500);
+          }
         } else {
           await finalizeDonation(
             `pay_test_${Math.random().toString(36).slice(2, 9)}`,
