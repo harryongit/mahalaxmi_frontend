@@ -457,7 +457,9 @@ export const MAX_IMAGE_UPLOAD_BYTES = MAX_IMAGE_UPLOAD_MB * 1024 * 1024;
 export const IMAGE_UPLOAD_HINT =
   "Allowed formats: JPG, JPEG, PNG, WEBP · Max size: 3 MB per image";
 
-function validateImageFile(file: File): void {
+const TARGET_COMPRESSED_IMAGE_BYTES = 850 * 1024; // Keep safely below 1 MB reverse-proxy body limit
+
+function validateImageFormat(file: File): void {
   const ext = (file.name.split(".").pop() || "").toLowerCase();
   const mime = (file.type || "").toLowerCase();
   const validExt = ALLOWED_IMAGE_EXTENSIONS.includes(ext);
@@ -468,21 +470,104 @@ function validateImageFile(file: File): void {
       400
     );
   }
-  if (file.size > MAX_IMAGE_UPLOAD_BYTES) {
-    const sizeMb = (file.size / (1024 * 1024)).toFixed(2);
-    throw new ApiError(
-      `Image "${file.name}" (${sizeMb} MB) exceeds the ${MAX_IMAGE_UPLOAD_MB} MB limit. Please compress or choose a JPG/PNG/WEBP under ${MAX_IMAGE_UPLOAD_MB} MB.`,
-      413
-    );
+}
+
+async function compressImageForUpload(
+  file: File,
+  targetBytes: number = TARGET_COMPRESSED_IMAGE_BYTES
+): Promise<File> {
+  if (typeof window === "undefined" || file.size <= targetBytes) {
+    return file;
+  }
+
+  const objectUrl = URL.createObjectURL(file);
+  try {
+    const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+      const el = new Image();
+      el.onload = () => resolve(el);
+      el.onerror = () => reject(new Error("Failed to decode image for compression"));
+      el.src = objectUrl;
+    });
+
+    const origW = img.naturalWidth || img.width;
+    const origH = img.naturalHeight || img.height;
+    if (!origW || !origH) return file;
+
+    const canvas = document.createElement("canvas");
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return file;
+
+    const baseName = file.name.replace(/\.[^.]+$/, "") || "image";
+    const isJpeg = (file.type || "").toLowerCase() === "image/jpeg";
+    const mimeOrder: Array<{ mime: string; ext: string }> = isJpeg
+      ? [{ mime: "image/jpeg", ext: "jpg" }]
+      : [
+          { mime: "image/webp", ext: "webp" },
+          { mime: "image/jpeg", ext: "jpg" },
+        ];
+
+    const toBlob = (mime: string, quality: number) =>
+      new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, mime, quality));
+
+    const maxDims = [1920, 1600, 1280, 1024, 800];
+    const qualities = [0.85, 0.76, 0.68, 0.58, 0.48];
+    let bestFile: File | null = null;
+
+    for (const maxDim of maxDims) {
+      const scale = Math.min(1, maxDim / Math.max(origW, origH));
+      const targetW = Math.max(1, Math.round(origW * scale));
+      const targetH = Math.max(1, Math.round(origH * scale));
+      canvas.width = targetW;
+      canvas.height = targetH;
+      ctx.clearRect(0, 0, targetW, targetH);
+      ctx.drawImage(img, 0, 0, targetW, targetH);
+
+      for (const fmt of mimeOrder) {
+        for (const q of qualities) {
+          const blob = await toBlob(fmt.mime, q);
+          if (!blob || blob.size === 0) continue;
+
+          // Ensure canvas actually encoded the requested target format
+          const actualMime = (blob.type || "").toLowerCase();
+          if (actualMime && actualMime !== fmt.mime) continue;
+
+          const candidate = new File([blob], `${baseName}.${fmt.ext}`, {
+            type: fmt.mime,
+            lastModified: Date.now(),
+          });
+          if (!bestFile || candidate.size < bestFile.size) {
+            bestFile = candidate;
+          }
+          if (candidate.size <= targetBytes) {
+            return candidate;
+          }
+        }
+      }
+    }
+
+    return bestFile && bestFile.size < file.size ? bestFile : file;
+  } catch {
+    return file;
+  } finally {
+    URL.revokeObjectURL(objectUrl);
   }
 }
 
 export const adminContentApi = {
   uploadImage: async (file: File) => {
-    validateImageFile(file);
+    validateImageFormat(file);
+
+    const processedFile = await compressImageForUpload(file);
+    if (processedFile.size > MAX_IMAGE_UPLOAD_BYTES) {
+      const sizeMb = (processedFile.size / (1024 * 1024)).toFixed(2);
+      throw new ApiError(
+        `Image "${file.name}" (${sizeMb} MB) exceeds the ${MAX_IMAGE_UPLOAD_MB} MB limit. Please choose a smaller JPG/PNG/WEBP.`,
+        413
+      );
+    }
 
     const formData = new FormData();
-    formData.append('file', file);
+    formData.append('file', processedFile);
 
     const token = getAdminToken();
 
