@@ -3,21 +3,25 @@ import { Navbar } from "@/src/components/temple/Navbar";
 import { Footer } from "@/src/components/temple/Footer";
 import { PageHero } from "@/src/components/temple/PageHero";
 import { JsonLd } from "@/src/components/JsonLd";
-import { SITE_URL } from "@/src/lib/seo";
+import {
+  VEDIC_ASTROLOGY_KEYWORDS,
+  SITE_URL,
+  buildPageMetadata,
+} from "@/src/lib/seo";
 import { Sparkles, BookOpen } from "lucide-react";
 
-export const metadata: Metadata = {
-  title: "Sacred Mantras of the Divine Mother | Devi Mandir",
+export const metadata: Metadata = buildPageMetadata({
+  title: "Sacred Mahalaxmi & Devi Mantras | Sanskrit Lyrics, Meaning & Chanting",
   description:
-    "Explore powerful mantras for daily chanting including Durga Bija Mantra, Chandi Gayatri Mantra, Annapurna Mantra, and more. Find the meaning and pronunciation.",
-  alternates: { canonical: "/mantras" },
-  openGraph: {
-    type: "website",
-    title: "Sacred Mantras of Devi - Mahalaxmi Temple",
-    description: "Daily chanting mantras of the Divine Mother.",
-    url: `${SITE_URL}/mantras`,
-  },
-};
+    "Read and chant powerful Mahalaxmi and Devi mantras — Durga Bija Mantra, Chandi Gayatri Mantra, Mahalaxmi Ashtakam, and Annapurna Mantra with Sanskrit text, transliteration, and English meaning.",
+  path: "/mantras",
+  keywords: [
+    ...VEDIC_ASTROLOGY_KEYWORDS,
+    "Mahalaxmi mantra Sanskrit",
+    "Ambabai devi mantra lyrics",
+    "Mahalaxmi Ashtakam stotra",
+  ],
+});
 
 const mantras = [
   {

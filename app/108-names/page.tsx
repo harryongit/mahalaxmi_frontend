@@ -3,21 +3,25 @@ import { Navbar } from "@/src/components/temple/Navbar";
 import { Footer } from "@/src/components/temple/Footer";
 import { PageHero } from "@/src/components/temple/PageHero";
 import { JsonLd } from "@/src/components/JsonLd";
-import { SITE_URL } from "@/src/lib/seo";
+import {
+  VEDIC_ASTROLOGY_KEYWORDS,
+  SITE_URL,
+  buildPageMetadata,
+} from "@/src/lib/seo";
 import { Sparkles, ScrollText } from "lucide-react";
 
-export const metadata: Metadata = {
-  title: "108 Names of Devi | Ashtottara Shatanamavali",
+export const metadata: Metadata = buildPageMetadata({
+  title: "108 Names of Goddess Mahalaxmi (Devi Ashtottara Shatanamavali)",
   description:
-    "Read and chant the 108 sacred names of the Divine Mother (Devi Ashtottara Shatanamavali). Experience spiritual bliss and devotion.",
-  alternates: { canonical: "/108-names" },
-  openGraph: {
-    type: "website",
-    title: "108 Names of Devi - Mahalaxmi Temple",
-    description: "The sacred Namavali of the Divine Mother.",
-    url: `${SITE_URL}/108-names`,
-  },
-};
+    "Read and chant the 108 sacred names of Goddess Mahalaxmi (Devi Ashtottara Shatanamavali) with Sanskrit script, IAST transliteration, and spiritual meanings from Ambabai Temple Kolhapur.",
+  path: "/108-names",
+  keywords: [
+    ...VEDIC_ASTROLOGY_KEYWORDS,
+    "108 names of Mahalaxmi",
+    "Lakshmi Ashtottara Shatanamavali",
+    "Ambabai 108 names meaning",
+  ],
+});
 
 const names = [
   {

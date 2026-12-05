@@ -4,22 +4,25 @@ import { Navbar } from "@/src/components/temple/Navbar";
 import { Footer } from "@/src/components/temple/Footer";
 import { PageHero } from "@/src/components/temple/PageHero";
 import { JsonLd } from "@/src/components/JsonLd";
-import { SITE_URL } from "@/src/lib/seo";
+import {
+  PILGRIM_TRAVEL_KEYWORDS,
+  SITE_URL,
+  buildPageMetadata,
+} from "@/src/lib/seo";
 import { Car, MapPin, Navigation, Info, ArrowRight } from "lucide-react";
 
-export const metadata: Metadata = {
-  title: "Parking Near Mahalaxmi Temple Kolhapur | Car Parking Guide",
+export const metadata: Metadata = buildPageMetadata({
+  title: "Parking Near Mahalaxmi Temple Kolhapur | Car & Bus Parking Guide",
   description:
-    "Official guide for car parking near Shree Karveer Niwasini Ambabai Mahalaxmi Temple Kolhapur. Find pay-and-park locations, distances, and tips for peak festival days.",
-  alternates: { canonical: "/parking" },
-  openGraph: {
-    type: "website",
-    title: "Mahalaxmi Temple Kolhapur Parking Guide",
-    description:
-      "Where to park near Mahalaxmi Temple Kolhapur. Official parking grounds, private lots, and walking distances.",
-    url: `${SITE_URL}/parking`,
-  },
-};
+    "Official guide for car & bus parking near Shree Karveer Nivasini Ambabai Mahalaxmi Temple Kolhapur — pay-and-park zones, walking distances to Mahadwar gate, and Navratri festival traffic tips.",
+  path: "/parking",
+  keywords: [
+    ...PILGRIM_TRAVEL_KEYWORDS,
+    "Ambabai mandir car parking Kolhapur",
+    "Mahadwar road parking Kolhapur",
+    "Kolhapur temple visitor parking",
+  ],
+});
 
 const parkingSpots = [
   {

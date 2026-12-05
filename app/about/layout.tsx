@@ -1,19 +1,24 @@
 import type { Metadata } from "next";
-import { SITE_URL, TEMPLE_ADDRESS } from "@/src/lib/seo";
+import {
+  CORE_TEMPLE_KEYWORDS,
+  TEMPLE_IMAGE,
+  buildPageMetadata,
+} from "@/src/lib/seo";
 
-export const metadata: Metadata = {
-  title: "About Shri Mahalaxmi Temple, Kolhapur",
+export const metadata: Metadata = buildPageMetadata({
+  title: "About Shree Karveer Nivasini Ambabai Mahalaxmi Temple, Kolhapur",
   description:
-    "Discover the spiritual heritage of Shri Mahalakshmi (Ambabai) Temple Kolhapur — one of the 51 Shakti Peethas, its Chalukya-era history, self-manifested deity and daily rituals.",
-  alternates: { canonical: "/about" },
-  openGraph: {
-    type: "website",
-    title: "About Shri Mahalaxmi Temple, Kolhapur",
-    description:
-      "One of the 51 Shakti Peethas of India, Shri Mahalakshmi (Ambabai) Temple Kolhapur — history, deity, architecture and living traditions.",
-    url: `${SITE_URL}/about`,
-  },
-};
+    "Discover the spiritual heritage of Shree Karveer Nivasini Ambabai Mahalaxmi Temple Kolhapur — one of the 51 Shakti Peethas, its Chalukya-era origins, Swayambhu idol, and living daily traditions.",
+  path: "/about",
+  image: TEMPLE_IMAGE,
+  keywords: [
+    ...CORE_TEMPLE_KEYWORDS,
+    "about Ambabai temple Kolhapur",
+    "Karveer Nivasini Mahalaxmi significance",
+    "Swayambhu idol Kolhapur Mahalaxmi",
+    "Chalukya Hemadpanthi temple Maharashtra",
+  ],
+});
 
 export default function AboutLayout({ children }: { children: React.ReactNode }) {
   return children;

@@ -2,22 +2,22 @@ import type { Metadata } from "next";
 import { Navbar } from "@/src/components/temple/Navbar";
 import { Footer } from "@/src/components/temple/Footer";
 import { PageHero } from "@/src/components/temple/PageHero";
-import { SITE_URL } from "@/src/lib/seo";
+import { VEDIC_ASTROLOGY_KEYWORDS, SITE_URL, buildPageMetadata } from "@/src/lib/seo";
 import { Calendar, Sun, Moon, Clock } from "lucide-react";
 import { getPanchangam, Observer, tithiNames, nakshatraNames } from "@ishubhamx/panchangam-js";
 
-export const metadata: Metadata = {
-  title: "Aaj Ka Panchang | Daily Hindu Calendar | Mahalaxmi Temple",
+export const metadata: Metadata = buildPageMetadata({
+  title: "Aaj Ka Panchang Kolhapur | Today's Tithi, Nakshatra, Sunrise & Muhurat",
   description:
-    "Check today's Panchang for Kolhapur including Tithi, Nakshatra, Sunrise, Sunset, Paksha, and Ritu.",
-  alternates: { canonical: "/panchang" },
-  openGraph: {
-    type: "website",
-    title: "Aaj Ka Panchang - Mahalaxmi Temple Kolhapur",
-    description: "Check today's Panchang including Tithi and Nakshatra.",
-    url: `${SITE_URL}/panchang`,
-  },
-};
+    "Check today's accurate Hindu Panchang for Kolhapur — Tithi, Nakshatra, Paksha, Ritu, Sunrise, Sunset, and auspicious Puja timings calculated for Shree Ambabai Mahalaxmi Temple.",
+  path: "/panchang",
+  keywords: [
+    ...VEDIC_ASTROLOGY_KEYWORDS,
+    "Kolhapur Hindu calendar today",
+    "aajchi tithi Kolhapur Marathi panchang",
+    "auspicious puja muhurat today Kolhapur",
+  ],
+});
 
 export default function PanchangPage() {
   // Kolhapur Coordinates: 16.6946° N, 74.2432° E, ~569m elevation

@@ -4,22 +4,28 @@ import { Navbar } from "@/src/components/temple/Navbar";
 import { Footer } from "@/src/components/temple/Footer";
 import { PageHero } from "@/src/components/temple/PageHero";
 import { JsonLd } from "@/src/components/JsonLd";
-import { SITE_URL } from "@/src/lib/seo";
+import {
+  PILGRIM_TRAVEL_KEYWORDS,
+  SITE_URL,
+  TEMPLE_IMAGE,
+  buildPageMetadata,
+} from "@/src/lib/seo";
 import { ArrowRight, Landmark, Compass } from "lucide-react";
 
-export const metadata: Metadata = {
-  title: "Famous Temples in Kolhapur – Mahalaxmi, Jyotirlinga & Places to Visit",
+export const metadata: Metadata = buildPageMetadata({
+  title: "Famous Temples in Kolhapur – Mahalaxmi, Jyotiba, Narsobawadi & Places to Visit",
   description:
-    "A guide to the most famous temples and sacred places in Kolhapur — Ambabai Mahalaxmi, Narsobawadi, Jyotirlinga, Shahuji Museum, Rankala and more.",
-  alternates: { canonical: "/temples-in-kolhapur" },
-  openGraph: {
-    type: "website",
-    title: "Famous Temples in Kolhapur – A Devotee Guide",
-    description:
-      "Discover the most sacred temples and tourist places to visit in Kolhapur, Maharashtra.",
-    url: `${SITE_URL}/temples-in-kolhapur`,
-  },
-};
+    "Complete pilgrim guide to famous temples and sacred shrines in Kolhapur — Shree Ambabai Mahalaxmi Temple, Jyotiba Hill Temple, Narsobawadi Datta Mandir, Kopeshwar Khidrapur, and Rankala Lake.",
+  path: "/temples-in-kolhapur",
+  image: TEMPLE_IMAGE,
+  keywords: [
+    ...PILGRIM_TRAVEL_KEYWORDS,
+    "Narsobawadi Datta Mandir Kolhapur",
+    "Jyotiba temple Kolhapur",
+    "Kopeshwar temple Khidrapur",
+    "Kolhapur pilgrim tour places",
+  ],
+});
 
 const temples = [
   {

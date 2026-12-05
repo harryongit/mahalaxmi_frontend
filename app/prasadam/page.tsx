@@ -4,22 +4,27 @@ import { Navbar } from "@/src/components/temple/Navbar";
 import { Footer } from "@/src/components/temple/Footer";
 import { PageHero } from "@/src/components/temple/PageHero";
 import { JsonLd } from "@/src/components/JsonLd";
-import { SITE_URL } from "@/src/lib/seo";
+import {
+  PUJA_IMAGE,
+  PUJA_SEVA_KEYWORDS,
+  SITE_URL,
+  buildPageMetadata,
+} from "@/src/lib/seo";
 import { Package, Timer, ShieldCheck, MapPin, ArrowRight } from "lucide-react";
 
-export const metadata: Metadata = {
-  title: "Prasadam Home Delivery – Mahalaxmi Temple Kolhapur",
+export const metadata: Metadata = buildPageMetadata({
+  title: "Prasadam & Aashirwad Box Home Delivery – Mahalaxmi Temple Kolhapur",
   description:
-    "Receive consecrated prasadam from Shri Mahalakshmi (Ambabai) Temple Kolhapur delivered to your home. Kumkumarchan, Abhishek and festival prasadam couriered across India.",
-  alternates: { canonical: "/prasadam" },
-  openGraph: {
-    type: "website",
-    title: "Prasadam Home Delivery – Mahalaxmi Temple Kolhapur",
-    description:
-      "Blessed prasadam from Ambabai Mahalaxmi Temple delivered to your doorstep anywhere in India.",
-    url: `${SITE_URL}/prasadam`,
-  },
-};
+    "Receive consecrated Aashirwad Box prasadam from Shri Karveer Nivasini Ambabai Mahalaxmi Temple Kolhapur delivered to your home. Kumkum, Panchamrut, Havan Vibhuti & blessed offerings couriered pan-India.",
+  path: "/prasadam",
+  image: PUJA_IMAGE,
+  keywords: [
+    "Mahalaxmi temple Kolhapur prasad home delivery",
+    "Ambabai Aashirwad Box delivery",
+    "online temple prasadam Kolhapur",
+    ...PUJA_SEVA_KEYWORDS.slice(0, 8),
+  ],
+});
 
 const steps = [
   { title: "Book Your Puja", desc: "Choose any online seva — Kumkumarchan, Abhishek, Havan or festival puja." },

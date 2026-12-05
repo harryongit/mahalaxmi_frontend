@@ -4,22 +4,29 @@ import { Navbar } from "@/src/components/temple/Navbar";
 import { Footer } from "@/src/components/temple/Footer";
 import { PageHero } from "@/src/components/temple/PageHero";
 import { JsonLd } from "@/src/components/JsonLd";
-import { SITE_URL } from "@/src/lib/seo";
+import {
+  FESTIVAL_KEYWORDS,
+  PUJA_SEVA_KEYWORDS,
+  SITE_URL,
+  TEMPLE_IMAGE,
+  buildPageMetadata,
+} from "@/src/lib/seo";
 import { Sparkles, CalendarDays, ArrowRight, MapPin } from "lucide-react";
 
-export const metadata: Metadata = {
-  title: "Sharadiya Navratri at Mahalaxmi Temple Kolhapur – Kirnotsav, 9 Days of Devi",
+export const metadata: Metadata = buildPageMetadata({
+  title: "Sharadiya Navratri at Mahalaxmi Temple Kolhapur – 9 Days, Alankar & Kirnotsav",
   description:
-    "Celebrate Sharadiya Navratri at Shri Ambabai Mahalaxmi Temple Kolhapur — 9 days of Devi worship, the famous Kirnotsav sun-ray darshan, night aartis and Devi Sthapana seva. Book online.",
-  alternates: { canonical: "/navratri" },
-  openGraph: {
-    type: "website",
-    title: "Sharadiya Navratri at Mahalaxmi Temple Kolhapur",
-    description:
-      "9 days of Devi worship, Kirnotsav sun-ray darshan and Navratri seva booking at Ambabai Temple Kolhapur.",
-    url: `${SITE_URL}/navratri`,
-  },
-};
+    "Celebrate Sharadiya Navratri at Shri Ambabai Mahalaxmi Temple Kolhapur — 9 days of Devi Alankars, Lalita Panchami, Garbhagriha night aartis, Kirnotsav sun-ray darshan, and Navachandi Havan seva.",
+  path: "/navratri",
+  image: TEMPLE_IMAGE,
+  keywords: [
+    ...FESTIVAL_KEYWORDS,
+    "Navratri 9 days Devi Kolhapur",
+    "Lalita Panchami Ambabai temple",
+    "Sharadiya Navratri puja booking",
+    ...PUJA_SEVA_KEYWORDS.slice(0, 4),
+  ],
+});
 
 const navratriDays = [
   { day: 1, devi: "Shailputri", detail: "Gray shari: devotion and the chants of the first form of Parvati." },

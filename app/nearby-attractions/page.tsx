@@ -4,22 +4,27 @@ import { Navbar } from "@/src/components/temple/Navbar";
 import { Footer } from "@/src/components/temple/Footer";
 import { PageHero } from "@/src/components/temple/PageHero";
 import { JsonLd } from "@/src/components/JsonLd";
-import { SITE_URL } from "@/src/lib/seo";
+import {
+  PILGRIM_TRAVEL_KEYWORDS,
+  SITE_URL,
+  TEMPLE_IMAGE,
+  buildPageMetadata,
+} from "@/src/lib/seo";
 import { Map, Navigation, ArrowRight, Sun, Mountain, Landmark, Building2 } from "lucide-react";
 
-export const metadata: Metadata = {
-  title: "Places to Visit Near Mahalaxmi Temple Kolhapur | Jyotiba Distance",
+export const metadata: Metadata = buildPageMetadata({
+  title: "Places to Visit Near Mahalaxmi Temple Kolhapur | Jyotiba, Rankala & Panhala",
   description:
-    "Explore nearby attractions like Jyotiba Temple (21km), Rankala Lake, Panhala Fort, and New Palace. Complete guide with distances from Mahalaxmi Temple Kolhapur.",
-  alternates: { canonical: "/nearby-attractions" },
-  openGraph: {
-    type: "website",
-    title: "Nearby Places to Visit - Mahalaxmi Temple Kolhapur",
-    description:
-      "Distances and guides for Jyotiba Temple, Rankala Lake, and other top tourist spots in Kolhapur.",
-    url: `${SITE_URL}/nearby-attractions`,
-  },
-};
+    "Explore sacred & heritage places near Mahalaxmi Temple Kolhapur — Jyotiba Temple (21 km), Rankala Lake (2 km), Panhala Fort (20 km), New Palace Museum, and Kaneri Math with exact distances.",
+  path: "/nearby-attractions",
+  image: TEMPLE_IMAGE,
+  keywords: [
+    ...PILGRIM_TRAVEL_KEYWORDS,
+    "places near Ambabai temple Kolhapur",
+    "Kolhapur sightseeing 1 day itinerary",
+    "Jyotiba from Mahalaxmi distance",
+  ],
+});
 
 const attractions = [
   {

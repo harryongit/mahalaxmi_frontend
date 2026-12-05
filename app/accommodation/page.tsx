@@ -4,22 +4,25 @@ import { Navbar } from "@/src/components/temple/Navbar";
 import { Footer } from "@/src/components/temple/Footer";
 import { PageHero } from "@/src/components/temple/PageHero";
 import { JsonLd } from "@/src/components/JsonLd";
-import { SITE_URL } from "@/src/lib/seo";
+import {
+  PILGRIM_TRAVEL_KEYWORDS,
+  SITE_URL,
+  buildPageMetadata,
+} from "@/src/lib/seo";
 import { Bed, Home, Hotel, Coffee, MapPin, ArrowRight } from "lucide-react";
 
-export const metadata: Metadata = {
-  title: "Hotels Near Mahalaxmi Ambabai Temple Kolhapur | Bhakta Niwas",
+export const metadata: Metadata = buildPageMetadata({
+  title: "Hotels & Bhakta Niwas Near Mahalaxmi Ambabai Temple Kolhapur",
   description:
-    "Find the best accommodation and hotels near Mahalaxmi Ambabai Temple Kolhapur. Book temple Bhakta Niwas, budget dharamshalas, and premium hotels under 1000/2000.",
-  alternates: { canonical: "/accommodation" },
-  openGraph: {
-    type: "website",
-    title: "Hotels & Accommodation near Mahalaxmi Temple Kolhapur",
-    description:
-      "A complete guide to Bhakta Niwas, Dharamshalas, and hotels near Karveer Nivasini Ambabai Temple.",
-    url: `${SITE_URL}/accommodation`,
-  },
-};
+    "Find trusted accommodation, Bhakta Niwas, budget dharamshalas, and family hotels near Shree Karveer Nivasini Ambabai Mahalaxmi Temple, Kolhapur within walking distance.",
+  path: "/accommodation",
+  keywords: [
+    ...PILGRIM_TRAVEL_KEYWORDS,
+    "Ambabai temple Bhakta Niwas room booking",
+    "dharamshala near Mahalaxmi temple Kolhapur",
+    "stay near Kolhapur Ambabai mandir",
+  ],
+});
 
 const stays = [
   {

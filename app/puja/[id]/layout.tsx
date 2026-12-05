@@ -1,5 +1,13 @@
 import type { Metadata } from "next";
-import { SITE_URL } from "@/src/lib/seo";
+import { JsonLd } from "@/src/components/JsonLd";
+import { API_BASE_URL, getMediaUrl } from "@/src/lib/api";
+import {
+  OG_IMAGE,
+  PUJA_SEVA_KEYWORDS,
+  SITE_NAME,
+  SITE_URL,
+  buildPageMetadata,
+} from "@/src/lib/seo";
 
 const PUJA_NAMES: Record<string, string> = {
   s1: "Kumkumarchan Seva",
@@ -24,25 +32,119 @@ const PUJA_NAMES: Record<string, string> = {
 
 interface Props {
   params: Promise<{ id: string }>;
+  children: React.ReactNode;
 }
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
+async function fetchPujaService(ident: string) {
+  try {
+    const res = await fetch(`${API_BASE_URL}/services/${encodeURIComponent(ident)}`, {
+      signal: AbortSignal.timeout(5000),
+      headers: { Accept: "application/json" },
+      next: { revalidate: 300 },
+    });
+    if (!res.ok) return null;
+    const body = await res.json();
+    return body?.data || body || null;
+  } catch {
+    return null;
+  }
+}
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}): Promise<Metadata> {
   const { id } = await params;
-  const name = PUJA_NAMES[id] || "Online Puja";
+  const service = await fetchPujaService(id);
+  const name =
+    service?.title ||
+    PUJA_NAMES[id] ||
+    id
+      .split("-")
+      .filter(Boolean)
+      .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+      .join(" ") ||
+    "Online Puja";
+  const category = service?.category ? `${service.category} ` : "";
+  const description =
+    (service?.description && String(service.description).trim().slice(0, 155)) ||
+    `Book ${name} online at Shri Karveer Nivasini Ambabai Mahalaxmi Temple, Kolhapur. Performed by temple Vedic pujaris with your Gotra & Sankalpa recitation and Aashirwad Box prasadam delivery.`;
 
-  return {
-    title: `${name} – Book Online at Mahalaxmi Temple Kolhapur`,
-    description: `Book ${name} online at Shri Mahalakshmi (Ambabai) Temple Kolhapur. Performed by temple Vedic pujaris with your Gotra recitation — WhatsApp proof and consecrated prasadam delivered home.`,
-    alternates: { canonical: `/puja/${id}` },
-    openGraph: {
-      type: "website",
-      title: `${name} – Mahalaxmi Temple Kolhapur`,
-      description: `Book ${name} online at Shri Ambabai Mahalaxmi Temple Kolhapur with prasadam home delivery.`,
-      url: `${SITE_URL}/puja/${id}`,
-    },
-  };
+  const resolvedImg = service?.image ? getMediaUrl(service.image) : "";
+  const ogImg =
+    resolvedImg && resolvedImg.startsWith("http") ? resolvedImg : OG_IMAGE;
+
+  return buildPageMetadata({
+    title: `${name} – Online Booking at Mahalaxmi Temple Kolhapur`,
+    description,
+    path: `/puja/${id}`,
+    image: ogImg,
+    imageAlt: `${name} | ${SITE_NAME}`,
+    keywords: [
+      name,
+      `${name} online booking`,
+      `${name} Kolhapur Mahalaxmi temple`,
+      `Ambabai temple ${name}`,
+      `${category}puja Kolhapur`,
+      ...PUJA_SEVA_KEYWORDS,
+    ],
+  });
 }
 
-export default function PujaLayout({ children }: { children: React.ReactNode }) {
-  return children;
+export default async function PujaLayout({ params, children }: Props) {
+  const { id } = await params;
+  const service = await fetchPujaService(id);
+  const name = service?.title || PUJA_NAMES[id] || "Online Puja & Seva";
+  const url = `${SITE_URL}/puja/${encodeURIComponent(id)}`;
+  const price = Number(service?.price || 0);
+
+  const schema = [
+    {
+      "@context": "https://schema.org",
+      "@type": "Service",
+      name,
+      serviceType: service?.category || "Hindu Puja & Vedic Ritual",
+      description:
+        service?.description ||
+        `Authentic online ${name} performed at Shree Karveer Nivasini Ambabai Mahalaxmi Temple, Kolhapur.`,
+      url,
+      provider: {
+        "@type": "HinduTemple",
+        name: SITE_NAME,
+        url: SITE_URL,
+      },
+      areaServed: {
+        "@type": "Country",
+        name: "India",
+      },
+      ...(price > 0
+        ? {
+            offers: {
+              "@type": "Offer",
+              priceCurrency: "INR",
+              price,
+              availability: "https://schema.org/InStock",
+              url,
+            },
+          }
+        : {}),
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Home", item: SITE_URL },
+        { "@type": "ListItem", position: 2, name: "Daily Rituals & Pujas", item: `${SITE_URL}/rituals` },
+        { "@type": "ListItem", position: 3, name, item: url },
+      ],
+    },
+  ];
+
+  return (
+    <>
+      <JsonLd data={schema} />
+      {children}
+    </>
+  );
 }

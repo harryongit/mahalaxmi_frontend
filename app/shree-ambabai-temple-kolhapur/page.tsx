@@ -4,21 +4,28 @@ import { Navbar } from "@/src/components/temple/Navbar";
 import { Footer } from "@/src/components/temple/Footer";
 import { PageHero } from "@/src/components/temple/PageHero";
 import { JsonLd } from "@/src/components/JsonLd";
-import { SITE_URL, SITE_NAME } from "@/src/lib/seo";
+import {
+  CORE_TEMPLE_KEYWORDS,
+  FESTIVAL_KEYWORDS,
+  PILGRIM_TRAVEL_KEYWORDS,
+  SITE_NAME,
+  SITE_URL,
+  buildPageMetadata,
+} from "@/src/lib/seo";
 import { Sparkles, Sun, Crown, History, HandHeart, Info, ArrowRight, ShieldCheck, MapPin } from "lucide-react";
 
-export const metadata: Metadata = {
-  title: "10 Must-See Highlights at Shree Ambabai Temple Kolhapur for First-Time Pilgrims",
+export const metadata: Metadata = buildPageMetadata({
+  title: "10 Must-See Highlights at Shree Ambabai Temple Kolhapur for Pilgrims",
   description:
-    "Planning a visit to Shree Ambabai Temple Kolhapur? Discover its 7th-century origins, the Swayambhu idol, Kirnotsav, visiting tips, and official online puja booking services.",
-  alternates: { canonical: "/shree-ambabai-temple-kolhapur" },
-  openGraph: {
-    type: "website",
-    title: "10 Must-See Highlights at Shree Ambabai Temple Kolhapur",
-    description: "The complete pilgrim's guide to Shree Ambabai Temple in Kolhapur.",
-    url: `${SITE_URL}/shree-ambabai-temple-kolhapur`,
-  },
-};
+    "Planning a visit to Shree Ambabai (Mahalaxmi) Temple Kolhapur? Discover its 7th-century Chalukya origins, Swayambhu idol, Kirnotsav sun rays, garbhagriha architecture, visiting tips, and official online puja booking.",
+  path: "/shree-ambabai-temple-kolhapur",
+  keywords: [
+    ...CORE_TEMPLE_KEYWORDS,
+    ...FESTIVAL_KEYWORDS.slice(0, 5),
+    ...PILGRIM_TRAVEL_KEYWORDS.slice(0, 5),
+    "Shree Ambabai temple Kolhapur guide",
+  ],
+});
 
 export default function AmbabaiTempleKolhapurPage() {
   const articleSchema = {

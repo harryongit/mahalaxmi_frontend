@@ -1,36 +1,42 @@
 import type { MetadataRoute } from "next";
+import { API_BASE_URL } from "@/src/lib/api";
 import { SITE_URL } from "@/src/lib/seo";
 
-const STATIC_ROUTES: { path: string; changeFrequency: MetadataRoute.Sitemap[number]["changeFrequency"]; priority: number }[] = [
-  { path: "/", changeFrequency: "weekly", priority: 1.0 },
-  { path: "/about", changeFrequency: "monthly", priority: 0.7 },
-  { path: "/rituals", changeFrequency: "weekly", priority: 0.8 },
-  { path: "/gallery", changeFrequency: "monthly", priority: 0.5 },
-  { path: "/festivals", changeFrequency: "weekly", priority: 0.9 },
-  { path: "/contact", changeFrequency: "yearly", priority: 0.6 },
+export const revalidate = 3600;
+
+const STATIC_ROUTES: {
+  path: string;
+  changeFrequency: MetadataRoute.Sitemap[number]["changeFrequency"];
+  priority: number;
+}[] = [
+  { path: "/", changeFrequency: "daily", priority: 1.0 },
+  { path: "/rituals", changeFrequency: "daily", priority: 0.95 },
   { path: "/darshan-timings", changeFrequency: "weekly", priority: 0.9 },
-  { path: "/temple-history", changeFrequency: "monthly", priority: 0.6 },
-  { path: "/how-to-reach", changeFrequency: "monthly", priority: 0.7 },
-  { path: "/prasadam", changeFrequency: "monthly", priority: 0.6 },
-  { path: "/faq", changeFrequency: "monthly", priority: 0.6 },
   { path: "/shree-ambabai-temple-kolhapur", changeFrequency: "monthly", priority: 0.9 },
-  { path: "/navratri", changeFrequency: "yearly", priority: 0.8 },
-  { path: "/temples-in-kolhapur", changeFrequency: "monthly", priority: 0.7 },
-  { path: "/donate", changeFrequency: "monthly", priority: 0.7 },
+  { path: "/festivals", changeFrequency: "weekly", priority: 0.9 },
+  { path: "/panchang", changeFrequency: "daily", priority: 0.9 },
+  { path: "/donate", changeFrequency: "monthly", priority: 0.85 },
+  { path: "/navratri", changeFrequency: "monthly", priority: 0.85 },
+  { path: "/prasadam", changeFrequency: "monthly", priority: 0.8 },
+  { path: "/mantras", changeFrequency: "monthly", priority: 0.8 },
+  { path: "/108-names", changeFrequency: "monthly", priority: 0.8 },
+  { path: "/kundli", changeFrequency: "weekly", priority: 0.8 },
+  { path: "/nearby-attractions", changeFrequency: "monthly", priority: 0.8 },
+  { path: "/about", changeFrequency: "monthly", priority: 0.75 },
+  { path: "/temple-history", changeFrequency: "monthly", priority: 0.75 },
+  { path: "/how-to-reach", changeFrequency: "monthly", priority: 0.75 },
+  { path: "/temples-in-kolhapur", changeFrequency: "monthly", priority: 0.75 },
+  { path: "/accommodation", changeFrequency: "monthly", priority: 0.7 },
+  { path: "/parking", changeFrequency: "monthly", priority: 0.7 },
+  { path: "/faq", changeFrequency: "monthly", priority: 0.7 },
+  { path: "/gallery", changeFrequency: "weekly", priority: 0.65 },
+  { path: "/contact", changeFrequency: "yearly", priority: 0.65 },
   { path: "/privacy-policy", changeFrequency: "yearly", priority: 0.3 },
   { path: "/terms-and-conditions", changeFrequency: "yearly", priority: 0.3 },
   { path: "/cookie-policy", changeFrequency: "yearly", priority: 0.3 },
-  { path: "/delete-account", changeFrequency: "yearly", priority: 0.2 },
-  { path: "/accommodation", changeFrequency: "monthly", priority: 0.7 },
-  { path: "/parking", changeFrequency: "yearly", priority: 0.7 },
-  { path: "/nearby-attractions", changeFrequency: "monthly", priority: 0.8 },
-  { path: "/mantras", changeFrequency: "monthly", priority: 0.8 },
-  { path: "/108-names", changeFrequency: "monthly", priority: 0.8 },
-  { path: "/panchang", changeFrequency: "daily", priority: 0.9 },
-  { path: "/kundli", changeFrequency: "weekly", priority: 0.8 },
 ];
 
-const PUJA_SLUGS = [
+const FALLBACK_PUJA_SLUGS = [
   "s1",
   "s2",
   "s3",
@@ -51,17 +57,42 @@ const PUJA_SLUGS = [
   "e3",
 ];
 
-export default function sitemap(): MetadataRoute.Sitemap {
-  const staticEntries = STATIC_ROUTES.map((r) => ({
-    url: `${SITE_URL}${r.path}`,
+async function getLivePujaSlugs(): Promise<string[]> {
+  try {
+    const res = await fetch(`${API_BASE_URL}/services/`, {
+      signal: AbortSignal.timeout(6000),
+      headers: { Accept: "application/json" },
+      next: { revalidate: 3600 },
+    });
+    if (!res.ok) return FALLBACK_PUJA_SLUGS;
+    const body = await res.json();
+    const list = Array.isArray(body?.data) ? body.data : Array.isArray(body) ? body : [];
+    const liveSlugs = list
+      .filter((item: any) => item?.is_active !== false && (item?.slug || item?.id))
+      .map((item: any) => String(item.slug || item.id).trim())
+      .filter(Boolean);
+    return Array.from(new Set([...liveSlugs, ...FALLBACK_PUJA_SLUGS]));
+  } catch {
+    return FALLBACK_PUJA_SLUGS;
+  }
+}
+
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const now = new Date();
+  const pujaSlugs = await getLivePujaSlugs();
+
+  const staticEntries: MetadataRoute.Sitemap = STATIC_ROUTES.map((r) => ({
+    url: r.path === "/" ? SITE_URL : `${SITE_URL}${r.path}`,
+    lastModified: now,
     changeFrequency: r.changeFrequency,
     priority: r.priority,
   }));
 
-  const pujaEntries = PUJA_SLUGS.map((slug) => ({
-    url: `${SITE_URL}/puja/${slug}`,
-    changeFrequency: "weekly" as const,
-    priority: 0.8,
+  const pujaEntries: MetadataRoute.Sitemap = pujaSlugs.map((slug) => ({
+    url: `${SITE_URL}/puja/${encodeURIComponent(slug)}`,
+    lastModified: now,
+    changeFrequency: "weekly",
+    priority: 0.85,
   }));
 
   return [...staticEntries, ...pujaEntries];
