@@ -404,25 +404,25 @@ export default function AboutPage() {
               icon: Flame,
               title: "Online Puja Booking",
               desc: "Personalized Vedic rituals performed by verified hereditary Shreepujaks with sankalpa.",
-              href: "/pujas",
+              href: "/rituals",
             },
             {
               icon: Sparkles,
               title: "Chadhava / Arpan",
               desc: "Offer Regular Otee, Saree Otee, and sacred vastra directly to Goddess Ambabai.",
-              href: "/chadhava",
+              href: "/rituals",
             },
             {
               icon: Package,
               title: "Naivedya / Bhog",
               desc: "Offer traditional Puranpoli Naivedya and sacred temple Mahaprasad in your family name.",
-              href: "/bhog",
+              href: "/rituals",
             },
             {
               icon: Users,
               title: "Annadan & Gou Seva",
               desc: "Sponsor sacred Annadan for pilgrims and participate in blessed Goushala Gou Seva.",
-              href: "/donation",
+              href: "/donate",
             },
           ].map((service, i) => (
             <motion.div
@@ -525,7 +525,7 @@ export default function AboutPage() {
           </p>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-2">
             <Link
-              href="/pujas"
+              href="/rituals"
               className="w-full sm:w-auto bg-[#3C0F1A] text-amber-100 hover:text-white px-8 py-3.5 rounded-full text-xs uppercase tracking-widest font-bold hover:bg-[#2A0A12] transition-colors shadow-md border border-amber-500/30 flex items-center justify-center gap-2"
             >
               <span>Explore Sacred Pujas</span>

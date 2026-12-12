@@ -4,12 +4,7 @@ import { Navbar } from "@/src/components/temple/Navbar";
 import { Footer } from "@/src/components/temple/Footer";
 import { PageHero } from "@/src/components/temple/PageHero";
 import { JsonLd } from "@/src/components/JsonLd";
-import {
-  CORE_TEMPLE_KEYWORDS,
-  SITE_URL,
-  TEMPLE_IMAGE,
-  buildPageMetadata,
-} from "@/src/lib/seo";
+import { SITE_URL } from "@/src/lib/seo";
 import {
   Crown,
   Sparkles,
@@ -26,21 +21,19 @@ import {
   Droplets,
 } from "lucide-react";
 
-export const metadata: Metadata = buildPageMetadata({
-  title: "History of Karveer Nivasini Shree Ambabai Mahalaxmi Temple – 7th Century CE",
+export const metadata: Metadata = {
+  title: "History of Karveer Nivasini Shree Ambabai Mahalaxmi Temple – 7th Century CE to Today",
   description:
     "The complete history (itihas) of Karveer Nivasini Shree Ambabai Mahalaxmi Temple Kolhapur — 7th Century CE (circa 634 CE) Chalukya-era foundation by King Karnadeva, Three and a Half Shaktipeeths, Karveer Kshetra significance, and Panchganga River confluence.",
-  path: "/temple-history",
-  image: TEMPLE_IMAGE,
-  keywords: [
-    ...CORE_TEMPLE_KEYWORDS,
-    "Mahalaxmi temple Kolhapur history",
-    "Ambabai temple Chalukya architecture",
-    "King Karnadeva Mahalaxmi temple",
-    "Panchganga river Kolhapur temple",
-    "Hemadpanthi architecture Mahalaxmi",
-  ],
-});
+  alternates: { canonical: "/temple-history" },
+  openGraph: {
+    type: "website",
+    title: "History of Karveer Nivasini Ambabai Mahalaxmi Temple Kolhapur",
+    description:
+      "From its 7th Century CE (circa 634 CE) Chalukya foundation to Dakshin Kashi Karveer Kshetra today — the full history of Shree Karveer Niwasini Ambabai Mahalaxmi Kolhapur.",
+    url: `${SITE_URL}/temple-history`,
+  },
+};
 
 const historyHighlights = [
   {

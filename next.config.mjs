@@ -33,28 +33,8 @@ const nextConfig = {
         permanent: true,
       },
       {
-        source: "/puja",
-        destination: "/rituals",
-        permanent: true,
-      },
-      {
         source: "/vip-darshan",
         destination: "/darshan-timings",
-        permanent: true,
-      },
-      {
-        source: "/aarti-timings",
-        destination: "/darshan-timings",
-        permanent: true,
-      },
-      {
-        source: "/kirnotsav",
-        destination: "/festivals",
-        permanent: true,
-      },
-      {
-        source: "/donation",
-        destination: "/donate",
         permanent: true,
       },
     ];

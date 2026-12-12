@@ -1,13 +1,19 @@
 import type { Metadata } from "next";
-import { DONATION_KEYWORDS, buildPageMetadata } from "@/src/lib/seo";
+import { SITE_URL } from "@/src/lib/seo";
 
-export const metadata: Metadata = buildPageMetadata({
-  title: "Donate Online (Seva Dan / 80G Receipt) – Ambabai Mahalaxmi Temple Kolhapur",
+export const metadata: Metadata = {
+  title: "Donate to Karveer Nivasini Ambabai Mahalaxmi Temple Kolhapur",
   description:
-    "Make a verified online donation (Dehgi / Dan) to Shree Karveer Nivasini Ambabai Mahalaxmi Temple, Kolhapur for Maha Annadanam, Goushala Gou Seva, Garbhagriha lighting & temple restoration with instant 80G PDF & WhatsApp receipt.",
-  path: "/donate",
-  keywords: DONATION_KEYWORDS,
-});
+    "Make an online donation (Dehgi / Dan) to Shree Karveer Niwasini Ambabai Mahalaxmi Kolhapur for Annadaan, Goushala, and temple maintenance.",
+  alternates: { canonical: "/donate" },
+  openGraph: {
+    type: "website",
+    title: "Donate to Karveer Nivasini Ambabai Temple",
+    description:
+      "Support the Karveer Nivasini Ambabai Mahalaxmi Mandir through online donation for various sevas and maintenance.",
+    url: `${SITE_URL}/donate`,
+  },
+};
 
 export default function DonateLayout({ children }: { children: React.ReactNode }) {
   return <>{children}</>;

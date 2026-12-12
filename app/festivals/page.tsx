@@ -1,21 +1,13 @@
 import { FestivalsClient } from "@/src/components/temple/FestivalsClient";
 import { JsonLd } from "@/src/components/JsonLd";
-import {
-  FESTIVAL_KEYWORDS,
-  TEMPLE_ADDRESS,
-  TEMPLE_IMAGE,
-  buildPageMetadata,
-} from "@/src/lib/seo";
+import { TEMPLE_ADDRESS } from "@/src/lib/seo";
 import { Metadata } from "next";
 
-export const metadata: Metadata = buildPageMetadata({
+export const metadata: Metadata = {
   title: "Festivals of Karveer Nivasini Ambabai Temple Kolhapur",
   description:
-    "Explore the major festivals celebrated at Shree Karveer Nivasini Ambabai Mahalaxmi Temple Kolhapur — Kirnotsav, Sharadiya Navratri, Rathotsav, and Karthikai Deepotsav.",
-  path: "/festivals",
-  image: TEMPLE_IMAGE,
-  keywords: FESTIVAL_KEYWORDS,
-});
+    "Explore the major festivals celebrated at Shree Karveer Niwasini Ambabai Mahalaxmi Kolhapur, including Kirnotsav, Navratri, Rathotsav, and Deepotsav.",
+};
 
 export default function FestivalsPage() {
   const eventSchemas = [

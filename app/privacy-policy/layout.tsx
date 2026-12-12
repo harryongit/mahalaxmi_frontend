@@ -1,23 +1,24 @@
 import type { Metadata } from "next";
-import { buildPageMetadata } from "@/src/lib/seo";
+import { SITE_URL, SITE_NAME, OG_IMAGE } from "@/src/lib/seo";
 
-export const metadata: Metadata = buildPageMetadata({
-  title: "Privacy Policy – Online Puja & Devotee Portal",
-  description:
-    "Privacy Policy for Shree Karveer Nivasini Ambabai Mahalaxmi Temple Kolhapur online puja booking, gotra sankalpa data, WhatsApp confirmations, and Razorpay payments.",
-  path: "/privacy-policy",
-  keywords: [
-    "Ambabai Mahalaxmi privacy policy",
-    "online puja booking data privacy",
-    "devotee privacy Kolhapur temple",
-  ],
-});
+const title = "Privacy Policy | Shri Ambabai Mahalaxmi Mandir, Kolhapur";
+const description =
+  "Read the Privacy Policy of Shri Karveer Nivasini Ambabai Mahalaxmi Mandir Seva Portal covering devotee data, seva bookings, and payment security.";
 
-export default function PrivacyPolicyLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export const metadata: Metadata = {
+  title,
+  description,
+  alternates: { canonical: `${SITE_URL}/privacy-policy` },
+  openGraph: {
+    title,
+    description,
+    url: `${SITE_URL}/privacy-policy`,
+    siteName: SITE_NAME,
+    images: [{ url: OG_IMAGE, width: 1200, height: 630, alt: title }],
+    type: "website",
+  },
+};
+
+export default function PrivacyPolicyLayout({ children }: { children: React.ReactNode }) {
   return children;
 }
-

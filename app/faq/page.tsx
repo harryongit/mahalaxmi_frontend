@@ -4,27 +4,22 @@ import { Navbar } from "@/src/components/temple/Navbar";
 import { Footer } from "@/src/components/temple/Footer";
 import { PageHero } from "@/src/components/temple/PageHero";
 import { JsonLd } from "@/src/components/JsonLd";
-import {
-  DARSHAN_TIMINGS_KEYWORDS,
-  PUJA_SEVA_KEYWORDS,
-  SITE_URL,
-  buildPageMetadata,
-} from "@/src/lib/seo";
+import { SITE_URL } from "@/src/lib/seo";
 import { HelpCircle, ArrowRight } from "lucide-react";
 
-export const metadata: Metadata = buildPageMetadata({
+export const metadata: Metadata = {
   title: "FAQs – Karveer Nivasini Ambabai Mahalaxmi Temple Kolhapur",
   description:
-    "Answers to frequently asked questions about online puja booking, darshan timings (अंबाबाई दर्शन वेळ), Gotra Sankalpa recitation, Aashirwad Box prasadam delivery, and seva at Shree Karveer Nivasini Ambabai Mahalaxmi Temple, Kolhapur.",
-  path: "/faq",
-  keywords: [
-    "Mahalaxmi temple Kolhapur FAQ",
-    "Ambabai mandir online puja questions",
-    "Gotra Sankalpa online booking FAQ",
-    ...PUJA_SEVA_KEYWORDS.slice(0, 6),
-    ...DARSHAN_TIMINGS_KEYWORDS.slice(0, 4),
-  ],
-});
+    "Answers to the most common questions about online puja booking, darshan timings (अंबाबाई दर्शन वेळ), prasadam delivery, and seva at Karveer Nivasini Shri Mahalakshmi Temple Kolhapur.",
+  alternates: { canonical: "/faq" },
+  openGraph: {
+    type: "website",
+    title: "FAQs – Karveer Nivasini Ambabai Temple Kolhapur",
+    description:
+      "Frequently asked questions (mahalaxmi mandir prashna) about online puja, darshan timings and seva booking at Shree Karveer Niwasini Ambabai Mahalaxmi Temple.",
+    url: `${SITE_URL}/faq`,
+  },
+};
 
 const faqs = [
   {

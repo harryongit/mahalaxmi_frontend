@@ -4,28 +4,22 @@ import { Navbar } from "@/src/components/temple/Navbar";
 import { Footer } from "@/src/components/temple/Footer";
 import { PageHero } from "@/src/components/temple/PageHero";
 import { JsonLd } from "@/src/components/JsonLd";
-import {
-  PILGRIM_TRAVEL_KEYWORDS,
-  SITE_URL,
-  TEMPLE_ADDRESS,
-  TEMPLE_IMAGE,
-  buildPageMetadata,
-} from "@/src/lib/seo";
+import { SITE_URL, TEMPLE_ADDRESS } from "@/src/lib/seo";
 import { Plane, Train, Bus, Car, MapPin, Clock, ArrowRight } from "lucide-react";
 
-export const metadata: Metadata = buildPageMetadata({
+export const metadata: Metadata = {
   title: "How to Reach Karveer Nivasini Ambabai Mahalaxmi Temple Kolhapur",
   description:
-    "Complete travel guide to Karveer Nivasini Shree Mahalakshmi (Ambabai) Temple Kolhapur — nearest Kolhapur Airport, Chhatrapati Shahu Maharaj Terminus railway station, MSRTC bus stand, and NH48 driving routes.",
-  path: "/how-to-reach",
-  image: TEMPLE_IMAGE,
-  keywords: [
-    ...PILGRIM_TRAVEL_KEYWORDS,
-    "Kolhapur railway station to Ambabai temple distance",
-    "Kolhapur airport to Mahalaxmi temple",
-    "Pune to Kolhapur Mahalaxmi temple distance",
-  ],
-});
+    "Complete travel guide to Karveer Nivasini Shree Mahalakshmi (Ambabai) Temple Kolhapur — nearest airport, railway station, bus stand, and driving directions.",
+  alternates: { canonical: "/how-to-reach" },
+  openGraph: {
+    type: "website",
+    title: "How to Reach Karveer Nivasini Ambabai Mahalaxmi Temple Kolhapur",
+    description:
+      "Directions to Shree Karveer Niwasini Ambabai Mahalaxmi Kolhapur by air, rail and road, with travel tips.",
+    url: `${SITE_URL}/how-to-reach`,
+  },
+};
 
 const modes = [
   {

@@ -218,7 +218,7 @@ export function BookingWidget() {
                       <span className="text-[10px] text-amber-200 uppercase tracking-wider block font-semibold">
                         {getOfferingLabel(seva)}
                       </span>
-                      <span className="font-serif text-2xl font-bold text-[var(--gold)]">
+                      <span className="font-sans text-2xl font-bold tracking-tight tabular-nums text-[var(--gold)]">
                         ₹{seva.price}
                       </span>
                     </div>

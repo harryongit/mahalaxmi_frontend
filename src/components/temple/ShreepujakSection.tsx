@@ -194,7 +194,7 @@ export function ShreepujakSection() {
               </div>
 
               <span className="px-3.5 py-1.5 rounded-full bg-amber-400/20 border border-amber-400/50 text-xs font-serif font-bold text-amber-200">
-                हक्कदार श्रीपूजक मंडळ (Shree Pujak Mandal)
+                हक्कदार श्रीपूजक (Shree Pujak)
               </span>
             </div>
 

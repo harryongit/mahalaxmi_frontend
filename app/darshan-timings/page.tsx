@@ -4,13 +4,7 @@ import { Navbar } from "@/src/components/temple/Navbar";
 import { Footer } from "@/src/components/temple/Footer";
 import { PageHero } from "@/src/components/temple/PageHero";
 import { JsonLd } from "@/src/components/JsonLd";
-import {
-  DARSHAN_TIMINGS_KEYWORDS,
-  SITE_NAME,
-  SITE_URL,
-  TEMPLE_IMAGE,
-  buildPageMetadata,
-} from "@/src/lib/seo";
+import { SITE_URL, SITE_NAME } from "@/src/lib/seo";
 import {
   Clock,
   Sunrise,
@@ -27,14 +21,19 @@ import {
   Calendar,
 } from "lucide-react";
 
-export const metadata: Metadata = buildPageMetadata({
+export const metadata: Metadata = {
   title: "Mahalaxmi Temple Darshan Timings: Daily Routine & Aarti Schedule",
   description:
-    "Official Daily Temple Routine of Shree Karveer Nivasini Ambabai Mahalaxmi Mandir, Kolhapur (4:45 AM – 10:30 PM). Complete Marathi & English schedule for Kakad Aarti, Padya Puja, Mahanivedya, Alankarik Puja, and Shejaarti.",
-  path: "/darshan-timings",
-  image: TEMPLE_IMAGE,
-  keywords: DARSHAN_TIMINGS_KEYWORDS,
-});
+    "Official Daily Temple Routine of Shree Karveer Nivasini Ambabai Mahalaxmi Mandir, Kolhapur (4:45 AM – 10:30 PM). Complete Marathi & English schedule for Kakad Aarti, Mahanivedya, Alankarik Puja, and Shejaarti.",
+  alternates: { canonical: "/darshan-timings" },
+  openGraph: {
+    type: "website",
+    title: "Mahalaxmi Temple Darshan Timings & Daily Routine",
+    description:
+      "Official daily schedule of Shree Karveer Nivasini Ambabai Mahalaxmi Temple, Kolhapur — opening at 4:45 AM to closing at 10:30 PM.",
+    url: `${SITE_URL}/darshan-timings`,
+  },
+};
 
 const dailyRoutine = [
   {
@@ -330,10 +329,10 @@ export default function DarshanTimingsPage() {
                   View Temple Rituals <ArrowRight className="size-4" />
                 </Link>
                 <Link
-                  href="/prasadam"
+                  href="/donate"
                   className="inline-flex items-center justify-center gap-2 rounded-full border border-amber-300/30 bg-white/5 hover:bg-white/10 text-amber-300 font-bold text-sm px-7 py-3.5 transition-all"
                 >
-                  Order Prasadam
+                  Offer Seva &amp; Donate
                 </Link>
               </div>
             </div>

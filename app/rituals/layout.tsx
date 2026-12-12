@@ -1,24 +1,19 @@
 import type { Metadata } from "next";
-import {
-  DARSHAN_TIMINGS_KEYWORDS,
-  PUJA_IMAGE,
-  PUJA_SEVA_KEYWORDS,
-  buildPageMetadata,
-} from "@/src/lib/seo";
+import { SITE_URL } from "@/src/lib/seo";
 
-export const metadata: Metadata = buildPageMetadata({
+export const metadata: Metadata = {
   title: "Daily Rituals, Aarti Timings & Online Puja Booking",
   description:
-    "Book online puja & seva at Shri Karveer Nivasini Ambabai Mahalaxmi Temple, Kolhapur — Panchamrut Abhishek, Kumkumarchan, Padya Puja, Kulachar Mahapuja, Otee & Shreesukta Havan with consecrated Aashirwad Box prasadam delivery.",
-  path: "/rituals",
-  image: PUJA_IMAGE,
-  keywords: [
-    ...PUJA_SEVA_KEYWORDS,
-    ...DARSHAN_TIMINGS_KEYWORDS.slice(0, 6),
-    "book Kolhapur Ambabai abhishek",
-    "online seva portal Mahalaxmi",
-  ],
-});
+    "Book daily rituals at Mahalaxmi Temple Kolhapur online — Kumkumarchan, Panchamrut Abhishek, Padya Puja, Havan & more. See aarti timings and receive prasadam at home.",
+  alternates: { canonical: "/rituals" },
+  openGraph: {
+    type: "website",
+    title: "Daily Rituals, Aarti Timings & Online Puja Booking",
+    description:
+      "Reserve online pujas and sevas at Shri Mahalaxmi Temple Kolhapur and receive consecrated prasadam at home.",
+    url: `${SITE_URL}/rituals`,
+  },
+};
 
 export default function RitualsLayout({ children }: { children: React.ReactNode }) {
   return children;

@@ -18,7 +18,6 @@ export const VALID_PUBLIC_ROUTE_LABELS: Record<string, string> = {
   "/temple-history": "Temple History",
   "/how-to-reach": "How to Reach Temple",
   "/faq": "Devotee FAQs",
-  "/prasadam": "Aashirwad Prasadam",
   "/login": "Devotee Login",
   "/privacy-policy": "Privacy Policy",
   "/terms-and-conditions": "Terms & Conditions",

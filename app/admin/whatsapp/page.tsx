@@ -78,11 +78,10 @@ function RoleBadge({ role }: { role?: string }) {
   const isAdmin = (role || "").toLowerCase() === "admin";
   return (
     <span
-      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider border whitespace-nowrap ${
-        isAdmin
+      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider border whitespace-nowrap ${isAdmin
           ? "bg-[#3C0F1A]/10 text-[#3C0F1A] border-[#3C0F1A]/20"
           : "bg-sky-50 text-sky-800 border-sky-200"
-      }`}
+        }`}
     >
       {isAdmin ? <ShieldCheck className="size-2.5" /> : <User className="size-2.5" />}
       <span>{isAdmin ? "Admin" : "Customer"}</span>
@@ -147,11 +146,10 @@ export default function AdminWhatsAppPage() {
 
         <div className="flex flex-wrap items-center gap-2 shrink-0">
           <span
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border ${
-              data?.meta_configured
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border ${data?.meta_configured
                 ? "bg-emerald-50 text-emerald-800 border-emerald-200"
                 : "bg-amber-50 text-amber-800 border-amber-300"
-            }`}
+              }`}
           >
             {data?.meta_configured ? (
               <CheckCircle2 className="size-3.5 text-emerald-600" />
@@ -239,7 +237,7 @@ export default function AdminWhatsAppPage() {
             </div>
           </div>
           <div className="font-mono mt-2 text-lg font-bold text-[#3C0F1A]">
-            +{data?.admin_phone || "919699588995"}
+            +{data?.admin_phone || "917972602209"}
           </div>
           <div className="mt-2.5 pt-2 border-t border-stone-100 text-[11px] text-stone-500">
             {stats.failed_count > 0 ? (
@@ -280,11 +278,10 @@ export default function AdminWhatsAppPage() {
             return (
               <div
                 key={t.key}
-                className={`rounded-2xl border p-4 bg-white transition-all flex flex-col justify-between gap-3 ${
-                  isSelected
+                className={`rounded-2xl border p-4 bg-white transition-all flex flex-col justify-between gap-3 ${isSelected
                     ? "border-amber-500 ring-2 ring-amber-400/30 shadow-md"
                     : "border-stone-200/90 hover:border-amber-300 shadow-2xs"
-                }`}
+                  }`}
               >
                 <div className="space-y-2.5">
                   <div className="flex items-start justify-between gap-2">
@@ -334,11 +331,10 @@ export default function AdminWhatsAppPage() {
                       onClick={() =>
                         setFilterTemplate(isSelected ? "All" : t.template_name)
                       }
-                      className={`px-2.5 py-1 rounded-lg font-bold text-[11px] border transition-colors cursor-pointer ${
-                        isSelected
+                      className={`px-2.5 py-1 rounded-lg font-bold text-[11px] border transition-colors cursor-pointer ${isSelected
                           ? "bg-[#3C0F1A] text-white border-[#3C0F1A]"
                           : "bg-stone-50 hover:bg-stone-100 text-stone-700 border-stone-200"
-                      }`}
+                        }`}
                     >
                       {isSelected ? "Filtered" : "Filter Logs"}
                     </button>

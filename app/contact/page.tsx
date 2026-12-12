@@ -284,7 +284,7 @@ export default function ContactPage() {
                     <span className="text-[11px] uppercase tracking-wider text-stone-400 font-bold block">
                       Helpline Numbers
                     </span>
-                    <a href="tel:+919699588995" className="text-sm font-bold text-stone-900 hover:text-amber-800 transition-colors">
+                    <a href="tel:+917972602209" className="text-sm font-bold text-stone-900 hover:text-amber-800 transition-colors">
                       +91 7972602209
                     </a>
                     <span className="block text-[11px] text-stone-500 mt-0.5">
