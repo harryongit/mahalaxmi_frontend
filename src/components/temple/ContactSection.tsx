@@ -133,7 +133,7 @@ export function ContactSection() {
                       Direct Helpline
                     </span>
                     <a
-                      href="tel:+919371623260"
+                      href="tel:+917972602209"
                       className="text-sm font-bold text-stone-800 hover:text-amber-800 transition-colors"
                     >
                       +91 7972602209
