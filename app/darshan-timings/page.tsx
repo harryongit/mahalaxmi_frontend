@@ -165,12 +165,12 @@ export default function DarshanTimingsPage() {
               </div>
               <div>
                 <span className="text-[11px] uppercase tracking-wider font-bold text-stone-500 block">
-                  Friday Mahanivedya
+                  Everyday Mahanivedya
                 </span>
                 <strong className="font-serif text-xl font-bold text-[#380D12] block">
-                  7:00 PM
+                  12:30 PM
                 </strong>
-                <span className="text-xs text-amber-900/80 font-medium">प्रत्येक शुक्रवारी सायं. 7.00 वा.</span>
+                <span className="text-xs text-amber-900/80 font-medium">प्रत्येक शुक्रवारी सायं. 12.30 वा.</span>
               </div>
             </div>
 
@@ -229,9 +229,8 @@ export default function DarshanTimingsPage() {
                     return (
                       <div
                         key={`mr-${idx}`}
-                        className={`px-5 sm:px-6 py-4 flex items-start justify-between gap-4 transition-colors ${
-                          item.highlight ? "bg-amber-50/45" : "hover:bg-amber-50/25"
-                        }`}
+                        className={`px-5 sm:px-6 py-4 flex items-start justify-between gap-4 transition-colors ${item.highlight ? "bg-amber-50/45" : "hover:bg-amber-50/25"
+                          }`}
                       >
                         <div className="flex items-start gap-3">
                           <div className="size-9 rounded-xl bg-[#3C0F1A] text-[var(--gold)] flex items-center justify-center shrink-0 border border-[var(--gold)]/25 mt-0.5">
@@ -279,9 +278,8 @@ export default function DarshanTimingsPage() {
                     return (
                       <div
                         key={`en-${idx}`}
-                        className={`px-5 sm:px-6 py-4 flex items-start justify-between gap-4 transition-colors ${
-                          item.highlight ? "bg-amber-50/45" : "hover:bg-amber-50/25"
-                        }`}
+                        className={`px-5 sm:px-6 py-4 flex items-start justify-between gap-4 transition-colors ${item.highlight ? "bg-amber-50/45" : "hover:bg-amber-50/25"
+                          }`}
                       >
                         <div className="flex items-start gap-3">
                           <div className="size-9 rounded-xl bg-[#3C0F1A] text-[var(--gold)] flex items-center justify-center shrink-0 border border-[var(--gold)]/25 mt-0.5">
